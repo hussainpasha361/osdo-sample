@@ -23,7 +23,7 @@ const GatewayCtx = createContext<Ctx | null>(null);
 export const isBathLabPath = (p: string) => p === "/bathlab" || p.startsWith("/bathlab/") || p.startsWith("/bathlab#");
 
 /** What falls: the visible pieces of the page, outermost first. */
-const PIECES = "h1,h2,h3,h4,p,figure,img,video,svg,button,a,li,label,input,textarea,select,blockquote,.t-note,.nav-cell,.bl-tile";
+const PIECES = "h1,h2,h3,h4,p,figure,img,video,svg,button,a,li,label,input,textarea,select,blockquote,.t-note,.nav-cell";
 const MAX_PIECES = 90;
 
 /** BathLab's tiles: glazed tile, hatching and plain fields in ink, paper and white. */
