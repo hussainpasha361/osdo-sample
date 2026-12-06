@@ -109,13 +109,17 @@ export const materials: Material[] = [
   { key: "terrazzo", label: "Terrazzo", line: "Chips of stone set in a smooth, durable ground.", image: img("/media/bathlab/sketch/swatch-terrazzo.webp", 259, 130, "Ink sketch of a terrazzo swatch") },
 ];
 
-/** Provisional until BathLab confirms its process. No timelines or guarantees. */
+/**
+ * Provisional until BathLab confirms its process. No timelines or guarantees.
+ * Each step shows a frame from the concept film: the same bathroom read,
+ * reimagined, drawn, given its materials, and finished.
+ */
 export const processSteps = [
-  { title: "Understand the space", line: "Measure, photograph and listen." },
-  { title: "Explore ideas", line: "Sketches, layouts and references." },
-  { title: "Develop the design", line: "Every detail resolved before work starts." },
-  { title: "Select materials", line: "Tiles, stone, fittings and finishes." },
-  { title: "Bring it to life", line: "From the sketch to the finished room." },
+  { title: "Understand the space", line: "Measure, photograph and listen.", image: img("/media/bathlab/process/understand.webp", 640, 720, "Sketch of an existing bathroom annotated with what isn't working") },
+  { title: "Explore ideas", line: "Sketches, layouts and references.", image: img("/media/bathlab/process/explore.webp", 640, 720, "First ideas noted on paper: rain shower, large backlit mirror, stone finish") },
+  { title: "Develop the design", line: "Every detail resolved before work starts.", image: img("/media/bathlab/process/develop.webp", 640, 720, "Line drawing of the redesigned bathroom") },
+  { title: "Select materials", line: "Tiles, stone, fittings and finishes.", image: img("/media/bathlab/process/materials.webp", 640, 720, "The drawing being washed with stone, timber and warm light") },
+  { title: "Bring it to life", line: "From the sketch to the finished room.", image: img("/media/bathlab/process/life.webp", 640, 720, "Design concept: the finished bathroom") },
 ];
 
 export const inquiryTypes = ["Bathroom renovation", "New bathroom design", "Not sure yet"] as const;

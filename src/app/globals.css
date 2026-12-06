@@ -52,6 +52,7 @@
   box-sizing: border-box;
 }
 html {
+  overflow-x: clip;
   background: var(--color-ivory);
   color: var(--color-charcoal);
   -webkit-text-size-adjust: 100%;
@@ -1398,6 +1399,9 @@ html.motion .hw-letter {
   margin: 0;
   clip-path: inset(100% 0 0 0);
 }
+.hero-pane--lead {
+  display: none;
+}
 .hero-steel {
   position: absolute;
   inset: 0;
@@ -1544,7 +1548,15 @@ section[id] {
 }
 @media (max-width: 899px) {
   .hero {
-    height: 240vh;
+    height: 200vh;
+  }
+  /* phones: panes rise in with transforms, no animated clipping */
+  .hero-pane {
+    clip-path: none;
+    will-change: transform, opacity;
+  }
+  .hero-pane--lead {
+    display: block;
   }
   .hero-index,
   .hero-fig {

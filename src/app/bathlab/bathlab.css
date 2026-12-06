@@ -716,35 +716,108 @@ html.motion .blt-figure img {
   }
 }
 
-/* Process: handwritten numbers on ink rules */
+/* Process: a timeline of steps, each with a frame drawn on beside it */
 .blp-list {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(14px, 1.6vw, 26px);
+  gap: clamp(28px, 4vw, 56px);
   margin-top: clamp(40px, 5vw, 80px);
-  padding: 0;
+  padding: 0 0 0 clamp(64px, 7vw, 110px);
   list-style: none;
 }
+.blp-rule {
+  position: absolute;
+  left: clamp(20px, 2.4vw, 36px);
+  top: 8px;
+  bottom: 8px;
+  width: 1.5px;
+  background: var(--bl-ink);
+  transform-origin: top;
+}
 .blp-step {
+  position: relative;
   display: grid;
-  align-content: start;
-  gap: 8px;
-  padding-top: 16px;
-  border-top: 1.5px solid var(--bl-ink);
+  grid-template-columns: minmax(0, 1fr) minmax(0, clamp(180px, 17vw, 260px));
+  gap: clamp(20px, 3vw, 56px);
+  align-items: start;
+  padding-bottom: clamp(28px, 4vw, 56px);
+  border-bottom: 1px solid var(--bl-line);
 }
 .blp-num {
-  font-size: clamp(48px, 4.4vw, 72px);
+  position: absolute;
+  left: calc(clamp(64px, 7vw, 110px) * -1);
+  top: 0;
+  width: clamp(44px, 4.8vw, 72px);
+  text-align: center;
+  font-size: clamp(44px, 4.4vw, 72px);
   line-height: 0.9;
+  background: var(--blp-bg, var(--bl-white));
 }
 .blp-title {
   font-weight: 800;
-  font-size: clamp(17px, 1.3vw, 20px);
-  line-height: 1.2;
+  font-size: clamp(20px, 2.2vw, 34px);
+  line-height: 1.15;
 }
 .blp-line {
-  font-size: 15px;
+  margin-top: 8px;
+  font-size: clamp(15px, 1.15vw, 18px);
   color: var(--bl-muted);
+}
+.blp-sketch {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--bl-line), 0 18px 36px -26px rgb(26 35 80 / 0.5);
+}
+.blp-sketch img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* the pen that draws each frame on (the image itself is wiped in by .vi-draw) */
+.blp-pen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--bl-ink);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.6);
+  opacity: 0;
+}
+html.motion .blp-step.is-drawn .blp-pen {
+  animation: blp-pen 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes blp-pen {
+  0% {
+    left: 0;
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+html.motion .blp-step .blp-text {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s ease 0.2s, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+}
+html.motion .blp-step.is-drawn .blp-text {
+  opacity: 1;
+  transform: none;
+}
+html.motion .blp-step .blp-num {
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+html.motion .blp-step.is-drawn .blp-num {
+  opacity: 1;
+  transform: none;
 }
 .blp-note {
   margin-top: 28px;
@@ -753,12 +826,19 @@ html.motion .blt-figure img {
 }
 @media (max-width: 899px) {
   .blp-list {
-    grid-template-columns: 1fr 1fr;
+    padding-left: 52px;
   }
-}
-@media (max-width: 479px) {
-  .blp-list {
-    grid-template-columns: 1fr;
+  .blp-rule {
+    left: 18px;
+  }
+  .blp-num {
+    left: -52px;
+    width: 38px;
+    font-size: 40px;
+  }
+  .blp-step {
+    grid-template-columns: minmax(0, 1fr) 42%;
+    gap: 16px;
   }
 }
 
@@ -931,16 +1011,17 @@ html.motion .blt-figure img {
 /* =====================================================================
    Scroll choreography (see BathLabMotion.tsx)
    ===================================================================== */
-.bl-main > section {
+.bl-main section {
   position: relative;
   background: var(--bl-paper);
   scroll-margin-top: 76px;
 }
-.bl-main > .blt,
-.bl-main > .blp {
+.bl-main .blt,
+.bl-main .blp {
   background: var(--bl-white);
+  --blp-bg: var(--bl-white);
 }
-.bl-main > .blm {
+.bl-main .blm {
   background: var(--bl-paper-2);
 }
 .bl-footer {
@@ -950,7 +1031,7 @@ html.motion .blt-figure img {
   padding-bottom: 0.06em;
 }
 @media (max-width: 899px) {
-  .bl-main > section {
+  .bl-main section {
     scroll-margin-top: 64px;
   }
 }
@@ -991,7 +1072,7 @@ html.motion .blt-figure img {
 }
 
 /* Sketch to space: a pinned stage in BathLab ink */
-.bl-main > .bls {
+.bl-main .bls {
   background: var(--bl-ink);
   color: var(--bl-white);
 }
@@ -1121,23 +1202,48 @@ html.motion .blt-figure img {
   }
 }
 
-/* Process: the ink rule drawn across the steps */
-.blp-rule {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 1.5px;
-  background: var(--bl-ink);
-  transform-origin: left;
-}
-.blp-step {
-  border-top-color: rgb(29 52 176 / 0.15);
-}
 .blt-video {
   backface-visibility: hidden;
 }
 .blc-card,
 .blm-item {
   will-change: transform;
+}
+
+/* Material Lab: on wide screens the swatches turn over like tiles being laid */
+@media (min-width: 900px) and (pointer: fine) {
+  html.motion .blm-list.bl-reveal > * {
+    transform: perspective(900px) rotateX(-80deg);
+    transform-origin: 50% 0%;
+  }
+  html.motion .blm-list.bl-reveal.is-in > * {
+    transform: none;
+    transition: opacity 0.5s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  html.motion .blm-list.bl-reveal.is-in > :nth-child(2) {
+    transition-delay: 0.12s;
+  }
+  html.motion .blm-list.bl-reveal.is-in > :nth-child(3) {
+    transition-delay: 0.24s;
+  }
+  html.motion .blm-list.bl-reveal.is-in > :nth-child(4) {
+    transition-delay: 0.36s;
+  }
+}
+/* Phones: nothing sideways */
+.bl {
+  overflow-x: clip;
+}
+@media (max-width: 899px) {
+  .blc-grid {
+    grid-template-columns: 1fr;
+    overflow: visible;
+    gap: 40px;
+  }
+  .blc-card:nth-child(2) {
+    margin-top: 0;
+  }
+  .blw-s {
+    will-change: auto;
+  }
 }

@@ -8,7 +8,7 @@ import { useEffect, useRef } from "react";
  * .vi-draw / .is-drawn). Arriving through the gateway, it waits until the
  * tiles have cleared. Without motion it is simply shown.
  */
-export default function Drawn({ className = "", children, as: Tag = "div" }: { className?: string; children: React.ReactNode; as?: "div" | "figure" | "span" }) {
+export default function Drawn({ className = "", children, as: Tag = "div" }: { className?: string; children: React.ReactNode; as?: "div" | "figure" | "span" | "li" }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;

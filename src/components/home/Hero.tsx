@@ -33,6 +33,7 @@ export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const lead = useRef<DrawingPhotoHandle>(null);
+  const leadPane = useRef<DrawingPhotoHandle>(null);
   const panes = useRef<(DrawingPhotoHandle | null)[]>([]);
   const [mode, setMode] = useState<"drawing" | "photo">("drawing");
   const d = hero.drawing;
@@ -129,7 +130,10 @@ export default function Hero() {
           const s = mark.height / (bbox.h * k);
           return { x: mark.left - word.offsetLeft - (bbox.x - VX) * k * s, y: mark.top - word.offsetTop - (bbox.y - VY) * k * s, s };
         };
-        const paneEls = gsap.utils.toArray<HTMLElement>(".hero-pane", el);
+        const paneEls = gsap.utils.toArray<HTMLElement>(".hero-pane:not(.hero-pane--lead)", el);
+        // Phones: KAALIYAS gets its own pane in the grid instead of the frame
+        // being resized on every scroll step (layout work that stutters on phones).
+        const leadPane = el.querySelector<HTMLElement>(".hero-pane--lead");
         // Phones skip the per-stroke drawing on the three panes: they arrive as finished drawings.
         if (phone) {
           paneEls.forEach((p) => {
@@ -145,6 +149,12 @@ export default function Hero() {
             height: (i: number) => paneRect(i + 1).height,
           });
         placePanes();
+        if (phone && leadPane) {
+          const r = paneRect(0);
+          gsap.set(leadPane, { left: r.left, top: r.top, width: r.width, height: r.height });
+          leadPane.querySelector(".hero-ink--paper")?.classList.remove("draw--pending");
+          gsap.set(leadPane.querySelectorAll(".hero-ink--paper [data-stroke]"), { strokeDashoffset: 0 });
+        }
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -181,10 +191,20 @@ export default function Hero() {
           .to(el.querySelectorAll(".hero-ident, .hero-index, .hero-fig"), { opacity: 0, y: -24, duration: 0.12 }, 0.16)
           .to(el.querySelectorAll(".hero-tools, .hero-sheet"), { opacity: 0, duration: 0.1 }, 0.1)
           // KAALIYAS settles into the first of four panes on a charcoal ground...
-          .to(f, { left: () => paneRect(0).left, top: () => paneRect(0).top, width: () => paneRect(0).width, height: () => paneRect(0).height, ease: "power2.inOut", duration: 0.22 }, 0.24)
+        if (phone) {
+          tl.to(f, { opacity: 0, scale: 0.92, duration: 0.12, ease: "power2.in" }, 0.24);
+        } else {
+          tl.to(f, { left: () => paneRect(0).left, top: () => paneRect(0).top, width: () => paneRect(0).width, height: () => paneRect(0).height, ease: "power2.inOut", duration: 0.22 }, 0.24);
+        }
+        tl
           .fromTo(el.querySelector(".hero-steel"), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.3)
           // ...and the other three projects arrive as drawings.
-          .fromTo(paneEls, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.14, stagger: 0.05, ease: "power3.out" }, 0.33)
+          .add(
+            phone
+              ? gsap.fromTo([leadPane, ...paneEls], { yPercent: 14, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.14, stagger: 0.04, ease: "power3.out" })
+              : gsap.fromTo(paneEls, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.14, stagger: 0.05, ease: "power3.out" }),
+            0.3
+          )
           .fromTo(el.querySelector(".hero-panes-cap"), { opacity: 0 }, { opacity: 1, duration: 0.08 }, 0.46)
           .to(el.querySelector(".hero-toggle-wrap"), { bottom: 9, duration: 0.12, ease: "power2.inOut" }, 0.3)
           .to({}, { duration: 0.05 }, 0.95);
@@ -230,6 +250,7 @@ export default function Hero() {
   const toggle = (m: "drawing" | "photo") => {
     setMode(m);
     lead.current?.setToggled(m === "photo");
+    leadPane.current?.setToggled(m === "photo");
     panes.current.forEach((h) => h?.setToggled(m === "photo"));
   };
 
@@ -284,6 +305,10 @@ export default function Hero() {
         </nav>
 
         <div className="hero-steel" aria-hidden="true" />
+        <div className="hero-pane hero-pane--lead" style={{ position: "absolute" }}>
+          <DrawingPhoto ref={leadPane} photo={hero.photo} drawing={d} sizes="50vw" />
+          {label(hero)}
+        </div>
         {hero.panes.map((pane, i) => (
           <div key={pane.slug} className="hero-pane" style={{ position: "absolute" }}>
             <DrawingPhoto

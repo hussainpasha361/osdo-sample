@@ -25,6 +25,15 @@ export function motionOK() {
   return typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/**
+ * Phones and touch screens get a lighter set of effects: transforms and
+ * opacity only (no animated clipping, no pinned pauses), which keeps native
+ * touch scrolling smooth.
+ */
+export function liteMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(max-width: 899px), (pointer: coarse)").matches;
+}
+
 export function finePointer() {
   return typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 }

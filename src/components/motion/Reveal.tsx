@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP, motionOK } from "@/lib/gsap";
+import { gsap, useGSAP, motionOK, liteMotion } from "@/lib/gsap";
 
 type Tag = "h1" | "h2" | "h3" | "p" | "span" | "div";
 
@@ -84,6 +84,11 @@ export function ClipReveal({ children, className = "", delay = 0, drift = 0 }: {
         return;
       }
       const inner = el.querySelector<HTMLElement>(".media > img, .media > video, .media > .plate");
+      if (liteMotion()) {
+        // phones: a simple rise and fade, nothing tied to every scroll step
+        gsap.fromTo(el, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9, delay, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 92%", once: true }, onComplete: () => el.classList.remove("clip--pending") });
+        return;
+      }
       const tl = gsap.timeline({
         scrollTrigger: { trigger: el, start: "top 92%", once: true },
         delay,
@@ -118,7 +123,7 @@ export function Parallax({ children, speed = 8, className = "" }: { children: Re
   useGSAP(
     () => {
       const el = ref.current;
-      if (!el || !motionOK()) return;
+      if (!el || !motionOK() || liteMotion()) return;
       gsap.fromTo(
         el,
         { yPercent: speed },
