@@ -120,7 +120,7 @@ export function BathroomScene({ className = "", annotate = true, title = "Sketch
       {annotate ? (
         <g className="bl-notes" fill="currentColor" stroke="none">
           <g className="bl-note">
-            <path d="M450 600 C470 640 520 690 610 712" fill="none" stroke="currentColor" strokeWidth="1.2" />
+            <path d="M470 556 C500 640 540 690 610 712" fill="none" stroke="currentColor" strokeWidth="1.2" />
             <text x="618" y="718">freestanding tub</text>
           </g>
           <g className="bl-note">

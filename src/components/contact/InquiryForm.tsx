@@ -8,7 +8,17 @@ type Errors = Partial<Record<"name" | "email" | "message", string>>;
  * Visually complete, accessible enquiry form. There is no backend yet, so a
  * valid submission says plainly that nothing was sent.
  */
-export default function InquiryForm() {
+export default function InquiryForm({
+  scopes = ["Architecture", "Interior design", "Both"],
+  legend = "What do you need?",
+  messageLabel = "About the project",
+  defaultScope,
+}: {
+  scopes?: readonly string[];
+  legend?: string;
+  messageLabel?: string;
+  defaultScope?: number;
+} = {}) {
   const id = useId();
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState(false);
@@ -66,11 +76,11 @@ export default function InquiryForm() {
       </div>
 
       <fieldset className="grid gap-3 border-0 p-0 m-0">
-        <legend className="text-[14px] text-graphite mb-3">What do you need?</legend>
+        <legend className="field-legend text-[14px] mb-3">{legend}</legend>
         <div className="flex flex-wrap gap-2">
-          {["Architecture", "Interior design", "Both"].map((o, i) => (
+          {scopes.map((o, i) => (
             <label key={o} className="chip-choice">
-              <input type="radio" name="scope" value={o} defaultChecked={i === 2} />
+              <input type="radio" name="scope" value={o} defaultChecked={i === (defaultScope ?? scopes.length - 1)} />
               <span>{o}</span>
             </label>
           ))}
@@ -78,16 +88,16 @@ export default function InquiryForm() {
       </fieldset>
 
       <div className="field">
-        <label htmlFor={`${id}-msg`}>About the project</label>
+        <label htmlFor={`${id}-msg`}>{messageLabel}</label>
         <textarea id={`${id}-msg`} name="message" rows={5} aria-invalid={!!errors.message} aria-describedby={errors.message ? `${id}-message-err` : undefined} />
         {err("message")}
       </div>
 
       <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-        <button type="submit" className="btn-line text-charcoal">
+        <button type="submit" className="btn-line form-submit">
           <span>Send enquiry</span>
         </button>
-        <p id={`${id}-note`} className="t-note text-graphite max-w-[44ch]">
+        <p id={`${id}-note`} className="t-note form-note max-w-[44ch]">
           Preview only: this form is not connected yet, so nothing will be sent.
         </p>
       </div>

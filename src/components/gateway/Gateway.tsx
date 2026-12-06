@@ -41,6 +41,7 @@ export function GatewayProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       busy.current = true;
+      (document.activeElement as HTMLElement | null)?.blur?.();
       window.__lenis?.stop();
       el.dataset.target = target;
       el.classList.add("is-active");
@@ -99,6 +100,8 @@ export function GatewayProvider({ children }: { children: React.ReactNode }) {
         gsap.set(el.querySelectorAll(".gw-line"), { clearProps: "opacity" });
         busy.current = false;
         window.__lenis?.start();
+        // Keyboard and screen-reader users land at the start of the new page.
+        document.getElementById("main")?.focus({ preventScroll: true });
         window.dispatchEvent(new Event("gateway:arrived"));
       });
   }, [pathname]);
