@@ -3,7 +3,6 @@ import { Anton, Manrope } from "next/font/google";
 import BrandScope from "@/components/layout/BrandScope";
 import BathLabNav from "@/components/bathlab/BathLabNav";
 import BathLabFooter from "@/components/bathlab/BathLabFooter";
-import { SketchDefs } from "@/components/bathlab/Sketch";
 import { bathlab } from "@/content/bathlab";
 import "./bathlab.css";
 
@@ -27,7 +26,6 @@ export default function BathLabLayout({ children }: { children: React.ReactNode 
   return (
     <div className={`bl ${anton.variable} ${manrope.variable}`} data-gateway-shell>
       <BrandScope brand="bathlab" />
-      <SketchDefs />
       <BathLabNav />
       <main id="main" tabIndex={-1} className="bl-main">
         {children}

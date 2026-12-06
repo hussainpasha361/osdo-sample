@@ -4,14 +4,13 @@ import { useRef } from "react";
 import { Link } from "@/components/layout/PageTransition";
 import { gsap, useGSAP, motionOK } from "@/lib/gsap";
 import BathLabLogo from "@/components/brand/BathLabLogo";
-import { BathroomScene, SketchDefs } from "@/components/bathlab/Sketch";
-import { bathlab } from "@/content/bathlab";
+import Tile from "@/components/bathlab/Tile";
+import { bathlab, heroTiles } from "@/content/bathlab";
 
 /**
- * BathLab's invitation on the OSDO homepage. An OSDO drawing frame (charcoal
- * hairlines on ivory) opens as it is scrolled into, and inside it a blue
- * sketchbook bathroom draws itself. The panel and the button both enter
- * BathLab through the gateway, exactly like the navigation entry.
+ * BathLab's invitation on the OSDO homepage: a wall of BathLab's glazed
+ * tiles lays itself as the section scrolls in, row by row from the bottom.
+ * The wall and the button both enter BathLab through the gateway.
  */
 export default function BathLabIntro() {
   const root = useRef<HTMLElement>(null);
@@ -19,24 +18,25 @@ export default function BathLabIntro() {
     () => {
       const el = root.current!;
       if (!motionOK()) return;
+      const tiles = gsap.utils.toArray<HTMLElement>(".bli-wall .bl-tile", el);
       gsap.fromTo(
-        el.querySelector(".bli-sheet"),
-        { clipPath: "inset(14% 22% 14% 22%)" },
-        { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", scrollTrigger: { trigger: el, start: "top 85%", end: "top 20%", scrub: 0.6 } }
+        tiles,
+        { yPercent: -220, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.55,
+          ease: "back.out(1.3)",
+          stagger: (i) => (2 - Math.floor(i / 4)) * 0.12 + (i % 4) * 0.04,
+          scrollTrigger: { trigger: el.querySelector(".bli-wall"), start: "top 75%", once: true },
+        }
       );
-      gsap.fromTo(
-        el.querySelectorAll(".bli-sheet [data-ink]"),
-        { strokeDashoffset: 1 },
-        { strokeDashoffset: 0, duration: 1.6, ease: "power2.inOut", stagger: { amount: 1.1 }, scrollTrigger: { trigger: el.querySelector(".bli-sheet"), start: "top 55%", once: true } }
-      );
-      gsap.fromTo(el.querySelectorAll(".bli-sheet .bl-note"), { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.12, scrollTrigger: { trigger: el.querySelector(".bli-sheet"), start: "top 30%", once: true } });
     },
     { scope: root }
   );
 
   return (
-    <section ref={root} className="bli" aria-labelledby="bli-title" data-section="BathLab">
-      <SketchDefs />
+    <section ref={root} className="bli" aria-labelledby="bli-title" data-nav-tone="ivory" data-section="BathLab">
       <div className="grid-12 bli-grid">
         <div className="bli-copy">
           <h2 id="bli-title" className="sr-only">
@@ -51,15 +51,10 @@ export default function BathLabIntro() {
             </svg>
           </Link>
         </div>
-        <Link href="/bathlab" className="bli-sheet" aria-label="Enter BathLab" tabIndex={-1}>
-          <span className="bli-frame" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
-          <BathroomScene className="bli-scene" />
-          <span className="bli-tag">Concept sketch</span>
+        <Link href="/bathlab" className="bli-wall" aria-label="Enter BathLab" tabIndex={-1}>
+          {heroTiles.slice(0, 12).map((t, i) => (
+            <Tile key={i} {...t} />
+          ))}
         </Link>
       </div>
     </section>

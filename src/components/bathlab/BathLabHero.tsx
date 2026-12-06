@@ -1,49 +1,64 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { gsap, motionOK } from "@/lib/gsap";
-import { BathroomScene } from "./Sketch";
-import { bathlab, bathlabHero } from "@/content/bathlab";
+import Tile from "./Tile";
+import { bathlab, heroTiles } from "@/content/bathlab";
 
 /**
- * The sketchbook bathroom. "Sketch" shows the hand-drawn room; "Space" wipes
- * across to the matching render of the same room. Until the render is
- * supplied, Space shows a labelled placeholder rather than a stand-in image.
+ * BathLab's opening: the headline on BathLab blue beside a wall of glazed
+ * tiles that lays itself, row by row from the floor up. Hover a tile and it
+ * turns, as if being set in place. No drawings or project images: BathLab
+ * has none yet.
  */
 export default function BathLabHero() {
   const root = useRef<HTMLElement>(null);
-  const [mode, setMode] = useState<"sketch" | "space">("sketch");
 
   useEffect(() => {
     const el = root.current;
-    if (!el || !motionOK()) {
-      el?.classList.add("is-inked");
-      return;
-    }
+    if (!el || !motionOK()) return;
+    const tiles = gsap.utils.toArray<HTMLElement>(".blh-wall .bl-tile", el);
+    gsap.set(tiles, { yPercent: -260, opacity: 0 });
+    gsap.set(el.querySelectorAll(".blh-line"), { yPercent: 105 });
+    gsap.set(el.querySelectorAll(".blh-fade"), { opacity: 0, y: 14 });
+
     const play = () => {
-      gsap
-        .timeline()
-        .fromTo(el.querySelectorAll(".blh-line"), { y: 0, yPercent: 105 }, { y: 0, yPercent: 0, duration: 0.9, stagger: 0.08, ease: "expo.out" }, 0)
-        .fromTo(el.querySelectorAll(".blh-fade"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 }, 0.3)
-        .fromTo(el.querySelectorAll(".blh-stage [data-ink]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.8, ease: "power2.inOut", stagger: { amount: 1.2 } }, 0.1)
-        .fromTo(el.querySelectorAll(".blh-stage .bl-note"), { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.12 }, 1.8)
-        .add(() => el.classList.add("is-inked"));
+      const tl = gsap.timeline();
+      // the wall is laid from the bottom row up
+      tl.to(
+        tiles,
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.55,
+          ease: "back.out(1.3)",
+          stagger: (i) => (3 - Math.floor(i / 4)) * 0.13 + (i % 4) * 0.045,
+        },
+        0
+      )
+        .to(el.querySelectorAll(".blh-line"), { yPercent: 0, duration: 0.9, stagger: 0.09, ease: "expo.out" }, 0.15)
+        .to(el.querySelectorAll(".blh-fade"), { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 }, 0.45);
     };
-    // Arriving through the gateway, wait for the cells to clear.
-    const gw = document.querySelector(".gw.is-active");
-    if (gw) {
+    // Arriving through the gateway, wait for it to clear.
+    if (document.querySelector(".gw.is-active")) {
       window.addEventListener("gateway:arrived", play, { once: true });
       return () => window.removeEventListener("gateway:arrived", play);
     }
     play();
   }, []);
 
-  const space = bathlabHero.space;
+  // A tile turns a quarter when the pointer passes over it.
+  const turn = (e: React.PointerEvent<HTMLLIElement>) => {
+    if (!motionOK() || e.pointerType !== "mouse") return;
+    const t = e.currentTarget.querySelector(".bl-tile");
+    if (t) gsap.to(t, { rotation: "+=90", duration: 0.6, ease: "back.out(1.6)", overwrite: "auto" });
+  };
+
   return (
     <section ref={root} id="top" className="blh" aria-labelledby="blh-title">
       <div className="bl-wrap blh-grid">
         <div className="blh-copy">
+          <p className="blh-fade blh-kicker">Bathroom design &amp; renovation</p>
           <h1 id="blh-title" className="bl-display blh-title">
             {bathlab.headline.map((l) => (
               <span key={l} className="blh-mask">
@@ -51,45 +66,32 @@ export default function BathLabHero() {
               </span>
             ))}
           </h1>
-          <p className="blh-fade bl-lead">Bathroom design, renovation and creation, from the first sketch to the finished room.</p>
+          <p className="blh-fade blh-lead">Bathroom design, renovation and creation, from the first idea to the finished room.</p>
           <div className="blh-fade blh-actions">
-            <a href="#contact" className="bl-btn">
+            <a href="#contact" className="bl-btn bl-btn--sun">
               Start a bathroom project
             </a>
-            <a href="#concepts" className="bl-link">
-              See the concepts
+            <a href="#what-we-do" className="blh-more">
+              What we do
             </a>
           </div>
         </div>
-
-        <figure className={`blh-stage is-${mode}`}>
-          <div className="blh-sketch">
-            {bathlabHero.sketch ? (
-              <Image src={bathlabHero.sketch.src} alt={bathlabHero.sketch.alt} fill sizes="(min-width: 900px) 60vw, 100vw" priority />
-            ) : (
-              <BathroomScene />
-            )}
-          </div>
-          <div className="blh-space" aria-hidden={mode !== "space"}>
-            {space ? (
-              <Image src={space.src} alt={space.alt} fill sizes="(min-width: 900px) 60vw, 100vw" />
-            ) : (
-              <div className="blh-space-ph">
-                <BathroomScene annotate={false} title="" />
-                <span className="bl-tag">Matching render to come</span>
-              </div>
-            )}
-          </div>
-          <div className="blh-toggle" role="group" aria-label="View the bathroom as">
-            <button type="button" aria-pressed={mode === "sketch"} onClick={() => setMode("sketch")}>
-              Sketch
-            </button>
-            <button type="button" aria-pressed={mode === "space"} onClick={() => setMode("space")}>
-              Space
-            </button>
-          </div>
-          <figcaption className="bl-tag blh-cap">Concept illustration</figcaption>
-        </figure>
+        <ul className="blh-wall" aria-hidden="true">
+          {heroTiles.map((t, i) => (
+            <li key={i} onPointerEnter={turn}>
+              <Tile {...t} />
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="blh-band" aria-hidden="true">
+        <div className="blh-band-track">
+          {[0, 1].map((k) => (
+            <span key={k}>
+              Renovation <i>✦</i> New bathrooms <i>✦</i> Better layouts <i>✦</i> Materials <i>✦</i> Tile <i>✦</i> Stone <i>✦</i> Light <i>✦</i>{" "}
+            </span>
+          ))}
+        </div>
       </div>
     </section>
   );

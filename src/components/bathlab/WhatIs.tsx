@@ -1,15 +1,8 @@
-import Inked from "./Inked";
-import { SketchObject, type SketchObjectName } from "./Sketch";
+import Tile from "./Tile";
+import Reveal from "./Reveal";
 import { bathlab, whatWeDo } from "@/content/bathlab";
 
-const ICON: Record<(typeof whatWeDo)[number]["key"], SketchObjectName> = {
-  renovation: "tiles",
-  new: "pencil",
-  space: "plan",
-  materials: "swatch",
-};
-
-/** What is BathLab? One line and four small drawings, no service cards. */
+/** What is BathLab? The summary, then four colour cards, one per service. */
 export default function WhatIs() {
   return (
     <section id="what-we-do" className="bl-sec blw" aria-labelledby="blw-title">
@@ -18,16 +11,16 @@ export default function WhatIs() {
         <h2 id="blw-title" className="bl-statement">
           {bathlab.summary}
         </h2>
-        <Inked as="ol" className="blw-list">
+        <Reveal as="ol" className="blw-list">
           {whatWeDo.map((w, i) => (
-            <li key={w.key} className="blw-item">
-              <SketchObject name={ICON[w.key]} className="blw-icon" />
-              <span className="bl-num">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="bl-h3">{w.title}</h3>
-              <p className="bl-small">{w.line}</p>
+            <li key={w.key} className={`blw-card blw-card--${w.color}`}>
+              <Tile bg={w.color} fg={w.color === "sun" ? "coral" : w.color === "coral" ? "sun" : w.color === "mint" ? "blue" : "coral"} motif={w.motif} className="blw-tile" />
+              <span className="blw-num">{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="blw-title">{w.title}</h3>
+              <p className="blw-line">{w.line}</p>
             </li>
           ))}
-        </Inked>
+        </Reveal>
       </div>
     </section>
   );

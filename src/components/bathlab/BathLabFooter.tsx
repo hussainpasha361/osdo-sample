@@ -2,19 +2,20 @@
 
 import BathLabLogo from "@/components/brand/BathLabLogo";
 import { useGateway } from "@/components/gateway/Gateway";
-import { SketchObject } from "./Sketch";
+import Tile from "./Tile";
+import { heroTiles } from "@/content/bathlab";
 import { bathlab, bathlabNav } from "@/content/bathlab";
 import { site } from "@/content/site";
 
-/** BathLab's illustrated footer, with the way back to OSDO and the parent brand. */
+/** BathLab's footer, under a strip of tiles, with the way back to OSDO and the parent brand. */
 export default function BathLabFooter() {
   const gateway = useGateway();
   const year = new Date().getFullYear();
   return (
     <footer className="bl-footer">
-      <div className="bl-footer-objects" aria-hidden="true">
-        {(["tap", "basin", "tub", "mirror", "shower", "tiles"] as const).map((n) => (
-          <SketchObject key={n} name={n} />
+      <div className="bl-footer-tiles" aria-hidden="true">
+        {heroTiles.slice(0, 8).map((t, i) => (
+          <Tile key={i} {...t} />
         ))}
       </div>
       <div className="bl-wrap bl-footer-grid">
@@ -53,7 +54,6 @@ export default function BathLabFooter() {
         <span>
           © {year} BathLab by OSDO, an initiative of {site.fullName}
         </span>
-        <span>Concepts shown are design studies, not completed projects.</span>
       </div>
     </footer>
   );
