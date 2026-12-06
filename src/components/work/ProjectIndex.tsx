@@ -51,7 +51,7 @@ export default function ProjectIndex({ projects }: { projects: Project[] }) {
         {projects.map((p) => (
           <Link
             key={p.slug}
-            href={`/work/${p.slug}`}
+            href={`/projects/${p.slug}`}
             role="listitem"
             className="ix-row"
             data-cursor="View project"

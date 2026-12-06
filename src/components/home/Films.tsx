@@ -1,169 +1,125 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { gsap, useGSAP, motionOK } from "@/lib/gsap";
 import { RevealText } from "@/components/motion/Reveal";
 import { films } from "@/content/films";
 import { site } from "@/content/site";
 
 /**
- * On film: OSDO's reels in a dark screening room.
- * - Entry: two ivory panels part like doors as the section arrives.
- * - The active reel is larger and plays; its own footage glows behind the
- *   room. Hover previews a reel, click or Enter selects it and toggles sound.
- * - Only one film plays at a time, and nothing plays while off screen.
+ * Films: OSDO's reels as posters. Nothing downloads until a visitor presses
+ * play; then that film loads and plays with sound, and any other stops.
+ * Leaving the section pauses it. Each card links to the reel on Instagram
+ * (or the profile until the reel's own link is supplied).
  */
 export default function Films() {
   const root = useRef<HTMLElement>(null);
   const vids = useRef<(HTMLVideoElement | null)[]>([]);
-  const ambient = useRef<HTMLVideoElement>(null);
-  const bar = useRef<HTMLSpanElement>(null);
-  const [active, setActive] = useState(0);
-  const [muted, setMuted] = useState(true);
-  const [inView, setInView] = useState(false);
-  const playable = films.map((f) => !!f.src);
+  const [playing, setPlaying] = useState<number | null>(null);
+  const list = films.slice(0, 4);
 
-  // Doors part on entry; the room scales up slightly as it settles.
-  useGSAP(
-    () => {
-      const el = root.current!;
-      if (!motionOK()) return;
-      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top bottom", end: "top 15%", scrub: 0.6 } });
-      tl.fromTo(el.querySelector(".films-door--l"), { xPercent: 0 }, { xPercent: -101, ease: "power2.inOut" }, 0)
-        .fromTo(el.querySelector(".films-door--r"), { xPercent: 0 }, { xPercent: 101, ease: "power2.inOut" }, 0)
-        .fromTo(el.querySelector(".films-seam"), { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0.8)
-        .fromTo(el.querySelector(".films-stage"), { scale: 0.92 }, { scale: 1, ease: "power2.out" }, 0);
-    },
-    { scope: root }
-  );
-
+  // Pause when the section leaves the screen.
   useEffect(() => {
     const el = root.current!;
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.25 });
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) setPlaying(null);
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  // Play only the active film (and its ambient copy) while the section is visible.
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     vids.current.forEach((v, i) => {
       if (!v) return;
-      if (i === active && inView && !reduce) {
-        if (!v.src && films[i].src) v.src = films[i].src!;
-        v.muted = muted;
-        v.play().catch(() => {});
-      } else v.pause();
+      if (i === playing) {
+        if (!v.getAttribute("src") && list[i].src) v.src = list[i].src!;
+        v.muted = false;
+        v.play().catch(() => {
+          // Sound blocked: play muted rather than not at all.
+          v.muted = true;
+          v.play().catch(() => setPlaying(null));
+        });
+      } else if (!v.paused) v.pause();
     });
-    const a = ambient.current;
-    const f = films[active];
-    if (a && f.src) {
-      if (a.dataset.src !== f.src) {
-        a.src = f.src;
-        a.dataset.src = f.src;
-      }
-      if (inView && !reduce) a.play().catch(() => {});
-      else a.pause();
-    }
-  }, [active, inView, muted]);
-
-  // Progress line for the active film.
-  useEffect(() => {
-    const v = vids.current[active];
-    if (!v) return;
-    const tick = () => {
-      if (bar.current && v.duration) bar.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
-    };
-    v.addEventListener("timeupdate", tick);
-    return () => v.removeEventListener("timeupdate", tick);
-  }, [active]);
-
-  const choose = (i: number) => {
-    if (!playable[i]) return;
-    if (i === active) setMuted((m) => !m);
-    else {
-      setActive(i);
-    }
-  };
-
-  const current = films[active];
+  }, [playing, list]);
 
   return (
-    <section ref={root} className="films" aria-labelledby="films-title" data-nav-tone="ivory" data-section="On film">
-      <video ref={ambient} className="films-ambient" muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
-      {current.poster ? <div className="films-glow" style={{ backgroundImage: `url(${current.poster})` }} aria-hidden="true" /> : null}
-      <div className="films-door films-door--l" aria-hidden="true" />
-      <div className="films-door films-door--r" aria-hidden="true" />
-      <span className="films-seam" aria-hidden="true" />
-
-      <div className="films-stage grid-12">
-        <div className="films-copy col-span-6 md:col-span-4">
-          <RevealText as="h2" id="films-title" className="t-xxl" text={["On", "film"]} />
-          <p className="t-small mt-6 text-ivory/70 max-w-[30ch]">
-            Reels from the studio&apos;s{" "}
-            <a href={site.instagram.url} target="_blank" rel="noreferrer" className="u-line u-line--on text-ivory">
-              Instagram
-            </a>
-            .
-          </p>
-          <div className="films-now">
-            <p className="t-note text-ivory/60">Now showing</p>
-            <p className="t-m mt-2">{current.title}</p>
-            <div className="films-progress" aria-hidden="true">
-              <span ref={bar} />
-            </div>
-            <button type="button" className="films-sound" onClick={() => setMuted((m) => !m)} aria-pressed={!muted} disabled={!current.src}>
-              <span className="films-sound-bars" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </span>
-              {muted ? "Sound off" : "Sound on"}
-            </button>
-          </div>
+    <section ref={root} id="films" className="films" aria-labelledby="films-title" data-nav-tone="ivory" data-section="Films">
+      <div className="grid-12 films-head">
+        <div className="col-span-6 md:col-span-6">
+          <p className="t-kicker text-ivory/60 mb-4">On film</p>
+          <RevealText as="h2" id="films-title" className="t-xxl" text="Films" />
         </div>
+        <p className="col-span-6 md:col-span-4 md:col-start-9 self-end t-small text-ivory/70 max-w-[34ch]">
+          Reels from OSDO&apos;s Instagram. Press play to watch here, or open them on Instagram.
+        </p>
+      </div>
 
-        <ul className="films-reel col-span-6 md:col-start-6 md:col-span-7" aria-label="Films">
-          {films.map((f, i) => (
-            <li key={f.id} className={`film ${i === active ? "is-active" : ""} ${f.src ? "" : "is-empty"}`}>
-              <button
-                type="button"
-                className="film-card"
-                onClick={() => choose(i)}
-                onPointerEnter={(e) => e.pointerType === "mouse" && f.src && setActive(i)}
-                aria-pressed={i === active}
-                aria-label={f.src ? `${f.title}${i === active ? (muted ? ", select to turn sound on" : ", select to turn sound off") : ", play"}` : `${f.title}, not yet available`}
-                data-cursor={f.src ? (i === active ? (muted ? "Sound on" : "Sound off") : "Play film") : undefined}
-              >
-                <span className="film-frame">
-                  {f.src ? (
-                    <video
-                      ref={(v) => {
-                        vids.current[i] = v;
-                      }}
-                      poster={f.poster}
-                      muted
-                      loop
-                      playsInline
-                      preload="none"
-                      aria-label={f.alt}
-                    />
-                  ) : (
-                    <span className="film-empty t-note">
-                      Reel {String(i + 1).padStart(2, "0")}
-                      <br />
-                      Footage to come
+      <ul className={`films-row films-row--${list.length}`} aria-label="Films">
+        {list.map((f, i) => {
+          const on = playing === i;
+          return (
+            <li key={f.id} className={`film ${on ? "is-playing" : ""}`}>
+              <div className="film-frame" style={{ aspectRatio: "9 / 14" }}>
+                {f.poster ? (
+                  // Plain img: posters are small and already sized for the card.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="film-poster" src={f.poster} alt="" loading="lazy" decoding="async" />
+                ) : null}
+                {f.src ? (
+                  <video
+                    ref={(v) => {
+                      vids.current[i] = v;
+                    }}
+                    className="film-video"
+                    poster={f.poster}
+                    playsInline
+                    loop
+                    preload="none"
+                    aria-label={f.alt}
+                    onEnded={() => setPlaying(null)}
+                  />
+                ) : (
+                  <span className="film-empty t-note">Footage to come</span>
+                )}
+                {f.src ? (
+                  <button
+                    type="button"
+                    className="film-play"
+                    onClick={() => setPlaying(on ? null : i)}
+                    aria-pressed={on}
+                    aria-label={`${on ? "Pause" : "Play"} ${f.title}`}
+                    data-cursor={on ? "Pause" : "Play"}
+                  >
+                    <span className="film-play-icon" aria-hidden="true">
+                      {on ? (
+                        <svg viewBox="0 0 20 20" width="18" height="18">
+                          <path d="M6 4h3v12H6zM11 4h3v12h-3z" fill="currentColor" />
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 20 20" width="18" height="18">
+                          <path d="M6 3.5v13l10.5-6.5z" fill="currentColor" />
+                        </svg>
+                      )}
                     </span>
-                  )}
-                </span>
-                <span className="film-cap">
-                  <span className="num t-note">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="t-small">{f.title}</span>
-                </span>
-              </button>
+                  </button>
+                ) : null}
+              </div>
+              <div className="film-cap">
+                <span className="num t-note text-ivory/60">{String(i + 1).padStart(2, "0")}</span>
+                <span className="t-small">{f.title}</span>
+                <a href={f.instagram ?? site.instagram.url} target="_blank" rel="noreferrer" className="film-ig t-note u-line u-line--on">
+                  Instagram
+                </a>
+              </div>
             </li>
-          ))}
-        </ul>
+          );
+        })}
+      </ul>
+
+      <div className="wrap films-foot">
+        <a href={site.instagram.url} target="_blank" rel="noreferrer" className="btn-line btn-line--onolive" data-cursor="Instagram">
+          <span>Explore More on Instagram</span>
+        </a>
       </div>
     </section>
   );

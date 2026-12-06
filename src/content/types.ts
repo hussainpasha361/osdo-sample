@@ -89,6 +89,24 @@ export type Project = {
   media: Media[];
   /** Optional hand-authored layout; overrides the automatic composition. */
   blocks?: ProjectBlock[];
+  /*
+   * Modular project page sections. Each renders only when supplied by OSDO;
+   * none may be written on OSDO's behalf.
+   */
+  /** Overview paragraph(s). Falls back to `summary`. */
+  overview?: string[];
+  /** The client's brief, in OSDO's words. */
+  brief?: string;
+  /** OSDO's design approach for this project. */
+  approach?: string;
+  /** Principal materials, e.g. ["Terracotta plaster", "Brushed steel"]. */
+  materials?: string[];
+  /** Drawings to show in their own chapter (plans, sections, sketches). */
+  drawings?: Media[];
+  /** A project film. */
+  film?: VideoMedia;
+  /** Slugs of related projects; defaults to the project's group. */
+  related?: string[];
   /** Featured projects appear on the homepage exhibition. */
   featured?: boolean;
   isPlaceholder?: boolean;

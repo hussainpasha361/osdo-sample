@@ -1,25 +1,29 @@
 import Hero from "@/components/home/Hero";
-import CompletedProjects from "@/components/work/CompletedProjects";
+import FlagshipShowcase from "@/components/home/FlagshipShowcase";
+import CatalogueCta from "@/components/home/CatalogueCta";
+import EditorialProjects from "@/components/home/EditorialProjects";
 import Office from "@/components/home/Office";
-import PlanToSpace from "@/components/home/PlanToSpace";
-import ContactBand from "@/components/home/ContactBand";
 import Films from "@/components/home/Films";
-import { completedProjects, featuredProjects, flagship, studies } from "@/content/projects";
+import BathLabIntro from "@/components/home/BathLabIntro";
+import Team from "@/components/home/Team";
+import ContactBand from "@/components/home/ContactBand";
 
+/**
+ * Homepage order (brief): hero, four flagship panels, catalogue call to
+ * action, editorial project previews, the office, films, BathLab, the team,
+ * Start a Project. The Design Approach lives on its own page.
+ */
 export default function Home() {
   return (
     <>
       <Hero />
-      <CompletedProjects
-        projects={featuredProjects}
-        total={completedProjects.length}
-        flagshipSlug={flagship.slug}
-        showAllLink
-        allLabel={studies.length ? "All projects, concepts and studies" : "All projects"}
-      />
+      <FlagshipShowcase />
+      <CatalogueCta />
+      <EditorialProjects />
       <Office />
       <Films />
-      <PlanToSpace />
+      <BathLabIntro />
+      <Team />
       <ContactBand />
     </>
   );
