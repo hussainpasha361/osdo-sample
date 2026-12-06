@@ -539,7 +539,14 @@ html.motion .blt-figure img {
 .blt-frame {
   position: relative;
   aspect-ratio: 16 / 9;
+  /* always fits on screen with its heading */
+  max-width: calc((100svh - 220px) * 16 / 9);
+  margin-inline: auto;
   overflow: hidden;
+  /* steady while it scales: its own layer, no clipping animation */
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translateZ(0);
   background: var(--bl-paper);
   box-shadow: 0 0 0 1px var(--bl-line);
 }
@@ -711,6 +718,7 @@ html.motion .blt-figure img {
 
 /* Process: handwritten numbers on ink rules */
 .blp-list {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(14px, 1.6vw, 26px);
@@ -928,24 +936,12 @@ html.motion .blt-figure img {
   background: var(--bl-paper);
   scroll-margin-top: 76px;
 }
-/* the section underneath dims as the next one rises over it */
-.bl-main > section::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 50;
-  background: rgb(12 20 64 / calc(var(--shade, 0) * 0.28));
-  pointer-events: none;
-}
 .bl-main > .blt,
 .bl-main > .blp {
   background: var(--bl-white);
 }
 .bl-main > .blm {
   background: var(--bl-paper-2);
-}
-.bl-main > section:not(.blh) {
-  box-shadow: 0 -30px 60px -40px rgb(12 20 64 / 0.35);
 }
 .bl-footer {
   z-index: 20;
@@ -1123,4 +1119,25 @@ html.motion .blt-figure img {
   .bls-figure {
     width: min(100%, calc((100svh - 300px) * 0.914));
   }
+}
+
+/* Process: the ink rule drawn across the steps */
+.blp-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1.5px;
+  background: var(--bl-ink);
+  transform-origin: left;
+}
+.blp-step {
+  border-top-color: rgb(29 52 176 / 0.15);
+}
+.blt-video {
+  backface-visibility: hidden;
+}
+.blc-card,
+.blm-item {
+  will-change: transform;
 }

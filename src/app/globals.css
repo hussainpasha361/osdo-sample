@@ -307,6 +307,14 @@ html.motion .clip--pending {
   background: var(--color-ivory-2);
   width: 100%;
 }
+/* Never taller than the screen below the navigation: a tall image narrows
+   instead, so it can always be seen whole beside its text. */
+.media:not([data-fill]) {
+  max-width: calc((100svh - var(--nav-h) - 72px) * var(--ar, 1));
+}
+.ed-item--flip .ed-main .media {
+  margin-left: auto;
+}
 .media > img,
 .media > video {
   width: 100%;
@@ -1155,6 +1163,122 @@ html.has-cursor .cursor {
     top: 100%;
   }
 }
+/* The drafting sheet: a frame with registration crosses, and the instruments at work */
+.hero-sheet {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+.hero-sheet i {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+}
+.hero-sheet i::before,
+.hero-sheet i::after {
+  content: "";
+  position: absolute;
+  background: var(--color-orange);
+}
+.hero-sheet i::before {
+  left: 0;
+  right: 0;
+  top: 7px;
+  height: 1px;
+}
+.hero-sheet i::after {
+  top: 0;
+  bottom: 0;
+  left: 7px;
+  width: 1px;
+}
+.hero-sheet i:nth-child(1) {
+  left: -8px;
+  top: -8px;
+}
+.hero-sheet i:nth-child(2) {
+  right: -8px;
+  top: -8px;
+}
+.hero-sheet i:nth-child(3) {
+  left: -8px;
+  bottom: -8px;
+}
+.hero-sheet i:nth-child(4) {
+  right: -8px;
+  bottom: -8px;
+}
+.hero-tools {
+  position: absolute;
+  /* in the clear space above the project index, beside the name */
+  left: max(calc(var(--margin) + 300px), 26vw);
+  top: calc(var(--nav-h) + 14px);
+  width: min(30vw, 440px);
+  height: calc(100svh - var(--nav-h) - 300px - clamp(18px, 4vh, 44px) - min(54vw, 1100px) * 0.291 - clamp(24px, 4vh, 48px));
+  z-index: 0;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-tools .ht-rule rect,
+.hero-tools .ht-rule line,
+.hero-tools .ht-blade,
+.hero-tools .ht-leg,
+.hero-tools .ht-square path,
+.hero-tools .ht-guide {
+  stroke: rgb(37 38 34 / 0.22);
+  stroke-width: 1;
+}
+.hero-tools .ht-blade--edge {
+  stroke: rgb(37 38 34 / 0.12);
+}
+.hero-tools .ht-rule text {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: rgb(37 38 34 / 0.35);
+  stroke: none;
+}
+.hero-tools .ht-marker path {
+  fill: var(--color-orange);
+  stroke: none;
+}
+.hero-tools .ht-marker line {
+  stroke: var(--color-orange);
+  stroke-width: 1;
+}
+.hero-tools .ht-arc {
+  stroke: var(--color-orange);
+  stroke-width: 1.4;
+  stroke-opacity: 0.75;
+}
+.hero-tools .ht-ruled {
+  stroke: var(--color-orange);
+  stroke-width: 1.2;
+  stroke-opacity: 0.6;
+}
+.hero-tools .ht-hinge {
+  fill: var(--color-ivory);
+  stroke: rgb(37 38 34 / 0.35);
+}
+.hero-tools .ht-centre {
+  fill: var(--color-orange);
+}
+.hero-tools .ht-square path:first-child {
+  fill: rgb(195 109 56 / 0.06);
+}
+@media (max-width: 899px), (max-height: 760px) {
+  .hero-tools {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  .hero-sheet {
+    inset: 8px;
+  }
+}
+
 /* The index of selected projects, under the name */
 .hero-index {
   position: absolute;

@@ -1,4 +1,3 @@
-import Reveal from "./Reveal";
 import { processSteps } from "@/content/bathlab";
 
 /** The general journey, provisional until BathLab confirms its process. */
@@ -10,7 +9,8 @@ export default function Process() {
         <h2 id="blp-title" className="bl-display bl-h2">
           From sketch to space
         </h2>
-        <Reveal as="ol" className="blp-list">
+        <ol className="blp-list">
+          <span className="blp-rule" aria-hidden="true" />
           {processSteps.map((s, i) => (
             <li key={s.title} className="blp-step">
               <span className="bl-hand blp-num">{i + 1}</span>
@@ -18,7 +18,7 @@ export default function Process() {
               <p className="blp-line">{s.line}</p>
             </li>
           ))}
-        </Reveal>
+        </ol>
         <p className="blp-note">A general outline. Each bathroom is planned individually.</p>
       </div>
     </section>

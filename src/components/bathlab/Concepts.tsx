@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Reveal from "./Reveal";
 import { concepts } from "@/content/bathlab";
 
 /** Three design concepts, each a calm render drawn over in BathLab ink. Concepts, not completed projects. */
@@ -15,7 +14,7 @@ export default function Concepts() {
         </div>
         <p className="blc-note">Design concepts exploring different directions. These are not completed BathLab projects.</p>
       </div>
-      <Reveal as="ol" className="bl-wrap blc-grid">
+      <ol className="bl-wrap blc-grid">
         {concepts.map((c, i) => (
           <li key={c.slug} className="blc-card">
             <div className="blc-img">
@@ -30,7 +29,7 @@ export default function Concepts() {
             </div>
           </li>
         ))}
-      </Reveal>
+      </ol>
     </section>
   );
 }

@@ -6,6 +6,7 @@ import Films from "@/components/home/Films";
 import BathLabIntro from "@/components/home/BathLabIntro";
 import Team from "@/components/home/Team";
 import ContactBand from "@/components/home/ContactBand";
+import SectionDwell from "@/components/motion/SectionDwell";
 
 /**
  * Homepage order: the hero (which opens into the four flagship projects),
@@ -23,6 +24,7 @@ export default function Home() {
       <BathLabIntro />
       <Team />
       <ContactBand />
+      <SectionDwell selector="main > section:not(.hero)" amount={0.25} />
     </>
   );
 }

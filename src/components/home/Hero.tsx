@@ -6,6 +6,7 @@ import { hero } from "@/content/hero";
 import ConstructedWordmark, { WORDMARK_VIEW } from "@/components/brand/ConstructedWordmark";
 import { MARK_MORPH } from "@/components/brand/Wordmark";
 import DrawingPhoto, { type DrawingPhotoHandle } from "./DrawingPhoto";
+import HeroTools from "./HeroTools";
 import { Link } from "@/components/layout/PageTransition";
 import { site } from "@/content/site";
 import { projects } from "@/content/projects";
@@ -178,6 +179,7 @@ export default function Hero() {
           .to(word, { opacity: 0, duration: 0.025 }, 0.295)
           .fromTo(".nav-mark", { scale: 1 }, { scale: 1.3, duration: 0.02, ease: "power2.out", yoyo: true, repeat: 1 }, 0.29)
           .to(el.querySelectorAll(".hero-ident, .hero-index, .hero-fig"), { opacity: 0, y: -24, duration: 0.12 }, 0.16)
+          .to(el.querySelectorAll(".hero-tools, .hero-sheet"), { opacity: 0, duration: 0.1 }, 0.1)
           // KAALIYAS settles into the first of four panes on a charcoal ground...
           .to(f, { left: () => paneRect(0).left, top: () => paneRect(0).top, width: () => paneRect(0).width, height: () => paneRect(0).height, ease: "power2.inOut", duration: 0.22 }, 0.24)
           .fromTo(el.querySelector(".hero-steel"), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.3)
@@ -240,6 +242,14 @@ export default function Hero() {
   return (
     <section ref={root} className="hero" aria-labelledby="hero-title" data-section="Home">
       <div className="hero-stick">
+        <div className="hero-sheet" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+        <HeroTools />
+
         <div className="hero-ident">
           <h1 id="hero-title" className="t-m">
             {site.nameLines.map((l) => (

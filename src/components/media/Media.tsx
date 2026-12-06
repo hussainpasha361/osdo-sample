@@ -29,13 +29,20 @@ export default function Media({
   fit?: "cover" | "contain";
 }) {
   const objectFit = fit ?? (media.role === "plan" && (ratio || fill) ? "contain" : "cover");
+  // Width over height, so a framed image can be kept short enough to see whole.
+  const ar = (() => {
+    const [w, h] = (ratio ?? `${media.width} / ${media.height}`).split("/").map((n) => parseFloat(n));
+    return w && h ? w / h : 1;
+  })();
   const style: React.CSSProperties = {
-    ...(fill ? { position: "absolute", inset: 0, height: "100%" } : { aspectRatio: ratio ?? `${media.width} / ${media.height}` }),
+    ...(fill
+      ? { position: "absolute", inset: 0, height: "100%" }
+      : { aspectRatio: ratio ?? `${media.width} / ${media.height}`, ["--ar" as string]: ar.toFixed(4) }),
     ...(objectFit === "contain" && media.paper ? { background: media.paper } : null),
   };
 
   return (
-    <div className={`media ${className}`} style={style} data-status={media.status}>
+    <div className={`media ${className}`} style={style} data-status={media.status} data-fill={fill || undefined}>
       {media.kind === "image" ? (
         <Image
           src={media.src}

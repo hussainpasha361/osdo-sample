@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Reveal from "./Reveal";
 import { materials } from "@/content/bathlab";
 
 /** Material Lab: the surfaces BathLab works with, drawn in ink. */
@@ -14,7 +13,7 @@ export default function MaterialLab() {
           </h2>
           <p className="blm-lead">Every bathroom starts with what you touch: tile, stone, timber and terrazzo, sampled and drawn before anything is ordered.</p>
         </div>
-        <Reveal as="ul" className="blm-list">
+        <ul className="blm-list">
           {materials.map((m) => (
             <li key={m.key} className="blm-item">
               <div className="blm-swatch">
@@ -24,7 +23,7 @@ export default function MaterialLab() {
               <p className="blm-line">{m.line}</p>
             </li>
           ))}
-        </Reveal>
+        </ul>
       </div>
     </section>
   );
