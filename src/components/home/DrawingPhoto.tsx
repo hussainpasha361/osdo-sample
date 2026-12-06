@@ -129,8 +129,13 @@ const DrawingPhoto = forwardRef<
       }
       covered = reveal >= 0.999;
     } else {
+      // Scroll and the toggle raise the photograph from the foot like a blind;
+      // the pointer opens it through a circular lens.
+      const lens = s.hoverR > base * maxR;
       const r = Math.max(s.hoverR, base * maxR);
-      const clip = `circle(${r.toFixed(1)}px at ${(s.x * w).toFixed(1)}px ${(s.y * h).toFixed(1)}px)`;
+      const clip = lens
+        ? `circle(${r.toFixed(1)}px at ${(s.x * w).toFixed(1)}px ${(s.y * h).toFixed(1)}px)`
+        : `inset(${((1 - base) * 100).toFixed(2)}% 0% 0% 0%)`;
       if (e.photo) {
         e.photo.style.clipPath = clip;
         e.photo.style.opacity = "";
@@ -139,7 +144,7 @@ const DrawingPhoto = forwardRef<
         photoInk.current.style.clipPath = clip;
         photoInk.current.style.opacity = String(trace);
       }
-      covered = r >= maxR - 0.5;
+      covered = lens ? r >= maxR - 0.5 : base >= 0.999;
     }
     // The paper drawing is fully hidden under an open photograph: stop painting it.
     if (e.paper && covered !== prev.covered) {
@@ -293,7 +298,7 @@ const DrawingPhoto = forwardRef<
   return (
     <div ref={root} className={`dp ${className}`}>
       <Ink d={d} className={`hero-ink--paper ${pending ? "draw--pending" : ""}`} />
-      <Image className="hero-photo" src={photo.src} alt={photo.alt} fill priority={priority} sizes={sizes} style={{ objectFit: "cover", objectPosition: photo.focus ?? "50% 50%" }} />
+      <Image className="hero-photo" src={photo.src} alt={photo.alt} fill priority={priority} loading={priority ? undefined : "eager"} sizes={sizes} style={{ objectFit: "cover", objectPosition: photo.focus ?? "50% 50%" }} />
       <svg ref={photoInk} className="hero-ink hero-ink--photo" viewBox={`0 0 ${d.width} ${d.height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <g data-sw={1.35} strokeWidth={2.2}>
           {d.lines.map((p, i) => (

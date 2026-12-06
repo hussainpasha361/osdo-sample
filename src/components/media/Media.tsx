@@ -1,4 +1,4 @@
-import Image from "next/image";
+import FadeImage from "./FadeImage";
 import type { Media as M } from "@/content/types";
 import Placeholder from "./Placeholder";
 import LazyVideo from "./LazyVideo";
@@ -44,7 +44,7 @@ export default function Media({
   return (
     <div className={`media ${className}`} style={style} data-status={media.status} data-fill={fill || undefined}>
       {media.kind === "image" ? (
-        <Image
+        <FadeImage
           src={media.src}
           alt={media.alt}
           fill

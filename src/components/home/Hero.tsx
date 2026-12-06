@@ -26,6 +26,11 @@ import { projects } from "@/content/projects";
  */
 
 type Rect = { left: number; top: number; width: number; height: number };
+/** 0 before a, 1 after b, eased in between. */
+const smooth = (a: number, b: number, x: number) => {
+  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
 const { VX, VY, VW: WORD_W, VH: WORD_H } = WORDMARK_VIEW;
 const all = [hero, ...hero.panes];
 
@@ -156,68 +161,73 @@ export default function Hero() {
           gsap.set(leadPane.querySelectorAll(".hero-ink--paper [data-stroke]"), { strokeDashoffset: 0 });
         }
 
+        // Stages (share of the hero's scroll):
+        //   0.00-0.22  OSDO folds into the mark; KAALIYAS opens to its photograph
+        //   0.22-0.36  the mark travels into the navigation and lands there
+        //   0.30-0.48  KAALIYAS settles into the first of four panes
+        //   0.42-0.62  the other three projects rise in, already drawn
+        //   0.58-0.86  each opens to its photograph in turn; then a short hold
+        const navMark = document.querySelector<SVGElement>(".nav-mark");
         const tl = gsap.timeline({
+          defaults: { ease: "power2.inOut" },
           scrollTrigger: {
             trigger: el,
             start: "top top",
             end: "bottom bottom",
-            // Touch scrolling already has momentum: a short catch-up keeps it responsive.
-            scrub: ok ? (touch ? 0.15 : 0.4) : true,
+            // A softer catch-up on desktop keeps every stage smooth; touch already has momentum.
+            scrub: ok ? (touch ? 0.25 : 0.9) : true,
             invalidateOnRefresh: true,
             onUpdate: (s) => {
               const p = s.progress;
               word.classList.toggle("is-morphing", p > 0.004);
-              el.classList.toggle("is-grid", p > 0.3);
+              el.classList.toggle("is-grid", p > 0.44);
               // Phones keep every pane as a drawing; the toggle shows the photographs.
               if (phone) return;
-              lead.current?.setScroll(gsap.utils.clamp(0, 1, p / 0.26));
-              panes.current.forEach((h, i) => h?.setScroll(gsap.utils.clamp(0, 1, (p - (0.52 + i * 0.07)) / 0.14)));
+              lead.current?.setScroll(smooth(0.02, 0.24, p));
+              panes.current.forEach((h, i) => h?.setScroll(smooth(0.6 + i * 0.07, 0.72 + i * 0.07, p)));
             },
           },
         });
-        tl.to(el.querySelectorAll(".hero-cue"), { opacity: 0, duration: 0.06 }, 0)
-          // OSDO becomes the mark: S and the first O retract, the D turns onto its back, the O settles on it.
-          .to(glyphsOf(0, 1), { fillOpacity: 0, duration: 0.04 }, 0.02)
-          .to(glyphsOf(0, 1), { strokeDashoffset: 1, duration: 0.07, ease: "power2.in" }, 0.03)
-          .to([letter(0), letter(1)], { opacity: 0, duration: 0.03 }, 0.08)
-          .to(wsvg.querySelectorAll(".fw-guide, .fw-node"), { opacity: 0, duration: 0.06 }, 0.02)
-          .to(letter(2), { rotation: MARK_MORPH.d.rotation, scaleX: MARK_MORPH.d.scaleX, y: MARK_MORPH.d.y, svgOrigin: MARK_MORPH.d.origin, duration: 0.1, ease: "power3.inOut" }, 0.05)
-          .to(letter(3), { x: MARK_MORPH.o.x, y: MARK_MORPH.o.y, scale: MARK_MORPH.o.scale, svgOrigin: MARK_MORPH.o.origin, duration: 0.11, ease: "power3.inOut" }, 0.06)
-          // ...then docks into the navigation bar.
-          .set(word, { zIndex: 120, transformOrigin: "0 0" }, 0.19)
-          .to(word, { x: () => dock().x, y: () => dock().y, scale: () => dock().s, duration: 0.11, ease: "power3.inOut" }, 0.19)
-          .to(word, { opacity: 0, duration: 0.025 }, 0.295)
-          .fromTo(".nav-mark", { scale: 1 }, { scale: 1.3, duration: 0.02, ease: "power2.out", yoyo: true, repeat: 1 }, 0.29)
-          .to(el.querySelectorAll(".hero-ident, .hero-index, .hero-fig"), { opacity: 0, y: -24, duration: 0.12 }, 0.16)
-          .to(el.querySelectorAll(".hero-tools, .hero-sheet"), { opacity: 0, duration: 0.1 }, 0.1)
-          // KAALIYAS settles into the first of four panes on a charcoal ground...
-        if (phone) {
-          tl.to(f, { opacity: 0, scale: 0.92, duration: 0.12, ease: "power2.in" }, 0.24);
-        } else {
-          tl.to(f, { left: () => paneRect(0).left, top: () => paneRect(0).top, width: () => paneRect(0).width, height: () => paneRect(0).height, ease: "power2.inOut", duration: 0.22 }, 0.24);
-        }
-        tl
-          .fromTo(el.querySelector(".hero-steel"), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.3)
-          // ...and the other three projects arrive as drawings.
-
-          .fromTo(el.querySelector(".hero-panes-cap"), { opacity: 0 }, { opacity: 1, duration: 0.08 }, 0.46)
-          .to(el.querySelector(".hero-toggle-wrap"), { bottom: 9, duration: 0.12, ease: "power2.inOut" }, 0.3)
-          .to({}, { duration: 0.05 }, 0.95);
-        // the projects arrive: on phones they rise in (transforms only); on
-        // desktop the three new panes open from the foot
-        if (phone) {
-          tl.fromTo([leadPane, ...paneEls], { yPercent: 14, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.14, stagger: 0.04, ease: "power3.out", immediateRender: true }, 0.3);
-        } else {
-          tl.fromTo(paneEls, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.14, stagger: 0.05, ease: "power3.out", immediateRender: true }, 0.33);
-        }
-        if (!phone) {
-          tl.fromTo(
-            paneEls.map((p) => p.querySelectorAll(".hero-ink--paper [data-stroke]")),
-            { strokeDashoffset: 1 },
-            { strokeDashoffset: 0, duration: 0.12, stagger: { amount: 0.08 }, ease: "power1.inOut" },
-            0.36
+        tl.to(el.querySelectorAll(".hero-cue"), { opacity: 0, duration: 0.05 }, 0)
+          .to(el.querySelectorAll(".hero-tools, .hero-sheet"), { opacity: 0, duration: 0.1 }, 0.02)
+          // OSDO becomes the mark: the guides fade, S and the first O slip away,
+          // the D turns onto its back and the last O settles on it.
+          .to(wsvg.querySelectorAll(".fw-guide, .fw-node"), { opacity: 0, duration: 0.08 }, 0.02)
+          .to(letter(0), { yPercent: 18, opacity: 0, duration: 0.1, ease: "power2.in" }, 0.03)
+          .to(letter(1), { yPercent: 18, opacity: 0, duration: 0.1, ease: "power2.in" }, 0.05)
+          .to(letter(2), { rotation: MARK_MORPH.d.rotation, scaleX: MARK_MORPH.d.scaleX, y: MARK_MORPH.d.y, svgOrigin: MARK_MORPH.d.origin, duration: 0.13, ease: "power3.inOut" }, 0.08)
+          .to(letter(3), { x: MARK_MORPH.o.x, y: MARK_MORPH.o.y, scale: MARK_MORPH.o.scale, svgOrigin: MARK_MORPH.o.origin, duration: 0.14, ease: "power3.inOut" }, 0.09)
+          .to(el.querySelectorAll(".hero-ident, .hero-index, .hero-fig"), { opacity: 0, y: -20, duration: 0.12 }, 0.12)
+          // ...travels into the navigation, where the logo takes over as it lands.
+          .set(word, { zIndex: 120, transformOrigin: "0 0" }, 0.22)
+          .to(word, { x: () => dock().x, y: () => dock().y, scale: () => dock().s, duration: 0.13, ease: "power3.inOut" }, 0.22);
+        if (navMark) {
+          gsap.set(navMark, { transformOrigin: "50% 50%" });
+          tl.fromTo(navMark, { opacity: 0 }, { opacity: 1, duration: 0.02, ease: "none", immediateRender: false }, 0.34).fromTo(
+            navMark,
+            { scale: 1 },
+            { scale: 1.25, duration: 0.025, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false },
+            0.35
           );
         }
+        tl.to(word, { opacity: 0, duration: 0.02, ease: "none" }, 0.35);
+        // KAALIYAS settles into the first of four panes on a charcoal ground...
+        if (phone) {
+          tl.to(f, { autoAlpha: 0, scale: 0.96, duration: 0.06, ease: "power2.in" }, 0.28);
+        } else {
+          tl.to(f, { left: () => paneRect(0).left, top: () => paneRect(0).top, width: () => paneRect(0).width, height: () => paneRect(0).height, duration: 0.18 }, 0.3);
+        }
+        tl.fromTo(el.querySelector(".hero-steel"), { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, 0.34)
+          .to(el.querySelector(".hero-toggle-wrap"), { bottom: 9, duration: 0.12 }, 0.36)
+          .fromTo(el.querySelector(".hero-panes-cap"), { opacity: 0 }, { opacity: 1, duration: 0.08 }, 0.6)
+          .to({}, { duration: 0.1 }, 0.9);
+        // ...and the other three rise in, already drawn (never as blank boxes).
+        paneEls.forEach((p) => {
+          p.querySelector(".hero-ink--paper")?.classList.remove("draw--pending");
+          gsap.set(p.querySelectorAll(".hero-ink--paper [data-stroke]"), { strokeDashoffset: 0 });
+        });
+        const arriving = phone ? [leadPane, ...paneEls] : paneEls;
+        tl.fromTo(arriving, { yPercent: 12, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.14, stagger: 0.05, ease: "power3.out", immediateRender: true }, phone ? 0.38 : 0.42);
 
         // Ivory navigation over the charcoal ground.
         const nav = document.querySelector<HTMLElement>(".nav");

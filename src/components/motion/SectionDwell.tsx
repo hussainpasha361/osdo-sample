@@ -21,7 +21,6 @@ export default function SectionDwell({ selector, amount = 0.3 }: { selector: str
         end: () => `+=${hold()}`,
         pin: true,
         pinSpacing: true,
-        anticipatePin: 1,
         invalidateOnRefresh: true,
       });
     });
