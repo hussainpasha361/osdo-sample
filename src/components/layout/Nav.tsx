@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Link } from "./PageTransition";
 import Wordmark, { OsdoMark } from "@/components/brand/Wordmark";
+import BathLabLogo from "@/components/brand/BathLabLogo";
 import Media from "@/components/media/Media";
 import { nav, navMore, site, type NavItem } from "@/content/site";
 import { projects, residentialMedia } from "@/content/projects";
@@ -139,9 +140,12 @@ export default function Nav() {
       </a>
       <header ref={bar} className="nav">
         <div className="nav-bar">
-          <Link href="/" className="nav-cell nav-logo" aria-label={`${site.name}, home`}>
+          <Link href="/" className="nav-cell nav-logo nav-brand nav-brand--osdo" aria-label={`${site.name}, home`}>
             <OsdoMark className="nav-mark" />
             <Wordmark className="nav-word" label={null} />
+          </Link>
+          <Link href="/bathlab" className="nav-cell nav-brand nav-brand--bathlab" aria-label="BathLab by OSDO">
+            <BathLabLogo className="nav-bl" label={null} />
           </Link>
 
           <div className="nav-cell nav-here" aria-live="polite">

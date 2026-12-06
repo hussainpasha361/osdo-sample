@@ -102,6 +102,12 @@ export default function FlagshipShowcase() {
                 data-cursor="View project"
               >
                 <div className="fs-media">
+                  <span className="cmark" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
                   <DrawingPhoto
                     ref={(h) => {
                       handles.current[i] = h;

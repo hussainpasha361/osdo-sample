@@ -52,9 +52,11 @@ export const nav: NavItem[] = [
   { href: "/projects", label: "Projects" },
   { href: "/office", label: "Office" },
   { href: "/#films", label: "Films" },
-  { href: "/bathlab", label: "BathLab", kind: "bathlab" },
   { href: "/contact", label: "Start a Project", kind: "cta" },
 ];
 
 /** Secondary pages, listed in the menu overlay only. */
-export const navMore: NavItem[] = [{ href: "/approach", label: "Design Approach" }];
+export const navMore: NavItem[] = [
+  { href: "/bathlab", label: "BathLab", kind: "bathlab" },
+  { href: "/approach", label: "Design Approach" },
+];

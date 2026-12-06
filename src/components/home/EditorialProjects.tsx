@@ -7,7 +7,9 @@ import type { Media as M, Project } from "@/content/types";
 /**
  * Editorial previews: every project once more, told through images other
  * than the ones already shown above (never the cover or the flagship panel),
- * set like spreads in a printed monograph.
+ * set like spreads in a printed monograph and framed in the office's own
+ * vocabulary: steel-grid boxes like its shelving, fluted timber panels, and
+ * orange corner marks and numbers as fine accents.
  */
 const SHOWN: Record<string, string[]> = {
   "kaaliyas-steakhouse": ["open-kitchen.webp"],
@@ -42,19 +44,29 @@ export default function EditorialProjects() {
             <li key={p.slug} className={`ed-item ${i % 2 ? "ed-item--flip" : ""}`}>
               <Link href={`/projects/${p.slug}`} className="ed-link grid-12" data-cursor="View project">
                 <div className="ed-main">
+                  <span className={`ex-grid ${i % 2 ? "ex-grid--tl" : "ex-grid--br"}`} aria-hidden="true" />
+                  <span className="cmark" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
                   <ClipReveal drift={3}>
                     <Media media={a} ratio={a.width >= a.height ? "3 / 2" : "4 / 5"} sizes="(min-width: 768px) 50vw, 100vw" />
                   </ClipReveal>
                 </div>
                 {b ? (
                   <div className="ed-side">
+                    <span className="ex-flute ex-flute--side" aria-hidden="true" />
                     <ClipReveal drift={3}>
                       <Media media={b} ratio="4 / 5" sizes="(min-width: 768px) 25vw, 50vw" />
                     </ClipReveal>
                   </div>
                 ) : null}
                 <div className="ed-cap">
-                  <span className="num t-note text-graphite">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="ex-num" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
                   <h3 className="t-l ed-title">{p.title}</h3>
                   {facts ? <p className="t-small text-graphite">{facts}</p> : null}
                   {flags ? <p className="t-note text-orange-ink">{flags}</p> : null}

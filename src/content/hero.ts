@@ -1,17 +1,19 @@
 import type { Drawing, ImageMedia } from "./types";
-import { officeArchDrawing } from "./drawings/office-arch";
-import { officePhotos } from "./office";
+import { flagshipPanels } from "./flagship";
 
 /**
  * HERO
  *
- * One photograph of the OSDO office with a line drawing traced in the image's
- * own pixel space. Replace the photo and its drawing together. Genuine OSDO
- * office material (provisional quality) until a final hero image is chosen.
+ * KAALIYAS Steakhouse: a photograph with its line drawing traced in the
+ * image's own pixel space (the same pair that leads the flagship panels).
+ * Replace the photo and its drawing together.
  */
-export type DrawnPhoto = { photo: ImageMedia; drawing: Drawing };
+export type DrawnPhoto = { photo: ImageMedia; drawing: Drawing; slug: string; caption: string };
 
+const k = flagshipPanels[0];
 export const hero: DrawnPhoto = {
-  photo: officePhotos[0] as ImageMedia,
-  drawing: officeArchDrawing,
+  photo: k.photo,
+  drawing: k.drawing,
+  slug: k.slug,
+  caption: "KAALIYAS Steakhouse, open kitchen",
 };

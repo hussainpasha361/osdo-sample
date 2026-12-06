@@ -63,11 +63,20 @@ export default function Catalogue({ projects }: { projects: Project[] }) {
             return (
               <li key={p.slug} className="cat-card">
                 <Link href={`/projects/${p.slug}`} className="cat-link" data-cursor="View project">
+                  <span className="cat-frame">
+                    <span className="ex-grid ex-grid--br" aria-hidden="true" />
+                    <span className="cmark" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                    </span>
                   <ClipReveal drift={3}>
                     <Media media={p.cover} ratio="4 / 5" sizes="(min-width: 1100px) 31vw, (min-width: 768px) 46vw, 100vw" />
                   </ClipReveal>
+                  </span>
                   <span className="cat-cap">
-                    <span className="num t-note text-graphite">{p.group === "study" ? `S${p.number}` : p.number}</span>
+                    <span className="ex-num cat-num">{p.group === "study" ? `S${p.number}` : p.number}</span>
                     <span className="grid gap-1">
                       <span className="cat-title">{p.title}</span>
                       {facts ? <span className="t-note text-graphite">{facts}</span> : null}

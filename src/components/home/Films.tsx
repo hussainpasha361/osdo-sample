@@ -44,14 +44,14 @@ export default function Films() {
 
   return (
     <section ref={root} id="films" className="films" aria-labelledby="films-title" data-nav-tone="ivory" data-section="Films">
-      <div className="grid-12 films-head">
-        <div className="col-span-6 md:col-span-6">
-          <p className="t-kicker text-ivory mb-4">On film</p>
-          <RevealText as="h2" id="films-title" className="t-xxl" text="Films" />
-        </div>
-        <p className="col-span-6 md:col-span-4 md:col-start-9 self-end t-small text-ivory/85 max-w-[34ch]">
-          Reels from OSDO&apos;s Instagram. Press play to watch here, or open them on Instagram.
-        </p>
+      <div className="films-layout">
+      <div className="films-head">
+        <p className="films-kicker t-note">On film</p>
+        <RevealText as="h2" id="films-title" className="t-xxl" text="Films" />
+        <p className="t-small films-lede">Reels from OSDO&apos;s Instagram. Press play to watch here, or open them on Instagram.</p>
+        <a href={site.instagram.url} target="_blank" rel="noreferrer" className="btn-line btn-line--onolive films-ig-btn" data-cursor="Instagram">
+          <span>Explore More on Instagram</span>
+        </a>
       </div>
 
       <ul className={`films-row films-row--${list.length}`} aria-label="Films">
@@ -105,10 +105,14 @@ export default function Films() {
                 ) : null}
               </div>
               <div className="film-cap">
-                <span className="num t-note text-ivory">{String(i + 1).padStart(2, "0")}</span>
+                <span className="film-num">{String(i + 1).padStart(2, "0")}</span>
                 <span className="t-small">{f.title}</span>
-                <a href={f.instagram ?? site.instagram.url} target="_blank" rel="noreferrer" className="film-ig t-note u-line u-line--on">
-                  Instagram
+                <a href={f.instagram ?? site.instagram.url} target="_blank" rel="noreferrer" className="film-ig" aria-label={`${f.title} on Instagram`}>
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                    <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                    <circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" />
+                  </svg>
                 </a>
               </div>
             </li>
@@ -116,10 +120,6 @@ export default function Films() {
         })}
       </ul>
 
-      <div className="wrap films-foot">
-        <a href={site.instagram.url} target="_blank" rel="noreferrer" className="btn-line btn-line--onolive" data-cursor="Instagram">
-          <span>Explore More on Instagram</span>
-        </a>
       </div>
     </section>
   );

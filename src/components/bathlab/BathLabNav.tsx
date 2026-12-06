@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import BathLabLogo from "@/components/brand/BathLabLogo";
+import Wordmark, { OsdoMark } from "@/components/brand/Wordmark";
 import { useGateway } from "@/components/gateway/Gateway";
 import { bathlabNav } from "@/content/bathlab";
 
@@ -38,9 +39,15 @@ export default function BathLabNav() {
         Skip to content
       </a>
       <header className={`bl-nav ${solid ? "is-solid" : ""} ${open ? "is-open" : ""}`}>
-        <a href="#top" className="bl-nav-logo" aria-label="BathLab by OSDO, top of page" onClick={() => setOpen(false)}>
-          <BathLabLogo label={null} />
-        </a>
+        <div className="bl-brands">
+          <a href="/" className="bl-brand bl-brand--osdo" aria-label="OSDO, Ovais & Shahzad Design Office" onClick={back}>
+            <OsdoMark className="bl-brand-mark" />
+            <Wordmark className="bl-brand-word" label={null} />
+          </a>
+          <a href="#top" className="bl-brand bl-brand--bathlab bl-nav-logo" aria-label="BathLab by OSDO, top of page" aria-current="page" onClick={() => setOpen(false)}>
+            <BathLabLogo label={null} />
+          </a>
+        </div>
         <nav className="bl-nav-links" aria-label="BathLab">
           {bathlabNav.map((l) => (
             <a key={l.href} href={l.href} onClick={() => setOpen(false)}>

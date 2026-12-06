@@ -1,16 +1,16 @@
 import { Link } from "./PageTransition";
-import Wordmark from "@/components/brand/Wordmark";
+import ConstructedWordmark from "@/components/brand/ConstructedWordmark";
 import { GridToggle } from "./GridOverlay";
 import { nav, navMore, site } from "@/content/site";
 
-/** The closing page: the official wordmark in off-white, then only what is useful. Unconfirmed details stay hidden. */
+/** The closing page: the constructed wordmark, drawn and interactive, then only what is useful. Unconfirmed details stay hidden. */
 export default function Footer() {
   const year = new Date().getFullYear();
   const c = site.contact;
   return (
     <footer className="footer" data-nav-tone="ivory" data-section="OSDO">
       <div className="wrap">
-        <Wordmark className="footer-word" letterClass="fw-l" />
+        <ConstructedWordmark />
       </div>
 
       <div className="grid-12 mt-[clamp(48px,6vw,96px)] gap-y-10">

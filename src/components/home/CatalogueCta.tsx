@@ -7,8 +7,9 @@ export default function CatalogueCta() {
   return (
     <div className="cat-cta wrap">
       <Link href="/projects" className="cat-cta-link" data-cursor="Open catalogue">
+        <span className="ex-flute cat-cta-flute" aria-hidden="true" />
         <span className="cat-cta-label">View Full Project Catalogue</span>
-        <span className="cat-cta-count num t-note">({count})</span>
+        <sup className="cat-cta-count">{count}</sup>
         <span className="cat-cta-arrow" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="24" height="24">
             <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
