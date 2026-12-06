@@ -40,7 +40,7 @@ export default function Footer() {
           {c.phone ? <a href={`tel:${c.phone}`}>{c.phone}</a> : null}
         </div>
 
-        <address className="col-span-6 md:col-span-3 not-italic opacity-80">
+        <address className="col-span-6 md:col-span-3 not-italic">
           {c.address?.map((l) => <span key={l} className="block">{l}</span>)}
         </address>
       </div>
