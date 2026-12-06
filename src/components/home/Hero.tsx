@@ -38,7 +38,7 @@ export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const lead = useRef<DrawingPhotoHandle>(null);
-  const leadPane = useRef<DrawingPhotoHandle>(null);
+  const leadPaneRef = useRef<DrawingPhotoHandle>(null);
   const panes = useRef<(DrawingPhotoHandle | null)[]>([]);
   const [mode, setMode] = useState<"drawing" | "photo">("drawing");
   const d = hero.drawing;
@@ -181,9 +181,14 @@ export default function Hero() {
               const p = s.progress;
               word.classList.toggle("is-morphing", p > 0.004);
               el.classList.toggle("is-grid", p > 0.44);
-              // Phones keep every pane as a drawing; the toggle shows the photographs.
-              if (phone) return;
+              // Each drawing turns into its photograph in turn (on phones the
+              // photograph fades in; on desktop it rises like a blind).
               lead.current?.setScroll(smooth(0.02, 0.24, p));
+              if (phone) {
+                leadPaneRef.current?.setScroll(1); // KAALIYAS is already a photograph by now
+                panes.current.forEach((h, i) => h?.setScroll(smooth(0.5 + i * 0.1, 0.62 + i * 0.1, p)));
+                return;
+              }
               panes.current.forEach((h, i) => h?.setScroll(smooth(0.6 + i * 0.07, 0.72 + i * 0.07, p)));
             },
           },
@@ -262,7 +267,7 @@ export default function Hero() {
   const toggle = (m: "drawing" | "photo") => {
     setMode(m);
     lead.current?.setToggled(m === "photo");
-    leadPane.current?.setToggled(m === "photo");
+    leadPaneRef.current?.setToggled(m === "photo");
     panes.current.forEach((h) => h?.setToggled(m === "photo"));
   };
 
@@ -318,7 +323,7 @@ export default function Hero() {
 
         <div className="hero-steel" aria-hidden="true" />
         <div className="hero-pane hero-pane--lead" style={{ position: "absolute" }}>
-          <DrawingPhoto ref={leadPane} photo={hero.photo} drawing={d} sizes="50vw" />
+          <DrawingPhoto ref={leadPaneRef} photo={hero.photo} drawing={d} sizes="50vw" />
           {label(hero)}
         </div>
         {hero.panes.map((pane, i) => (
