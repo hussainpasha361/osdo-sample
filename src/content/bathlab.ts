@@ -3,14 +3,12 @@ import type { ImageMedia } from "./types";
 /**
  * BATHLAB BY OSDO
  *
- * Content for the BathLab microsite (/bathlab). BathLab is a new venture with
- * no completed projects and no project drawings, so the site shows none: it
- * introduces what BathLab does, the directions and materials it works with,
- * and how to start. Copy follows the brief and stays provisional until
+ * Content for the BathLab microsite (/bathlab). BathLab is a new venture
+ * with no completed projects. Its imagery is supplied by BathLab: generated
+ * concept visualisations, a sheet of ink sketches and a before/after concept
+ * film. Every render and the film are shown as design concepts, never as
+ * completed work. Copy follows the brief and stays provisional until
  * BathLab confirms it (especially the process).
- *
- * Optional mood images can be added later (see docs/bathlab-asset-manifest.md);
- * the design is complete without them.
  */
 
 export const bathlab = {
@@ -23,73 +21,90 @@ export const bathlab = {
   email: null as string | null,
 };
 
-/**
- * BathLab's colours: the logo blue leads, with the colours of glazed tile
- * around it. Text colours are chosen per surface for legible contrast.
- */
-export const bathlabPalette = {
-  blue: "#3274E2",
-  sun: "#FFC83D",
-  coral: "#FF6B4A",
-  mint: "#7FD8B6",
-  blush: "#F8C7D1",
-  navy: "#14224D",
-  paper: "#FBF8F1",
-} as const;
+const img = (src: string, width: number, height: number, alt: string): ImageMedia => ({ kind: "image", src, width, height, alt, status: "final" });
+
+/** The hero visual supplied by BathLab (it carries the BathLab logo). */
+export const bathlabHero = img(
+  "/media/bathlab/hero.webp",
+  1448,
+  1086,
+  "Design concept: a bright bathroom with a freestanding bath, stone vanity and walk-in shower, overlaid with blue line drawing"
+);
 
 export const bathlabNav = [
   { href: "#what-we-do", label: "What We Do" },
-  { href: "#directions", label: "Directions" },
-  { href: "#materials", label: "Materials" },
+  { href: "#transformation", label: "Transformation" },
+  { href: "#concepts", label: "Concepts" },
   { href: "#process", label: "Process" },
   { href: "#contact", label: "Contact" },
 ];
 
 export const whatWeDo = [
-  { key: "renovation", title: "Bathroom renovation", line: "Existing bathrooms, rethought and rebuilt.", color: "coral" },
-  { key: "new", title: "New bathroom design", line: "Bathrooms designed from the very start.", color: "sun" },
-  { key: "space", title: "Spatial improvement", line: "Better layouts from the same footprint.", color: "mint" },
-  { key: "materials", title: "Material & design innovation", line: "Surfaces, fittings and finishes explored.", color: "blush" },
+  { key: "renovation", title: "Bathroom renovation", line: "Existing bathrooms, rethought and rebuilt." },
+  { key: "new", title: "New bathroom design", line: "Bathrooms designed from the very start." },
+  { key: "space", title: "Spatial improvement", line: "Better layouts from the same footprint." },
+  { key: "materials", title: "Material & design innovation", line: "Surfaces, fittings and finishes explored." },
 ] as const;
 
-export type Direction = {
-  slug: string;
-  title: string;
-  /** One line on the direction. */
-  line: string;
-  /** The direction's palette, shown as swatches. */
-  swatches: string[];
-  /** Optional mood image (not a project photo). */
-  image: ImageMedia | null;
+/** Ink sketches cut from BathLab's sketch sheet (their handwritten labels are part of the drawing). */
+export const sketches = {
+  bath: img("/media/bathlab/sketch/bath.webp", 720, 599, "Ink sketch of a freestanding bathtub with a towel over its rim"),
+  basin: img("/media/bathlab/sketch/basin.webp", 520, 405, "Ink sketch of a basin mixer beside a round vessel basin"),
+  shower: img("/media/bathlab/sketch/shower.webp", 539, 525, "Ink sketch of a rain shower head and a shower control"),
+  mirror: img("/media/bathlab/sketch/mirror.webp", 418, 324, "Ink sketch of an arched mirror"),
+  light: img("/media/bathlab/sketch/light.webp", 210, 313, "Ink sketch of a globe wall light"),
 };
 
-/** Design directions a bathroom can start from (the brief's four editions). Ideas, not past projects. */
-export const directions: Direction[] = [
-  { slug: "blue", title: "The Blue Edition", line: "Glazed blue tile, white sanitaryware, brushed nickel.", swatches: ["#3274E2", "#8DB4F2", "#FBF8F1", "#C9CED6"], image: null },
-  { slug: "stone", title: "The Stone Edition", line: "Honed natural stone, a carved basin, warm light.", swatches: ["#B9AE9C", "#E3DACB", "#8C7B66", "#F3EEE6"], image: null },
-  { slug: "industrial", title: "The Industrial Edition", line: "Concrete, black steel and exposed pipework.", swatches: ["#5F6366", "#A9ACAD", "#1D1F21", "#C8793F"], image: null },
-  { slug: "compact", title: "The Compact Edition", line: "A small footprint, planned to the centimetre.", swatches: ["#D9C2A3", "#F4EDE3", "#7FD8B6", "#FFC83D"], image: null },
+/** The before/after concept film. */
+export const transformation = {
+  src: "/media/bathlab/transformation.mp4",
+  poster: "/media/bathlab/transformation-poster.webp",
+  width: 1600,
+  height: 900,
+  alt: "Concept film: an existing bathroom, annotated, beside the same room redrawn and rendered as a new design",
+};
+
+export type Concept = { slug: string; title: string; line: string; image: ImageMedia };
+
+/** Design concepts (generated visualisations supplied by BathLab). Not completed projects. */
+export const concepts: Concept[] = [
+  {
+    slug: "stone-and-oak",
+    title: "Stone and oak",
+    line: "Walk-in shower, backlit mirror, stone basin, fluted tile and a floating oak vanity.",
+    image: img("/media/bathlab/concept-oak.webp", 1199, 1312, "Design concept: walk-in shower, backlit mirror and stone basin on a floating oak vanity, annotated in blue"),
+  },
+  {
+    slug: "light-and-calm",
+    title: "Light and calm",
+    line: "A freestanding bath under a garden window, rain shower, ceramic tile and natural stone.",
+    image: img("/media/bathlab/concept-light.webp", 1199, 1312, "Design concept: freestanding bath beneath a window, rain shower and stone vanity, annotated in blue"),
+  },
+  {
+    slug: "green-tile",
+    title: "Green tile",
+    line: "Vertical green tile, a recessed niche, stone basin, oak vanity and warm wall lights.",
+    image: img("/media/bathlab/concept-green.webp", 1199, 1312, "Design concept: green tiled walk-in shower, round backlit mirror and stone basin on an oak vanity, annotated in blue"),
+  },
 ];
 
-export type Material = { key: string; label: string; line: string; image: ImageMedia | null };
+export type Material = { key: string; label: string; line: string; image: ImageMedia };
 
-/** Surfaces BathLab works with, shown as material samples. */
+/** Materials, drawn in ink on the sketch sheet. */
 export const materials: Material[] = [
-  { key: "ceramic", label: "Ceramic", line: "Glazed tile in any colour, gloss or matt.", image: null },
-  { key: "stone", label: "Natural stone", line: "Honed or brushed, every slab unique.", image: null },
-  { key: "terrazzo", label: "Terrazzo", line: "Chips of stone and glass set in a smooth ground.", image: null },
-  { key: "glass", label: "Glass", line: "Screens, blocks and mosaics that carry light.", image: null },
-  { key: "metal", label: "Brushed metal", line: "Fittings and trims in steel, brass and nickel.", image: null },
-  { key: "timber", label: "Timber", line: "Warm, water-resistant joinery and slats.", image: null },
+  { key: "tile", label: "Glazed tile", line: "Colour, gloss and pattern on the walls that work hardest.", image: img("/media/bathlab/sketch/swatch-tile.webp", 287, 160, "Ink sketch of a glazed tile grid") },
+  { key: "stone", label: "Natural stone", line: "Travertine and honed stone, every slab its own.", image: img("/media/bathlab/sketch/swatch-stone.webp", 259, 140, "Ink sketch of a travertine stone swatch") },
+  { key: "timber", label: "Timber", line: "Warm, water-resistant oak for vanities and joinery.", image: img("/media/bathlab/sketch/swatch-timber.webp", 259, 130, "Ink sketch of an oak timber swatch") },
+  { key: "terrazzo", label: "Terrazzo", line: "Chips of stone set in a smooth, durable ground.", image: img("/media/bathlab/sketch/swatch-terrazzo.webp", 259, 130, "Ink sketch of a terrazzo swatch") },
 ];
 
 /** Provisional until BathLab confirms its process. No timelines or guarantees. */
 export const processSteps = [
   { title: "Understand the space", line: "Measure, photograph and listen." },
-  { title: "Explore ideas", line: "Layouts, references and directions." },
+  { title: "Explore ideas", line: "Sketches, layouts and references." },
   { title: "Develop the design", line: "Every detail resolved before work starts." },
   { title: "Select materials", line: "Tiles, stone, fittings and finishes." },
-  { title: "Bring it to life", line: "From the plan to the finished room." },
+  { title: "Bring it to life", line: "From the sketch to the finished room." },
 ];
 
 export const inquiryTypes = ["Bathroom renovation", "New bathroom design", "Not sure yet"] as const;

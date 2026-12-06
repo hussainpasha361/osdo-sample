@@ -4,16 +4,14 @@ import { createContext, useCallback, useContext, useEffect, useRef } from "react
 import { usePathname, useRouter } from "next/navigation";
 import { gsap, motionOK } from "@/lib/gsap";
 import { OSDO_WORDMARK, BATHLAB_LOGO } from "@/components/brand/logos";
-import { encausticSvg, ENCAUSTIC_SETS } from "@/components/bathlab/Victorian";
-import { bathlabPalette } from "@/content/bathlab";
 
 /**
  * The gateway between OSDO and BathLab: an act of renovation.
  *
  * Breaking down: the page in view shudders, then comes apart. Its headings,
  * images, buttons and links fall away under gravity, and the floors behind
- * them follow. Building: the other brand is laid tile by tile (encaustic floor
- * tiles for BathLab), row upon row from the bottom of the screen, and its name is set in the middle. The route
+ * them follow. Building: the other brand is laid tile by tile (for BathLab,
+ * tiles drawn in its blue ink on sketchbook paper), row upon row from the bottom of the screen, and its name is set in the middle. The route
  * changes underneath; on arrival the tiles turn away to reveal the new page.
  * The same act runs the other way back to OSDO. Under reduced motion it is a
  * plain navigation.
@@ -28,7 +26,18 @@ export const isBathLabPath = (p: string) => p === "/bathlab" || p.startsWith("/b
 const PIECES = "h1,h2,h3,h4,p,figure,img,video,svg,button,a,li,label,input,textarea,select,blockquote,.t-note,.nav-cell,.bl-tile";
 const MAX_PIECES = 90;
 
-const P = bathlabPalette;
+/** BathLab's tiles: glazed tile, hatching and plain fields in ink, paper and white. */
+const INK = "#1d34b0";
+const PAPER = "#f7ece1";
+const grid = (n: number) => Array.from({ length: n - 1 }, (_, i) => ((i + 1) * 100) / n).map((p) => `M${p} 0V100M0 ${p}H100`).join("");
+const BL_TILES = [
+  `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="${PAPER}"/><path d="${grid(3)}" stroke="${INK}" stroke-width="1.4" fill="none"/></svg>`,
+  `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="#fff"/><path d="${grid(4)}" stroke="${INK}" stroke-width="0.8" fill="none" opacity=".55"/></svg>`,
+  `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="${PAPER}"/><path d="${Array.from({ length: 14 }, (_, i) => `M${i * 10 - 40} 100L${i * 10 + 10} 0`).join("")}" stroke="${INK}" stroke-width="0.9" fill="none" opacity=".7"/></svg>`,
+  `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="${INK}"/></svg>`,
+  `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="#3274e2"/><path d="${grid(2)}" stroke="#fff" stroke-width="1" fill="none" opacity=".5"/></svg>`,
+  `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="#fff"/></svg>`,
+];
 const OSDO_TILES = ["#eae6db", "#e1dccf", "#596344", "#48513a", "#252622", "#c36d38", "#a47749", "#b9ad97"];
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -135,9 +144,7 @@ export function GatewayProvider({ children }: { children: React.ReactNode }) {
         for (let c = 0; c < cols; c++) {
           const pos = `left:${c * size}px;top:${r * size}px;width:${size + 1}px;height:${size + 1}px`;
           if (target === "bathlab") {
-            // Victorian encaustic floor tiles, in BathLab's colours.
-            const [bg, a, b] = pick(ENCAUSTIC_SETS);
-            markup += `<span class="gw-t" data-r="${r}" style="${pos}">${encausticSvg(bg, a, b)}</span>`;
+            markup += `<span class="gw-t" data-r="${r}" style="${pos}">${pick(BL_TILES)}</span>`;
           } else {
             markup += `<span class="gw-t" data-r="${r}" style="${pos};background:${pick(OSDO_TILES)}"></span>`;
           }
@@ -157,7 +164,7 @@ export function GatewayProvider({ children }: { children: React.ReactNode }) {
         if (getComputedStyle(p).display === "inline") p.style.display = "inline-block";
       });
       // What shows behind the falling floors.
-      const backdrop = target === "bathlab" ? P.navy : "#252622";
+      const backdrop = target === "bathlab" ? INK : "#252622";
       document.documentElement.style.background = backdrop;
       document.body.style.background = backdrop;
       if (shell) {

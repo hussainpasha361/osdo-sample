@@ -1,37 +1,41 @@
 "use client";
 
+import Image from "next/image";
+import { Caveat } from "next/font/google";
 import { useRef } from "react";
 import { Link } from "@/components/layout/PageTransition";
 import { gsap, useGSAP, motionOK } from "@/lib/gsap";
 import BathLabLogo from "@/components/brand/BathLabLogo";
+import Note from "@/components/bathlab/Note";
 import Drawn from "@/components/bathlab/Drawn";
-import { VictorianDefs, ClawfootTub, Corners, TileStrip } from "@/components/bathlab/Victorian";
-import { bathlab } from "@/content/bathlab";
+import { bathlab, concepts, sketches } from "@/content/bathlab";
+
+// BathLab's handwriting, for the note on the collage.
+const caveat = Caveat({ subsets: ["latin"], weight: "600", variable: "--bl-hand", display: "swap" });
 
 /**
- * BathLab's invitation on the OSDO homepage: a framed plate, as in a
- * Victorian trade catalogue, where the roll-top bath draws itself over a
- * floor of encaustic tiles that are laid as the section scrolls in. The
- * plate and the button both enter BathLab through the gateway.
+ * BathLab's invitation on the OSDO homepage: an ink sketch of a bath laid
+ * over one of BathLab's concept renders, sketch to space. As the section
+ * scrolls in, the render opens and the sketch settles onto it. The images
+ * and the button both enter BathLab through the gateway.
  */
 export default function BathLabIntro() {
   const root = useRef<HTMLElement>(null);
+  const render = concepts[1].image;
+  const sketch = sketches.bath;
   useGSAP(
     () => {
       const el = root.current!;
       if (!motionOK()) return;
-      gsap.fromTo(
-        el.querySelectorAll(".bli-plate .vi-tiles > span"),
-        { yPercent: -160, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 0.5, ease: "back.out(1.4)", stagger: 0.06, scrollTrigger: { trigger: el.querySelector(".bli-plate"), start: "top 70%", once: true } }
-      );
+      const st = { trigger: el.querySelector(".bli-collage"), start: "top 75%", once: true };
+      gsap.fromTo(el.querySelector(".bli-render"), { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3, ease: "expo.inOut", scrollTrigger: st });
+      gsap.fromTo(el.querySelector(".bli-sketch"), { y: 60, rotation: -6, opacity: 0 }, { y: 0, rotation: -3, opacity: 1, duration: 1.1, ease: "power3.out", delay: 0.5, scrollTrigger: st });
     },
     { scope: root }
   );
 
   return (
-    <section ref={root} className="bli" aria-labelledby="bli-title" data-nav-tone="ivory" data-section="BathLab">
-      <VictorianDefs />
+    <section ref={root} className={`bli ${caveat.variable}`} aria-labelledby="bli-title" data-nav-tone="ivory" data-section="BathLab">
       <div className="grid-12 bli-grid">
         <div className="bli-copy">
           <h2 id="bli-title" className="sr-only">
@@ -46,15 +50,17 @@ export default function BathLabIntro() {
             </svg>
           </Link>
         </div>
-        <Link href="/bathlab" className="bli-plate vi-frame" aria-label="Enter BathLab" tabIndex={-1}>
-          <Corners />
-          <Drawn className="bli-art">
-            <ClawfootTub tone="blush" />
-          </Drawn>
-          <TileStrip count={8} className="bli-floor" />
-          <span className="vi-fig" aria-hidden="true">
-            <span>Fig. I.</span> <em>The roll-top bath</em>
+        <Link href="/bathlab" className="bli-collage" aria-label="Enter BathLab" tabIndex={-1}>
+          <span className="bli-render">
+            <Image src={render.src} alt="" width={render.width} height={render.height} sizes="(min-width: 900px) 40vw, 90vw" />
           </span>
+          <span className="bli-sketch">
+            <Image src={sketch.src} alt="" width={sketch.width} height={sketch.height} sizes="(min-width: 900px) 26vw, 60vw" />
+          </span>
+          <Drawn as="span" className="bli-note-wrap">
+            <Note arrow="down-left">sketch to space</Note>
+          </Drawn>
+          <span className="bli-cap t-note" aria-hidden="true">Design concept</span>
         </Link>
       </div>
     </section>

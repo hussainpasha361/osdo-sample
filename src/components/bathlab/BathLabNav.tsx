@@ -55,12 +55,6 @@ export default function BathLabNav() {
             </a>
           ))}
         </nav>
-        <a href="/" className="bl-back" onClick={back}>
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path d="M13 8H3M7 4L3 8l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
-          </svg>
-          Back to OSDO
-        </a>
         <button type="button" className="bl-menu-btn" aria-expanded={open} aria-controls="bl-menu" onClick={() => setOpen((o) => !o)}>
           {open ? "Close" : "Menu"}
         </button>

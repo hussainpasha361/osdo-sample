@@ -1,29 +1,26 @@
-# BathLab asset manifest
+# BathLab assets
 
-BathLab has no completed projects and no project drawings yet, so the BathLab pages (`/bathlab`) and the OSDO homepage introduction are designed to be **complete without any images**. Colour, type and the tile graphics carry the identity. Nothing below is required for launch. It lists the optional images that can be added later, if and when they are wanted.
+BathLab's pages (`/bathlab`) and the BathLab panel on the OSDO homepage are built from the material BathLab supplied: generated concept renders, a sheet of ink sketches and a before/after concept film. They are all **design concepts** and the site labels them that way. None is presented as a completed project.
 
-## What is built in (no assets needed)
+## In use
 
-- **Palette:** BathLab blue `#3274E2` (from the logo) with glazed-tile colours: sun `#FFC83D`, coral `#FF6B4A`, mint `#7FD8B6`, blush `#F8C7D1`, navy `#14224D` and paper `#FBF8F1`. These are defined in `src/content/bathlab.ts` (`bathlabPalette`).
-- **Tile graphics:** geometric glazed-tile motifs (circle, quarter, arch, half, stripes, dots, diamond). They are drawn in code and used in the hero wall, the homepage panel, the footer and the OSDO ⇄ BathLab transition.
-- **Material samples:** ceramic, stone, terrazzo, glass, brushed metal and timber, rendered as CSS textures in the Material Lab.
-- **Directions:** each of the four editions is shown as a colour palette.
+All files are in `public/media/bathlab/` and described in `src/content/bathlab.ts`.
 
-## Optional images (add later if wanted)
+| File | Source | Where |
+|---|---|---|
+| `hero.webp` (1448 × 1086) | Supplied "BathLab Hero" render (includes the logo) | BathLab hero |
+| `concept-oak.webp`, `concept-light.webp`, `concept-green.webp` (1199 × 1312) | Supplied annotated renders | Concepts section; `concept-light` also on the OSDO homepage panel |
+| `transformation.mp4` (1600 × 900, silent, 1.7 MB) + `transformation-poster.webp` | Supplied "Bathroom architectural transform" film, re-encoded without its audio track | Transformation section (plays silently while in view; the poster shows under reduced motion) |
+| `sketch/*.webp` (transparent) | Cut from the supplied ink sketch sheet: bath, basin, shower, mirror, wall light, and four material swatches | What is BathLab, Material Lab, Contact, footer, homepage panel |
 
-| # | Filename | Where | Aspect / size | Notes |
-|---|---|---|---|---|
-| 1–4 | `direction-blue.webp`, `direction-stone.webp`, `direction-industrial.webp`, `direction-compact.webp` | Directions cards (`directions[i].image`) | 4:5, 1600 × 2000 | Mood images of materials and colour (a close-up of tile, stone, steel or timber), **not** a finished room or project. No people, logos or text. |
-| 5–10 | `material-ceramic.webp` … `material-timber.webp` | Material Lab (`materials[i].image`) | 4:3, 2400 × 1800 | A close-up material sample photograph that replaces the CSS texture. Even, soft light, no fittings or rooms. |
-| 11 | `og-bathlab.jpg` | Social sharing image for `/bathlab` | 1200 × 630 | The BathLab logo on blue with a few tiles. Can also be generated from the hero. |
+## Art direction (for anything new)
 
-### How to add one
+- **Palette:** sketchbook paper `#F7ECE1`, white, BathLab ink blue `#1D34B0` and the logo blue `#3274E2`. No other colours.
+- **Renders:** calm, sunlit, warm-neutral interiors (stone, oak, plaster, glazed tile) with blue hand-drawn line and handwritten labels over them.
+- **Sketches:** blue ink with engraved hatching on cream paper, with handwritten labels and arrows.
 
-1. Put the file in `public/media/bathlab/`.
-2. Set the matching field in `src/content/bathlab.ts` to `{ kind: "image", src, width, height, alt, status: "final" }`.
+## Optional additions
 
-Format: WebP, quality 80–85.
-
-### Please avoid
-
-Anything that looks like a completed bathroom, a before/after or a project drawing. BathLab has not done projects yet, and the site does not claim any.
+- More concept renders in the same style (portrait, about 1200 × 1312) to add to `concepts`.
+- Close-up material photographs to pair with the ink swatches in the Material Lab.
+- A 1200 × 630 social sharing image (`og-bathlab.jpg`).

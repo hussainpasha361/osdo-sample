@@ -2,23 +2,24 @@
 
 import BathLabLogo from "@/components/brand/BathLabLogo";
 import { useGateway } from "@/components/gateway/Gateway";
-import { TileStrip, Crest } from "./Victorian";
-import { bathlab, bathlabNav } from "@/content/bathlab";
+import Image from "next/image";
+import { bathlab, bathlabNav, sketches } from "@/content/bathlab";
 import { site } from "@/content/site";
 
-/** BathLab's footer, under a strip of tiles, with the way back to OSDO and the parent brand. */
+/** BathLab's footer, under a row of ink sketches, with the way back to OSDO and the parent brand. */
 export default function BathLabFooter() {
   const gateway = useGateway();
   const year = new Date().getFullYear();
   return (
     <footer className="bl-footer">
-      <TileStrip count={12} className="bl-footer-tiles" />
+      <div className="bl-footer-sketches" aria-hidden="true">
+        {[sketches.light, sketches.basin, sketches.mirror, sketches.shower].map((s) => (
+          <Image key={s.src} src={s.src} alt="" width={s.width} height={s.height} sizes="20vw" />
+        ))}
+      </div>
       <div className="bl-wrap bl-footer-grid">
         <div className="bl-footer-brand">
-          <div className="bl-footer-lockup">
-            <Crest className="bl-footer-crest" />
-            <BathLabLogo className="bl-footer-logo" />
-          </div>
+          <BathLabLogo className="bl-footer-logo" />
           <p className="bl-small">{bathlab.summary}</p>
         </div>
         <nav aria-label="BathLab footer" className="bl-footer-nav">

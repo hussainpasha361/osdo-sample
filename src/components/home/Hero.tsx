@@ -1,40 +1,42 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { gsap, useGSAP, motionOK } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP, motionOK } from "@/lib/gsap";
 import { hero } from "@/content/hero";
 import ConstructedWordmark, { WORDMARK_VIEW } from "@/components/brand/ConstructedWordmark";
 import { MARK_MORPH } from "@/components/brand/Wordmark";
 import DrawingPhoto, { type DrawingPhotoHandle } from "./DrawingPhoto";
 import { Link } from "@/components/layout/PageTransition";
 import { site } from "@/content/site";
-import { flagshipPanels } from "@/content/flagship";
-import { getProject } from "@/content/projects";
+import { projects } from "@/content/projects";
 
 /**
- * KAALIYAS, drawn over its photograph, beside OSDO's constructed wordmark.
+ * KAALIYAS, drawn over its photograph, beside OSDO's wordmark.
  * - Load: the wordmark draws itself on its construction guides; the drawing
  *   traces itself over the photograph.
  * - Pointer: the wordmark answers like a compass; a lens reveals the
  *   photograph through the drawing.
- * - Scroll: the photograph comes through, the wordmark folds into the OSDO
- *   mark and docks in the navigation, and the projects follow straight after.
+ * - Scroll: KAALIYAS opens to its photograph while the wordmark folds into
+ *   the OSDO mark and docks in the navigation. The frame then settles into a
+ *   row of four, and the other flagship projects arrive as drawings that
+ *   open in turn. Each pane leads to its project.
  * The Drawing/Photograph toggle offers the same to keyboard, touch and
  * reduced-motion visitors.
  */
 
 type Rect = { left: number; top: number; width: number; height: number };
 const { VX, VY, VW: WORD_W, VH: WORD_H } = WORDMARK_VIEW;
-const index = flagshipPanels.map((p) => ({ slug: p.slug, title: getProject(p.slug)?.title ?? p.slug }));
+const all = [hero, ...hero.panes];
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const lead = useRef<DrawingPhotoHandle>(null);
+  const panes = useRef<(DrawingPhotoHandle | null)[]>([]);
   const [mode, setMode] = useState<"drawing" | "photo">("drawing");
   const d = hero.drawing;
   // The sticky stage is 100svh: unlike innerHeight it does not change as mobile
-  // browser toolbars show and hide.
+  // browser toolbars show and hide, so every pane is measured against the same height.
   const stageH = () => root.current?.querySelector<HTMLElement>(".hero-stick")?.clientHeight || window.innerHeight;
   const metrics = () => {
     const vw = document.documentElement.clientWidth;
@@ -59,6 +61,22 @@ export default function Hero() {
     const width = Math.min(height * ar, vw * 0.38);
     return { left: vw - margin - width, top: navH + 60, width, height };
   }, [d.width, d.height]);
+
+  /** Final state: four panes (a row on desktop, a 2×2 grid on phones). KAALIYAS takes the first. */
+  const paneRect = useCallback((i: number): Rect => {
+    const { vw, vh, navH, margin } = metrics();
+    if (vw < 900) {
+      const gap = 10;
+      const top = navH + 14;
+      const w = (vw - margin * 2 - gap) / 2;
+      const h = (vh - top - 64 - gap) / 2;
+      return { left: margin + (i % 2) * (w + gap), top: top + Math.floor(i / 2) * (h + gap), width: w, height: h };
+    }
+    const gap = Math.min(Math.max(10, vw * 0.012), 20);
+    const top = navH + 22;
+    const w = (vw - margin * 2 - gap * 3) / 4;
+    return { left: margin + i * (w + gap), top, width: w, height: vh - top - 52 };
+  }, []);
 
   // Place the frame before any scrolling.
   useEffect(() => {
@@ -110,6 +128,22 @@ export default function Hero() {
           const s = mark.height / (bbox.h * k);
           return { x: mark.left - word.offsetLeft - (bbox.x - VX) * k * s, y: mark.top - word.offsetTop - (bbox.y - VY) * k * s, s };
         };
+        const paneEls = gsap.utils.toArray<HTMLElement>(".hero-pane", el);
+        // Phones skip the per-stroke drawing on the three panes: they arrive as finished drawings.
+        if (phone) {
+          paneEls.forEach((p) => {
+            p.querySelector(".hero-ink--paper")?.classList.remove("draw--pending");
+            gsap.set(p.querySelectorAll(".hero-ink--paper [data-stroke]"), { strokeDashoffset: 0 });
+          });
+        }
+        const placePanes = () =>
+          gsap.set(paneEls, {
+            left: (i: number) => paneRect(i + 1).left,
+            top: (i: number) => paneRect(i + 1).top,
+            width: (i: number) => paneRect(i + 1).width,
+            height: (i: number) => paneRect(i + 1).height,
+          });
+        placePanes();
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -120,41 +154,93 @@ export default function Hero() {
             scrub: ok ? (touch ? 0.15 : 0.6) : true,
             invalidateOnRefresh: true,
             onUpdate: (s) => {
-              word.classList.toggle("is-morphing", s.progress > 0.004);
-              // Phones keep the drawing; the toggle shows the photograph.
-              if (!phone) lead.current?.setScroll(gsap.utils.clamp(0, 1, s.progress / 0.85));
+              const p = s.progress;
+              word.classList.toggle("is-morphing", p > 0.004);
+              el.classList.toggle("is-grid", p > 0.3);
+              // Phones keep every pane as a drawing; the toggle shows the photographs.
+              if (phone) return;
+              lead.current?.setScroll(gsap.utils.clamp(0, 1, p / 0.26));
+              panes.current.forEach((h, i) => h?.setScroll(gsap.utils.clamp(0, 1, (p - (0.52 + i * 0.07)) / 0.14)));
             },
           },
         });
-        tl.to(el.querySelectorAll(".hero-cue"), { opacity: 0, duration: 0.1 }, 0)
-          // OSDO becomes the mark: S and the first O retract, the D turns into the arch, the O settles on top.
-          .to(glyphsOf(0, 1), { fillOpacity: 0, duration: 0.08 }, 0.04)
-          .to(glyphsOf(0, 1), { strokeDashoffset: 1, duration: 0.14, ease: "power2.in" }, 0.06)
-          .to([letter(0), letter(1)], { opacity: 0, duration: 0.06 }, 0.16)
-          .to(wsvg.querySelectorAll(".fw-guide, .fw-node"), { opacity: 0, duration: 0.12 }, 0.04)
-          .to(letter(2), { rotation: MARK_MORPH.d.rotation, scaleX: MARK_MORPH.d.scaleX, y: MARK_MORPH.d.y, svgOrigin: MARK_MORPH.d.origin, duration: 0.2, ease: "power3.inOut" }, 0.1)
-          .to(letter(3), { x: MARK_MORPH.o.x, y: MARK_MORPH.o.y, scale: MARK_MORPH.o.scale, svgOrigin: MARK_MORPH.o.origin, duration: 0.22, ease: "power3.inOut" }, 0.12)
+        tl.to(el.querySelectorAll(".hero-cue"), { opacity: 0, duration: 0.06 }, 0)
+          // OSDO becomes the mark: S and the first O retract, the D turns onto its back, the O settles on it.
+          .to(glyphsOf(0, 1), { fillOpacity: 0, duration: 0.04 }, 0.02)
+          .to(glyphsOf(0, 1), { strokeDashoffset: 1, duration: 0.07, ease: "power2.in" }, 0.03)
+          .to([letter(0), letter(1)], { opacity: 0, duration: 0.03 }, 0.08)
+          .to(wsvg.querySelectorAll(".fw-guide, .fw-node"), { opacity: 0, duration: 0.06 }, 0.02)
+          .to(letter(2), { rotation: MARK_MORPH.d.rotation, scaleX: MARK_MORPH.d.scaleX, y: MARK_MORPH.d.y, svgOrigin: MARK_MORPH.d.origin, duration: 0.1, ease: "power3.inOut" }, 0.05)
+          .to(letter(3), { x: MARK_MORPH.o.x, y: MARK_MORPH.o.y, scale: MARK_MORPH.o.scale, svgOrigin: MARK_MORPH.o.origin, duration: 0.11, ease: "power3.inOut" }, 0.06)
           // ...then docks into the navigation bar.
-          .set(word, { zIndex: 120, transformOrigin: "0 0" }, 0.38)
-          .to(word, { x: () => dock().x, y: () => dock().y, scale: () => dock().s, duration: 0.24, ease: "power3.inOut" }, 0.38)
-          .to(word, { opacity: 0, duration: 0.04 }, 0.6)
-          .fromTo(".nav-mark", { scale: 1 }, { scale: 1.3, duration: 0.04, ease: "power2.out", yoyo: true, repeat: 1 }, 0.59)
-          .to(el.querySelectorAll(".hero-ident, .hero-index"), { opacity: 0, y: -24, duration: 0.25 }, 0.3)
-          .to({}, { duration: 0.06 }, 0.62);
+          .set(word, { zIndex: 120, transformOrigin: "0 0" }, 0.19)
+          .to(word, { x: () => dock().x, y: () => dock().y, scale: () => dock().s, duration: 0.11, ease: "power3.inOut" }, 0.19)
+          .to(word, { opacity: 0, duration: 0.025 }, 0.295)
+          .fromTo(".nav-mark", { scale: 1 }, { scale: 1.3, duration: 0.02, ease: "power2.out", yoyo: true, repeat: 1 }, 0.29)
+          .to(el.querySelectorAll(".hero-ident, .hero-index, .hero-fig"), { opacity: 0, y: -24, duration: 0.12 }, 0.16)
+          // KAALIYAS settles into the first of four panes on a charcoal ground...
+          .to(f, { left: () => paneRect(0).left, top: () => paneRect(0).top, width: () => paneRect(0).width, height: () => paneRect(0).height, ease: "power2.inOut", duration: 0.22 }, 0.24)
+          .fromTo(el.querySelector(".hero-steel"), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.3)
+          // ...and the other three projects arrive as drawings.
+          .fromTo(paneEls, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.14, stagger: 0.05, ease: "power3.out" }, 0.33)
+          .fromTo(el.querySelectorAll(".hero-pane-label"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.08, stagger: 0.04 }, 0.44)
+          .fromTo(el.querySelector(".hero-panes-cap"), { opacity: 0 }, { opacity: 1, duration: 0.08 }, 0.46)
+          .to(el.querySelector(".hero-toggle-wrap"), { bottom: 9, duration: 0.12, ease: "power2.inOut" }, 0.3)
+          .to({}, { duration: 0.05 }, 0.95);
+        if (!phone) {
+          tl.fromTo(
+            paneEls.map((p) => p.querySelectorAll(".hero-ink--paper [data-stroke]")),
+            { strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: 0.12, stagger: { amount: 0.08 }, ease: "power1.inOut" },
+            0.36
+          ).fromTo(paneEls.map((p) => p.querySelectorAll(".hero-note")), { opacity: 0 }, { opacity: 1, duration: 0.05, stagger: { amount: 0.05 } }, 0.46);
+        }
 
+        // Ivory navigation over the charcoal ground.
+        const nav = document.querySelector<HTMLElement>(".nav");
+        const st = ScrollTrigger.create({
+          trigger: el,
+          start: () => `top+=${(el.offsetHeight - window.innerHeight) * 0.33} top`,
+          end: "bottom top+=36",
+          invalidateOnRefresh: true,
+          onToggle: (s) => {
+            if (!nav) return;
+            if (s.isActive) nav.dataset.tone = "ivory";
+            else if (nav.dataset.tone === "ivory") delete nav.dataset.tone;
+          },
+        });
+
+        // Re-place the panes whenever ScrollTrigger re-measures, so they always
+        // share the exact sizes the lead frame tweens to.
+        window.addEventListener("resize", placePanes);
+        ScrollTrigger.addEventListener("refresh", placePanes);
         return () => {
+          st.kill();
+          window.removeEventListener("resize", placePanes);
+          ScrollTrigger.removeEventListener("refresh", placePanes);
           lead.current?.setScroll(0);
         };
       });
       return () => mm.revert();
     },
-    { scope: root }
+    { scope: root, dependencies: [paneRect] }
   );
 
   const toggle = (m: "drawing" | "photo") => {
     setMode(m);
     lead.current?.setToggled(m === "photo");
+    panes.current.forEach((h) => h?.setToggled(m === "photo"));
   };
+
+  const label = (p: (typeof all)[number], i: number) => (
+    <Link href={`/projects/${p.slug}`} className="hero-pane-label" data-cursor="View project">
+      <span className="num">{String(i + 1).padStart(2, "0")}</span>
+      <span className="hero-pane-title">
+        {p.title}
+        {p.note ? <span className="hero-pane-note t-note">{p.note}</span> : null}
+      </span>
+    </Link>
+  );
 
   return (
     <section ref={root} className="hero" aria-labelledby="hero-title" data-section="Home">
@@ -170,28 +256,49 @@ export default function Hero() {
           <p className="t-small mt-2 hero-ident-sub">{site.descriptor}</p>
         </div>
 
+        <p className="hero-cue t-small" aria-hidden="true" data-hero-fade>
+          <span />
+          Scroll to open the drawings
+        </p>
+
         <nav className="hero-index" aria-label="Selected projects">
-          <p className="hero-index-kicker t-note">Selected projects</p>
+          <p className="hero-index-kicker t-note">
+            Selected projects <span className="hero-index-count">({String(projects.length).padStart(2, "0")} in the catalogue)</span>
+          </p>
           <ol>
-            {index.map((p, i) => (
-              <li key={p.slug} className={p.slug === hero.slug ? "is-shown" : undefined}>
+            {all.map((p, i) => (
+              <li key={p.slug} className={i === 0 ? "is-shown" : undefined}>
                 <Link href={`/projects/${p.slug}`}>
                   <span className="num">{String(i + 1).padStart(2, "0")}</span>
                   <span className="hero-index-title">{p.title}</span>
-                  {p.slug === hero.slug ? <span className="hero-index-here t-note">In view</span> : null}
+                  {i === 0 ? <span className="hero-index-here t-note">In view</span> : null}
                 </Link>
               </li>
             ))}
           </ol>
         </nav>
 
-        <p className="hero-cue t-small" aria-hidden="true" data-hero-fade>
-          <span />
-          Scroll
+        <div className="hero-steel" aria-hidden="true" />
+        {hero.panes.map((pane, i) => (
+          <div key={pane.slug} className="hero-pane" style={{ position: "absolute" }}>
+            <DrawingPhoto
+              ref={(h) => {
+                panes.current[i] = h;
+              }}
+              photo={pane.photo}
+              drawing={pane.drawing}
+              sizes="25vw"
+            />
+            {label(pane, i + 1)}
+          </div>
+        ))}
+        <p className="hero-panes-cap t-note" aria-hidden="true">
+          Selected projects, drawn and photographed
         </p>
 
         <div ref={frame} className="hero-frame">
-          <DrawingPhoto ref={lead} photo={hero.photo} drawing={d} sizes="(min-width: 900px) 80vw, 100vw" priority />
+          <DrawingPhoto ref={lead} photo={hero.photo} drawing={d} sizes="(min-width: 900px) 44vw, 100vw" priority />
+          {label(hero, 0)}
         </div>
         <p className="hero-fig t-note" data-hero-fade>
           <span>Fig. 01</span> {hero.caption}
