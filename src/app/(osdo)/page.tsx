@@ -1,6 +1,6 @@
 import Hero from "@/components/home/Hero";
 import CompletedProjects from "@/components/work/CompletedProjects";
-import InsideOsdo from "@/components/home/InsideOsdo";
+import Office from "@/components/home/Office";
 import PlanToSpace from "@/components/home/PlanToSpace";
 import ContactBand from "@/components/home/ContactBand";
 import Films from "@/components/home/Films";
@@ -17,7 +17,7 @@ export default function Home() {
         showAllLink
         allLabel={studies.length ? "All projects, concepts and studies" : "All projects"}
       />
-      <InsideOsdo />
+      <Office />
       <Films />
       <PlanToSpace />
       <ContactBand />

@@ -3,19 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Link } from "./PageTransition";
-import { Mark } from "@/components/brand/Logo";
+import Wordmark, { OsdoMark } from "@/components/brand/Wordmark";
 import Media from "@/components/media/Media";
-import { nav, site } from "@/content/site";
+import { nav, navMore, site, type NavItem } from "@/content/site";
 import { projects, residentialMedia } from "@/content/projects";
-import { studioPhotos } from "@/content/studio";
+import { officePhotos } from "@/content/office";
 import { ScrollTrigger } from "@/lib/gsap";
 
-const previews = {
-  "/work": projects[0]?.cover,
-  "/studio": studioPhotos[1],
+const previews: Record<string, (typeof officePhotos)[number] | undefined> = {
+  "/projects": projects[0]?.cover,
+  "/office": officePhotos[1],
+  "/#films": officePhotos[3],
+  "/contact": officePhotos[2],
   "/approach": residentialMedia.planProposed,
-  "/contact": studioPhotos[2],
-} as const;
+};
+
+const linkClass = (l: NavItem) => `nav-cell nav-link${l.kind ? ` nav-link--${l.kind}` : ""}`;
 
 /** Text that rolls up to a second copy on hover. */
 function Roll({ children }: { children: string }) {
@@ -27,15 +30,16 @@ function Roll({ children }: { children: string }) {
 }
 
 /**
- * The bar reads like a drawing title block: one cell each for the mark, the
- * section you are in, the four destinations and the menu. It turns solid
- * once you scroll, follows the tone of the section below ([data-nav-tone]),
- * and draws an orange progress line along its base.
+ * The bar reads like a drawing title block: one cell each for the logo, the
+ * section you are in, the five destinations and the menu. BathLab stands
+ * apart in its own blue and opens through the gateway; Start a Project is
+ * the call to action. The bar turns solid once you scroll, follows the tone
+ * of the section below ([data-nav-tone]) and draws a progress line along its base.
  */
 export default function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [hover, setHover] = useState<string>("/work");
+  const [hover, setHover] = useState<string>("/projects");
   const [here, setHere] = useState<string>("");
   const bar = useRef<HTMLElement>(null);
   const progress = useRef<HTMLSpanElement>(null);
@@ -136,8 +140,8 @@ export default function Nav() {
       <header ref={bar} className="nav">
         <div className="nav-bar">
           <Link href="/" className="nav-cell nav-logo" aria-label={`${site.name}, home`}>
-            <Mark className="nav-mark" />
-            <span className="nav-word">OSDO</span>
+            <OsdoMark className="nav-mark" />
+            <Wordmark className="nav-word" label={null} />
           </Link>
 
           <div className="nav-cell nav-here" aria-live="polite">
@@ -149,7 +153,7 @@ export default function Nav() {
 
           <nav className="nav-links" aria-label="Primary">
             {nav.map((l) => (
-              <Link key={l.href} href={l.href} className="nav-cell nav-link" aria-current={current(l.href)}>
+              <Link key={l.href} href={l.href} className={linkClass(l)} aria-current={current(l.href)}>
                 <Roll>{l.label}</Roll>
               </Link>
             ))}
@@ -168,8 +172,8 @@ export default function Nav() {
       <div id="site-menu" ref={menu} className="menu" aria-hidden={!open} inert={!open}>
         <div className="menu-inner">
           <ul className="menu-list">
-            {[{ href: "/", label: "Home" }, ...nav].map((l) => (
-              <li key={l.href} className="menu-item">
+            {[{ href: "/", label: "Home" } as NavItem, ...nav, ...navMore].map((l) => (
+              <li key={l.href} className={`menu-item${l.kind === "bathlab" ? " menu-item--bathlab" : ""}`}>
                 <Link href={l.href} aria-current={pathname === l.href ? "page" : undefined} onMouseEnter={() => l.href !== "/" && setHover(l.href)} onFocus={() => l.href !== "/" && setHover(l.href)}>
                   <span>{l.label}</span>
                   <span className="menu-dot" aria-hidden="true" />
@@ -177,7 +181,7 @@ export default function Nav() {
               </li>
             ))}
           </ul>
-          <div className="menu-preview arch" aria-hidden="true">
+          <div className="menu-preview" aria-hidden="true">
             {Object.entries(previews).map(([href, m]) =>
               m ? (
                 <div key={href} style={{ opacity: hover === href ? 1 : 0, transform: hover === href ? "scale(1)" : "scale(1.06)" }}>
@@ -190,7 +194,7 @@ export default function Nav() {
             <a href={site.instagram.url} target="_blank" rel="noreferrer" className="u-line">
               Instagram
             </a>
-            <span>{site.contact.email ?? "Email to be confirmed"}</span>
+            {site.contact.email ? <a href={`mailto:${site.contact.email}`} className="u-line">{site.contact.email}</a> : null}
             <span className="opacity-70">{site.fullName}</span>
           </div>
         </div>

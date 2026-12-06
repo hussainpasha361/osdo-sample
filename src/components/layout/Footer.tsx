@@ -1,16 +1,16 @@
 import { Link } from "./PageTransition";
-import ConstructedWordmark from "@/components/brand/ConstructedWordmark";
+import Wordmark from "@/components/brand/Wordmark";
 import { GridToggle } from "./GridOverlay";
-import { nav, site, PENDING } from "@/content/site";
+import { nav, navMore, site } from "@/content/site";
 
-/** The closing page: the constructed wordmark, then only what is useful. */
+/** The closing page: the official wordmark in off-white, then only what is useful. Unconfirmed details stay hidden. */
 export default function Footer() {
   const year = new Date().getFullYear();
   const c = site.contact;
   return (
     <footer className="footer" data-nav-tone="ivory" data-section="OSDO">
       <div className="wrap">
-        <ConstructedWordmark />
+        <Wordmark className="footer-word" letterClass="fw-l" />
       </div>
 
       <div className="grid-12 mt-[clamp(48px,6vw,96px)] gap-y-10">
@@ -18,7 +18,7 @@ export default function Footer() {
 
         <nav className="col-span-3 md:col-span-2 md:col-start-6" aria-label="Footer">
           <ul className="grid gap-1.5">
-            {nav.map((l) => (
+            {[...nav, ...navMore].map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="u-line">
                   {l.label}
@@ -36,14 +36,12 @@ export default function Footer() {
             <a href={`mailto:${c.email}`} className="u-line justify-self-start">
               {c.email}
             </a>
-          ) : (
-            <span className="opacity-60">Email: {PENDING.toLowerCase()}</span>
-          )}
-          {c.phone ? <a href={`tel:${c.phone}`}>{c.phone}</a> : <span className="opacity-60">Phone: {PENDING.toLowerCase()}</span>}
+          ) : null}
+          {c.phone ? <a href={`tel:${c.phone}`}>{c.phone}</a> : null}
         </div>
 
         <address className="col-span-6 md:col-span-3 not-italic opacity-80">
-          {c.address ? c.address.map((l) => <span key={l} className="block">{l}</span>) : <span className="opacity-75">Studio address {PENDING.toLowerCase()}</span>}
+          {c.address?.map((l) => <span key={l} className="block">{l}</span>)}
         </address>
       </div>
 

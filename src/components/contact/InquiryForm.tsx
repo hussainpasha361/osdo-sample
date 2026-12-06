@@ -93,7 +93,7 @@ export default function InquiryForm() {
       </div>
 
       <p role="status" aria-live="polite" className={`t-small ${done ? "" : "sr-only"}`}>
-        {done ? "Looks good. The form isn't connected yet, so this enquiry was not sent. Please reach the studio on Instagram for now." : ""}
+        {done ? "Looks good. The form isn't connected yet, so this enquiry was not sent. Please reach the office on Instagram for now." : ""}
       </p>
     </form>
   );

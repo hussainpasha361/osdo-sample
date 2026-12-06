@@ -4,12 +4,14 @@ import { createContext, useCallback, useContext, useEffect, useRef } from "react
 import NextLink from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { gsap, motionOK } from "@/lib/gsap";
-import { MarkLines } from "@/components/brand/Logo";
+import { OsdoMark } from "@/components/brand/Wordmark";
+import { isBathLabPath, useGateway } from "@/components/gateway/Gateway";
 
 /**
- * Route changes play a short olive curtain with the mark drawing itself:
+ * Route changes within OSDO play a short charcoal curtain with the mark rising:
  * cover (≈0.5s) → navigate → reveal (≈0.6s). Instant under reduced motion,
- * and modified clicks (new tab etc.) are never intercepted.
+ * and modified clicks (new tab etc.) are never intercepted. Links into
+ * BathLab go through the gateway instead.
  */
 type Ctx = { go: (href: string) => void };
 const TransitionCtx = createContext<Ctx>({ go: () => {} });
@@ -40,7 +42,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
       gsap
         .timeline()
         .fromTo(el, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "expo.inOut" })
-        .fromTo(el.querySelectorAll("[data-stroke]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, stagger: 0.05, ease: "power2.inOut" }, 0.15)
+        .fromTo(el.querySelector(".pt-mark"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.2)
         .add(() => router.push(href), 0.5);
     },
     [pathname, router]
@@ -65,7 +67,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
     <TransitionCtx.Provider value={{ go }}>
       {children}
       <div ref={curtain} className="pt" aria-hidden="true">
-        <MarkLines className="pt-mark draw" />
+        <OsdoMark className="pt-mark" />
       </div>
     </TransitionCtx.Provider>
   );
@@ -83,6 +85,7 @@ export function Link({
   ...rest
 }: React.ComponentProps<typeof NextLink> & { href: string }) {
   const { go } = useTransition();
+  const gateway = useGateway();
   return (
     <NextLink
       href={href}
@@ -93,7 +96,8 @@ export function Link({
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         if (!href.startsWith("/")) return;
         e.preventDefault();
-        go(href);
+        if (isBathLabPath(href)) gateway.go(href, { x: e.clientX, y: e.clientY });
+        else go(href);
       }}
     >
       {children}

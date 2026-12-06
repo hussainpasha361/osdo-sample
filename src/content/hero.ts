@@ -1,29 +1,17 @@
 import type { Drawing, ImageMedia } from "./types";
 import { officeArchDrawing } from "./drawings/office-arch";
-import { officeShelvingDrawing } from "./drawings/office-shelving";
-import { officeDoorDrawing } from "./drawings/office-door";
-import { officeDeskDrawing } from "./drawings/office-desk";
-import { studioPhotos } from "./studio";
+import { officePhotos } from "./office";
 
 /**
  * HERO
  *
- * Photographs paired with line drawings traced in each image's own pixel
- * space. `photo` + `drawing` lead the hero; `panes` join it as the frame
- * opens into four. Replace a photo and its drawing together. Genuine OSDO
- * studio material (provisional quality) until project images are chosen.
+ * One photograph of the OSDO office with a line drawing traced in the image's
+ * own pixel space. Replace the photo and its drawing together. Genuine OSDO
+ * office material (provisional quality) until a final hero image is chosen.
  */
 export type DrawnPhoto = { photo: ImageMedia; drawing: Drawing };
 
-const img = (i: number) => studioPhotos[i] as ImageMedia;
-
-export const hero: DrawnPhoto & { caption: string; panes: DrawnPhoto[] } = {
-  photo: img(0),
+export const hero: DrawnPhoto = {
+  photo: officePhotos[0] as ImageMedia,
   drawing: officeArchDrawing,
-  caption: "The OSDO studio",
-  panes: [
-    { photo: img(1), drawing: officeShelvingDrawing },
-    { photo: img(2), drawing: officeDoorDrawing },
-    { photo: img(3), drawing: officeDeskDrawing },
-  ],
 };

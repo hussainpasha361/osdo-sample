@@ -1,7 +1,7 @@
 import type { Media } from "./types";
 
 /**
- * INSIDE OSDO
+ * THE OFFICE
  *
  * The office photographs and reel are genuine OSDO material, taken from
  * Instagram screenshots supplied by the client: carousel counters cropped out,
@@ -9,24 +9,24 @@ import type { Media } from "./types";
  * Status "provisional" until full-resolution files replace them.
  */
 
-export const studioFilm: Media = {
+export const officeFilm: Media = {
   kind: "video",
   src: "/media/studio/office-reel.mp4",
   poster: "/media/studio/office-reel-poster.jpg",
   width: 332,
   height: 488,
-  alt: "A walk through the OSDO studio: timber joinery, steel shelving, planters and warm lighting.",
+  alt: "A walk through the OSDO office: timber joinery, steel shelving, planters and warm lighting.",
   loop: true,
   status: "provisional",
 };
 
-export const studioPhotos: Media[] = [
+export const officePhotos: Media[] = [
   {
     kind: "image",
     src: "/media/studio/office-arch.jpg",
     width: 1150,
     height: 1430,
-    alt: "An arched opening into the studio pantry, a potted palm casting leaf shadows on the wall.",
+    alt: "An arched opening into the office pantry, a potted palm casting leaf shadows on the wall.",
     status: "provisional",
   },
   {
