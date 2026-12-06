@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Anton, Manrope, Caveat } from "next/font/google";
+import { Anton, Manrope } from "next/font/google";
+import { caveat } from "@/fonts/caveat";
 import BrandScope from "@/components/layout/BrandScope";
 import BathLabNav from "@/components/bathlab/BathLabNav";
 import BathLabFooter from "@/components/bathlab/BathLabFooter";
@@ -14,7 +15,6 @@ import "./bathlab.css";
  */
 const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--bl-display", display: "swap" });
 const manrope = Manrope({ subsets: ["latin"], variable: "--bl-sans", display: "swap" });
-const caveat = Caveat({ subsets: ["latin"], weight: ["500", "600"], variable: "--bl-hand", display: "swap" });
 
 export const metadata: Metadata = {
   title: { absolute: "BathLab by OSDO | Bathroom Design & Renovation" },

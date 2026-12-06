@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Caveat } from "next/font/google";
+import { caveat } from "@/fonts/caveat";
 import { useRef } from "react";
 import { Link } from "@/components/layout/PageTransition";
 import { gsap, useGSAP, motionOK } from "@/lib/gsap";
@@ -9,9 +9,6 @@ import BathLabLogo from "@/components/brand/BathLabLogo";
 import Note from "@/components/bathlab/Note";
 import Drawn from "@/components/bathlab/Drawn";
 import { bathlab, concepts, sketches } from "@/content/bathlab";
-
-// BathLab's handwriting, for the note on the collage.
-const caveat = Caveat({ subsets: ["latin"], weight: "600", variable: "--bl-hand", display: "swap" });
 
 /**
  * BathLab's invitation on the OSDO homepage: an ink sketch of a bath laid
