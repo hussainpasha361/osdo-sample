@@ -3340,3 +3340,7 @@ html.motion.is-loading .loader {
 .bg-olive {
   background-image: var(--grain-dark);
 }
+/* the BathLab panel on the homepage: the same speckle as BathLab's own ink */
+.bli {
+  background-image: var(--grain-light);
+}
