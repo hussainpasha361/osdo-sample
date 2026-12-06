@@ -37,30 +37,6 @@ export const bathlabPalette = {
   paper: "#FBF8F1",
 } as const;
 
-/** Tile motifs used by the hero wall, the gateway and the homepage panel. */
-export type TileMotif = "circle" | "quarter" | "arch" | "half" | "stripes" | "dot" | "plain" | "diamond";
-export type Tile = { bg: keyof typeof bathlabPalette; fg: keyof typeof bathlabPalette; motif: TileMotif; turn?: 0 | 90 | 180 | 270 };
-
-/** The hero's tile wall, 4 × 4, read left to right, top to bottom. */
-export const heroTiles: Tile[] = [
-  { bg: "sun", fg: "coral", motif: "quarter", turn: 0 },
-  { bg: "paper", fg: "blue", motif: "circle" },
-  { bg: "coral", fg: "blush", motif: "arch" },
-  { bg: "mint", fg: "navy", motif: "stripes", turn: 90 },
-  { bg: "navy", fg: "sun", motif: "half", turn: 90 },
-  { bg: "blush", fg: "coral", motif: "dot" },
-  { bg: "sun", fg: "blue", motif: "diamond" },
-  { bg: "paper", fg: "coral", motif: "quarter", turn: 180 },
-  { bg: "mint", fg: "paper", motif: "circle" },
-  { bg: "coral", fg: "sun", motif: "quarter", turn: 270 },
-  { bg: "paper", fg: "mint", motif: "arch", turn: 180 },
-  { bg: "navy", fg: "blush", motif: "dot" },
-  { bg: "blush", fg: "blue", motif: "half", turn: 0 },
-  { bg: "sun", fg: "navy", motif: "stripes" },
-  { bg: "navy", fg: "mint", motif: "quarter", turn: 90 },
-  { bg: "coral", fg: "paper", motif: "circle" },
-];
-
 export const bathlabNav = [
   { href: "#what-we-do", label: "What We Do" },
   { href: "#directions", label: "Directions" },
@@ -70,10 +46,10 @@ export const bathlabNav = [
 ];
 
 export const whatWeDo = [
-  { key: "renovation", title: "Bathroom renovation", line: "Existing bathrooms, rethought and rebuilt.", color: "coral", motif: "quarter" },
-  { key: "new", title: "New bathroom design", line: "Bathrooms designed from the very start.", color: "sun", motif: "arch" },
-  { key: "space", title: "Spatial improvement", line: "Better layouts from the same footprint.", color: "mint", motif: "half" },
-  { key: "materials", title: "Material & design innovation", line: "Surfaces, fittings and finishes explored.", color: "blush", motif: "circle" },
+  { key: "renovation", title: "Bathroom renovation", line: "Existing bathrooms, rethought and rebuilt.", color: "coral" },
+  { key: "new", title: "New bathroom design", line: "Bathrooms designed from the very start.", color: "sun" },
+  { key: "space", title: "Spatial improvement", line: "Better layouts from the same footprint.", color: "mint" },
+  { key: "materials", title: "Material & design innovation", line: "Surfaces, fittings and finishes explored.", color: "blush" },
 ] as const;
 
 export type Direction = {

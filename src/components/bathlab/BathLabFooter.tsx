@@ -2,8 +2,7 @@
 
 import BathLabLogo from "@/components/brand/BathLabLogo";
 import { useGateway } from "@/components/gateway/Gateway";
-import Tile from "./Tile";
-import { heroTiles } from "@/content/bathlab";
+import { TileStrip, Crest } from "./Victorian";
 import { bathlab, bathlabNav } from "@/content/bathlab";
 import { site } from "@/content/site";
 
@@ -13,14 +12,13 @@ export default function BathLabFooter() {
   const year = new Date().getFullYear();
   return (
     <footer className="bl-footer">
-      <div className="bl-footer-tiles" aria-hidden="true">
-        {heroTiles.slice(0, 8).map((t, i) => (
-          <Tile key={i} {...t} />
-        ))}
-      </div>
+      <TileStrip count={12} className="bl-footer-tiles" />
       <div className="bl-wrap bl-footer-grid">
         <div className="bl-footer-brand">
-          <BathLabLogo className="bl-footer-logo" />
+          <div className="bl-footer-lockup">
+            <Crest className="bl-footer-crest" />
+            <BathLabLogo className="bl-footer-logo" />
+          </div>
           <p className="bl-small">{bathlab.summary}</p>
         </div>
         <nav aria-label="BathLab footer" className="bl-footer-nav">

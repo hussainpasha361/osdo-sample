@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { Corners } from "./Victorian";
 import { materials } from "@/content/bathlab";
 
 /**
@@ -29,15 +30,19 @@ export default function MaterialLab() {
             ))}
           </div>
         </div>
-        <figure className="blm-stage" aria-live="polite">
+        <figure className="blm-stage vi-frame" aria-live="polite">
+          <Corners />
           {m.image ? (
             <Image src={m.image.src} alt={m.image.alt} fill sizes="(min-width: 900px) 60vw, 100vw" />
           ) : (
             <span key={m.key} className={`blm-sample blm-tex blm-tex--${m.key}`} aria-hidden="true" />
           )}
           <figcaption className="blm-cap">
+            <span className="vi-fig">
+              <span>Specimen No. {materials.indexOf(m) + 1}.</span>
+            </span>
             <strong>{m.label}</strong>
-            <span>{m.line}</span>
+            <em>{m.line}</em>
           </figcaption>
         </figure>
       </div>

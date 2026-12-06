@@ -4,16 +4,16 @@ import { createContext, useCallback, useContext, useEffect, useRef } from "react
 import { usePathname, useRouter } from "next/navigation";
 import { gsap, motionOK } from "@/lib/gsap";
 import { OSDO_WORDMARK, BATHLAB_LOGO } from "@/components/brand/logos";
-import { MOTIF_SVG } from "@/components/bathlab/Tile";
-import { bathlabPalette, type TileMotif } from "@/content/bathlab";
+import { encausticSvg, ENCAUSTIC_SETS } from "@/components/bathlab/Victorian";
+import { bathlabPalette } from "@/content/bathlab";
 
 /**
  * The gateway between OSDO and BathLab: an act of renovation.
  *
  * Breaking down: the page in view shudders, then comes apart. Its headings,
  * images, buttons and links fall away under gravity, and the floors behind
- * them follow. Building: the other brand is laid tile by tile, row upon row
- * from the bottom of the screen, and its name is set in the middle. The route
+ * them follow. Building: the other brand is laid tile by tile (encaustic floor
+ * tiles for BathLab), row upon row from the bottom of the screen, and its name is set in the middle. The route
  * changes underneath; on arrival the tiles turn away to reveal the new page.
  * The same act runs the other way back to OSDO. Under reduced motion it is a
  * plain navigation.
@@ -29,17 +29,6 @@ const PIECES = "h1,h2,h3,h4,p,figure,img,video,svg,button,a,li,label,input,texta
 const MAX_PIECES = 90;
 
 const P = bathlabPalette;
-const BL_TILES: { bg: string; fg: string }[] = [
-  { bg: P.blue, fg: P.paper },
-  { bg: P.sun, fg: P.coral },
-  { bg: P.coral, fg: P.sun },
-  { bg: P.mint, fg: P.navy },
-  { bg: P.blush, fg: P.blue },
-  { bg: P.paper, fg: P.blue },
-  { bg: P.navy, fg: P.mint },
-  { bg: P.blue, fg: P.sun },
-];
-const BL_MOTIFS: TileMotif[] = ["circle", "quarter", "arch", "half", "stripes", "dot", "diamond", "plain"];
 const OSDO_TILES = ["#eae6db", "#e1dccf", "#596344", "#48513a", "#252622", "#c36d38", "#a47749", "#b9ad97"];
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -146,9 +135,9 @@ export function GatewayProvider({ children }: { children: React.ReactNode }) {
         for (let c = 0; c < cols; c++) {
           const pos = `left:${c * size}px;top:${r * size}px;width:${size + 1}px;height:${size + 1}px`;
           if (target === "bathlab") {
-            const t = pick(BL_TILES);
-            const turn = pick([0, 90, 180, 270]);
-            markup += `<span class="gw-t" data-r="${r}" style="${pos};background:${t.bg};color:${t.fg}"><svg viewBox="0 0 100 100" fill="currentColor" preserveAspectRatio="none"><g transform="rotate(${turn} 50 50)">${MOTIF_SVG[pick(BL_MOTIFS)]}</g></svg></span>`;
+            // Victorian encaustic floor tiles, in BathLab's colours.
+            const [bg, a, b] = pick(ENCAUSTIC_SETS);
+            markup += `<span class="gw-t" data-r="${r}" style="${pos}">${encausticSvg(bg, a, b)}</span>`;
           } else {
             markup += `<span class="gw-t" data-r="${r}" style="${pos};background:${pick(OSDO_TILES)}"></span>`;
           }

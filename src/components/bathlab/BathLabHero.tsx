@@ -2,14 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import { gsap, motionOK } from "@/lib/gsap";
-import Tile from "./Tile";
-import { bathlab, heroTiles } from "@/content/bathlab";
+import Drawn from "./Drawn";
+import { ClawfootTub, Mirror, Corners, TileStrip } from "./Victorian";
+import { bathlab } from "@/content/bathlab";
 
 /**
- * BathLab's opening: the headline on BathLab blue beside a wall of glazed
- * tiles that lays itself, row by row from the floor up. Hover a tile and it
- * turns, as if being set in place. No drawings or project images: BathLab
- * has none yet.
+ * BathLab's opening: the headline on BathLab blue beside a framed plate, in
+ * the manner of a Victorian trade catalogue. The roll-top bath draws itself,
+ * is hand-tinted, and bubbles over; the tap drips. No project images:
+ * BathLab has none yet, so the plate is an illustration.
  */
 export default function BathLabHero() {
   const root = useRef<HTMLElement>(null);
@@ -17,42 +18,22 @@ export default function BathLabHero() {
   useEffect(() => {
     const el = root.current;
     if (!el || !motionOK()) return;
-    const tiles = gsap.utils.toArray<HTMLElement>(".blh-wall .bl-tile", el);
-    gsap.set(tiles, { yPercent: -260, opacity: 0 });
     gsap.set(el.querySelectorAll(".blh-line"), { yPercent: 105 });
     gsap.set(el.querySelectorAll(".blh-fade"), { opacity: 0, y: 14 });
-
+    gsap.set(el.querySelector(".blh-plate"), { opacity: 0, y: 30, rotation: 1.5 });
     const play = () => {
-      const tl = gsap.timeline();
-      // the wall is laid from the bottom row up
-      tl.to(
-        tiles,
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.55,
-          ease: "back.out(1.3)",
-          stagger: (i) => (3 - Math.floor(i / 4)) * 0.13 + (i % 4) * 0.045,
-        },
-        0
-      )
-        .to(el.querySelectorAll(".blh-line"), { yPercent: 0, duration: 0.9, stagger: 0.09, ease: "expo.out" }, 0.15)
-        .to(el.querySelectorAll(".blh-fade"), { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 }, 0.45);
+      gsap
+        .timeline()
+        .to(el.querySelector(".blh-plate"), { opacity: 1, y: 0, rotation: 0, duration: 0.9, ease: "power3.out" }, 0)
+        .to(el.querySelectorAll(".blh-line"), { yPercent: 0, duration: 0.9, stagger: 0.09, ease: "expo.out" }, 0.1)
+        .to(el.querySelectorAll(".blh-fade"), { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 }, 0.4);
     };
-    // Arriving through the gateway, wait for it to clear.
     if (document.querySelector(".gw.is-active")) {
       window.addEventListener("gateway:arrived", play, { once: true });
       return () => window.removeEventListener("gateway:arrived", play);
     }
     play();
   }, []);
-
-  // A tile turns a quarter when the pointer passes over it.
-  const turn = (e: React.PointerEvent<HTMLLIElement>) => {
-    if (!motionOK() || e.pointerType !== "mouse") return;
-    const t = e.currentTarget.querySelector(".bl-tile");
-    if (t) gsap.to(t, { rotation: "+=90", duration: 0.6, ease: "back.out(1.6)", overwrite: "auto" });
-  };
 
   return (
     <section ref={root} id="top" className="blh" aria-labelledby="blh-title">
@@ -66,7 +47,9 @@ export default function BathLabHero() {
               </span>
             ))}
           </h1>
-          <p className="blh-fade blh-lead">Bathroom design, renovation and creation, from the first idea to the finished room.</p>
+          <p className="blh-fade blh-lead">
+            Bathroom design, renovation and creation, <em>from the first idea to the finished room.</em>
+          </p>
           <div className="blh-fade blh-actions">
             <a href="#contact" className="bl-btn bl-btn--sun">
               Start a bathroom project
@@ -76,19 +59,23 @@ export default function BathLabHero() {
             </a>
           </div>
         </div>
-        <ul className="blh-wall" aria-hidden="true">
-          {heroTiles.map((t, i) => (
-            <li key={i} onPointerEnter={turn}>
-              <Tile {...t} />
-            </li>
-          ))}
-        </ul>
+        <figure className="blh-plate vi-frame">
+          <Corners />
+          <Drawn className="blh-art">
+            <Mirror className="blh-mirror" tone="blue" />
+            <ClawfootTub className="blh-tub" tone="blush" />
+          </Drawn>
+          <TileStrip count={8} className="blh-floor" />
+          <figcaption className="vi-fig">
+            <span>Fig. I.</span> <em>The roll-top bath</em>
+          </figcaption>
+        </figure>
       </div>
       <div className="blh-band" aria-hidden="true">
         <div className="blh-band-track">
           {[0, 1].map((k) => (
             <span key={k}>
-              Renovation <i>✦</i> New bathrooms <i>✦</i> Better layouts <i>✦</i> Materials <i>✦</i> Tile <i>✦</i> Stone <i>✦</i> Light <i>✦</i>{" "}
+              Renovation <i>❦</i> New bathrooms <i>❦</i> Better layouts <i>❦</i> Materials <i>❦</i> Tile <i>❦</i> Stone <i>❦</i> Light <i>❦</i>{" "}
             </span>
           ))}
         </div>

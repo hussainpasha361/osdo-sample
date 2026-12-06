@@ -4,13 +4,15 @@ import { useRef } from "react";
 import { Link } from "@/components/layout/PageTransition";
 import { gsap, useGSAP, motionOK } from "@/lib/gsap";
 import BathLabLogo from "@/components/brand/BathLabLogo";
-import Tile from "@/components/bathlab/Tile";
-import { bathlab, heroTiles } from "@/content/bathlab";
+import Drawn from "@/components/bathlab/Drawn";
+import { VictorianDefs, ClawfootTub, Corners, TileStrip } from "@/components/bathlab/Victorian";
+import { bathlab } from "@/content/bathlab";
 
 /**
- * BathLab's invitation on the OSDO homepage: a wall of BathLab's glazed
- * tiles lays itself as the section scrolls in, row by row from the bottom.
- * The wall and the button both enter BathLab through the gateway.
+ * BathLab's invitation on the OSDO homepage: a framed plate, as in a
+ * Victorian trade catalogue, where the roll-top bath draws itself over a
+ * floor of encaustic tiles that are laid as the section scrolls in. The
+ * plate and the button both enter BathLab through the gateway.
  */
 export default function BathLabIntro() {
   const root = useRef<HTMLElement>(null);
@@ -18,18 +20,10 @@ export default function BathLabIntro() {
     () => {
       const el = root.current!;
       if (!motionOK()) return;
-      const tiles = gsap.utils.toArray<HTMLElement>(".bli-wall .bl-tile", el);
       gsap.fromTo(
-        tiles,
-        { yPercent: -220, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.55,
-          ease: "back.out(1.3)",
-          stagger: (i) => (2 - Math.floor(i / 4)) * 0.12 + (i % 4) * 0.04,
-          scrollTrigger: { trigger: el.querySelector(".bli-wall"), start: "top 75%", once: true },
-        }
+        el.querySelectorAll(".bli-plate .vi-tiles > span"),
+        { yPercent: -160, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 0.5, ease: "back.out(1.4)", stagger: 0.06, scrollTrigger: { trigger: el.querySelector(".bli-plate"), start: "top 70%", once: true } }
       );
     },
     { scope: root }
@@ -37,6 +31,7 @@ export default function BathLabIntro() {
 
   return (
     <section ref={root} className="bli" aria-labelledby="bli-title" data-nav-tone="ivory" data-section="BathLab">
+      <VictorianDefs />
       <div className="grid-12 bli-grid">
         <div className="bli-copy">
           <h2 id="bli-title" className="sr-only">
@@ -51,10 +46,15 @@ export default function BathLabIntro() {
             </svg>
           </Link>
         </div>
-        <Link href="/bathlab" className="bli-wall" aria-label="Enter BathLab" tabIndex={-1}>
-          {heroTiles.slice(0, 12).map((t, i) => (
-            <Tile key={i} {...t} />
-          ))}
+        <Link href="/bathlab" className="bli-plate vi-frame" aria-label="Enter BathLab" tabIndex={-1}>
+          <Corners />
+          <Drawn className="bli-art">
+            <ClawfootTub tone="blush" />
+          </Drawn>
+          <TileStrip count={8} className="bli-floor" />
+          <span className="vi-fig" aria-hidden="true">
+            <span>Fig. I.</span> <em>The roll-top bath</em>
+          </span>
         </Link>
       </div>
     </section>
