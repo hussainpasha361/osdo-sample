@@ -1,21 +1,25 @@
 import BathLabHero from "@/components/bathlab/BathLabHero";
 import WhatIs from "@/components/bathlab/WhatIs";
+import SketchToSpace from "@/components/bathlab/SketchToSpace";
 import Transformation from "@/components/bathlab/Transformation";
 import Concepts from "@/components/bathlab/Concepts";
 import MaterialLab from "@/components/bathlab/MaterialLab";
 import Process from "@/components/bathlab/Process";
 import Inquiry from "@/components/bathlab/Inquiry";
+import BathLabMotion from "@/components/bathlab/BathLabMotion";
 
 export default function BathLabPage() {
   return (
     <>
       <BathLabHero />
       <WhatIs />
+      <SketchToSpace />
       <Transformation />
       <Concepts />
       <MaterialLab />
       <Process />
       <Inquiry />
+      <BathLabMotion />
     </>
   );
 }

@@ -9,6 +9,9 @@ if (typeof window !== "undefined") {
   // Custom curves shared across the site (strong ease-out for entrances,
   // symmetric for transitions). Defined once so motion feels consistent.
   gsap.defaults({ ease: "power3.out", duration: 0.8 });
+  // Phones show and hide their toolbars while scrolling; re-measuring every
+  // trigger on each of those resizes is what makes sections jump. Ignore them.
+  ScrollTrigger.config({ ignoreMobileResize: true });
 }
 
 export const EASE = {

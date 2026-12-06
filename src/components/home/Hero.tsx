@@ -151,7 +151,7 @@ export default function Hero() {
             start: "top top",
             end: "bottom bottom",
             // Touch scrolling already has momentum: a short catch-up keeps it responsive.
-            scrub: ok ? (touch ? 0.15 : 0.6) : true,
+            scrub: ok ? (touch ? 0.15 : 0.4) : true,
             invalidateOnRefresh: true,
             onUpdate: (s) => {
               const p = s.progress;
@@ -183,7 +183,6 @@ export default function Hero() {
           .fromTo(el.querySelector(".hero-steel"), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.3)
           // ...and the other three projects arrive as drawings.
           .fromTo(paneEls, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.14, stagger: 0.05, ease: "power3.out" }, 0.33)
-          .fromTo(el.querySelectorAll(".hero-pane-label"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.08, stagger: 0.04 }, 0.44)
           .fromTo(el.querySelector(".hero-panes-cap"), { opacity: 0 }, { opacity: 1, duration: 0.08 }, 0.46)
           .to(el.querySelector(".hero-toggle-wrap"), { bottom: 9, duration: 0.12, ease: "power2.inOut" }, 0.3)
           .to({}, { duration: 0.05 }, 0.95);
@@ -193,7 +192,7 @@ export default function Hero() {
             { strokeDashoffset: 1 },
             { strokeDashoffset: 0, duration: 0.12, stagger: { amount: 0.08 }, ease: "power1.inOut" },
             0.36
-          ).fromTo(paneEls.map((p) => p.querySelectorAll(".hero-note")), { opacity: 0 }, { opacity: 1, duration: 0.05, stagger: { amount: 0.05 } }, 0.46);
+          );
         }
 
         // Ivory navigation over the charcoal ground.
@@ -232,14 +231,10 @@ export default function Hero() {
     panes.current.forEach((h) => h?.setToggled(m === "photo"));
   };
 
-  const label = (p: (typeof all)[number], i: number) => (
-    <Link href={`/projects/${p.slug}`} className="hero-pane-label" data-cursor="View project">
-      <span className="num">{String(i + 1).padStart(2, "0")}</span>
-      <span className="hero-pane-title">
-        {p.title}
-        {p.note ? <span className="hero-pane-note t-note">{p.note}</span> : null}
-      </span>
-    </Link>
+  // Each pane opens its project. The images carry no labels; the name is for
+  // screen readers and the cursor says "View project".
+  const label = (p: (typeof all)[number]) => (
+    <Link href={`/projects/${p.slug}`} className="hero-pane-link" aria-label={`${p.title}${p.note ? ` (${p.note})` : ""}`} data-cursor="View project" />
   );
 
   return (
@@ -289,7 +284,7 @@ export default function Hero() {
               drawing={pane.drawing}
               sizes="25vw"
             />
-            {label(pane, i + 1)}
+            {label(pane)}
           </div>
         ))}
         <p className="hero-panes-cap t-note" aria-hidden="true">
@@ -298,7 +293,7 @@ export default function Hero() {
 
         <div ref={frame} className="hero-frame">
           <DrawingPhoto ref={lead} photo={hero.photo} drawing={d} sizes="(min-width: 900px) 44vw, 100vw" priority />
-          {label(hero, 0)}
+          {label(hero)}
         </div>
         <p className="hero-fig t-note" data-hero-fade>
           <span>Fig. 01</span> {hero.caption}

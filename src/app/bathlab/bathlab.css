@@ -919,3 +919,208 @@ html.motion .blt-figure img {
     display: none;
   }
 }
+
+/* =====================================================================
+   Scroll choreography (see BathLabMotion.tsx)
+   ===================================================================== */
+.bl-main > section {
+  position: relative;
+  background: var(--bl-paper);
+  scroll-margin-top: 76px;
+}
+/* the section underneath dims as the next one rises over it */
+.bl-main > section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgb(12 20 64 / calc(var(--shade, 0) * 0.28));
+  pointer-events: none;
+}
+.bl-main > .blt,
+.bl-main > .blp {
+  background: var(--bl-white);
+}
+.bl-main > .blm {
+  background: var(--bl-paper-2);
+}
+.bl-main > section:not(.blh) {
+  box-shadow: 0 -30px 60px -40px rgb(12 20 64 / 0.35);
+}
+.bl-footer {
+  z-index: 20;
+}
+.bl-line {
+  padding-bottom: 0.06em;
+}
+@media (max-width: 899px) {
+  .bl-main > section {
+    scroll-margin-top: 64px;
+  }
+}
+
+/* Hero: handwritten notes over the visual */
+.blh-notes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.bln-text {
+  font-family: var(--bl-hand), "Segoe Print", cursive;
+  font-weight: 600;
+  font-size: 34px;
+  fill: var(--bl-ink);
+  paint-order: stroke;
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+.bln-arrow,
+.bln-head {
+  fill: none;
+  stroke: var(--bl-ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (max-width: 599px) {
+  .bln-text {
+    font-size: 44px;
+  }
+}
+
+/* Sketch to space: a pinned stage in BathLab ink */
+.bl-main > .bls {
+  background: var(--bl-ink);
+  color: var(--bl-white);
+}
+.bls-pin {
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+}
+.bls-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(32px, 5vw, 96px);
+  align-items: center;
+  padding-block: clamp(88px, 10vh, 120px) clamp(32px, 5vh, 56px);
+}
+.bls .bl-kicker,
+.bls .bl-display {
+  color: var(--bl-white);
+}
+.bls-lead {
+  margin-top: 22px;
+  max-width: 30ch;
+  font-size: clamp(17px, 1.3vw, 20px);
+  color: rgb(255 255 255 / 0.9);
+}
+.bls-meter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: clamp(28px, 4vw, 48px);
+  max-width: 380px;
+}
+.bls-word {
+  font-size: 30px;
+  color: var(--bl-white);
+}
+.bls-meter i {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  background: rgb(255 255 255 / 0.25);
+}
+.bls-meter b {
+  position: absolute;
+  inset: 0;
+  background: var(--bl-white);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.bls-figure {
+  margin: 0;
+  justify-self: center;
+  width: min(100%, calc((100svh - 200px) * 0.914));
+}
+.bls-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--bl-paper);
+  box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.6);
+}
+.bls-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bls-render {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0% 100% 0% 0%);
+}
+.bls-pen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.bls-pen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--bl-ink);
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.55);
+}
+.bls-pen svg {
+  position: absolute;
+  top: 38%;
+  left: -20px;
+  width: 40px;
+  height: 120px;
+  overflow: visible;
+}
+.bls-pen-line {
+  stroke: none;
+}
+.bls-pen-nib {
+  fill: var(--bl-ink);
+  stroke: var(--bl-white);
+  stroke-width: 2;
+}
+.bls-pen-slit {
+  stroke: var(--bl-white);
+  stroke-width: 1.5;
+}
+.bls .bl-cap {
+  color: rgb(255 255 255 / 0.85);
+}
+@media (max-width: 899px) {
+  .bls-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-top: 84px;
+  }
+  .bls-lead {
+    display: none;
+  }
+  .bls-meter {
+    margin-top: 14px;
+  }
+  .bls-figure {
+    width: min(100%, calc((100svh - 300px) * 0.914));
+  }
+}

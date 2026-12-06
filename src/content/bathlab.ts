@@ -33,6 +33,7 @@ export const bathlabHero = img(
 
 export const bathlabNav = [
   { href: "#what-we-do", label: "What We Do" },
+  { href: "#sketch-to-space", label: "Sketch to Space" },
   { href: "#transformation", label: "Transformation" },
   { href: "#concepts", label: "Concepts" },
   { href: "#process", label: "Process" },
@@ -53,6 +54,16 @@ export const sketches = {
   shower: img("/media/bathlab/sketch/shower.webp", 539, 525, "Ink sketch of a rain shower head and a shower control"),
   mirror: img("/media/bathlab/sketch/mirror.webp", 418, 324, "Ink sketch of an arched mirror"),
   light: img("/media/bathlab/sketch/light.webp", 210, 313, "Ink sketch of a globe wall light"),
+};
+
+/**
+ * Sketch to space: one concept render and an ink-sketch version of it (made
+ * from the render, in the style of BathLab's sketch sheet) for the scroll
+ * transition.
+ */
+export const sketchToSpace = {
+  sketch: img("/media/bathlab/concept-light-sketch.webp", 1199, 1312, "The same bathroom drawn in blue ink: freestanding bath, rain shower and stone vanity"),
+  render: img("/media/bathlab/concept-light.webp", 1199, 1312, "Design concept: freestanding bath beneath a window, rain shower and stone vanity"),
 };
 
 /** The before/after concept film. */

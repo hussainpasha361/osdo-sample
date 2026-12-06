@@ -1289,44 +1289,32 @@ html.motion .hw-letter {
   color: var(--color-ivory);
   opacity: 0;
 }
-.hero-pane-label {
+/* in-page links stop below the fixed navigation */
+section[id] {
+  scroll-margin-top: calc(var(--nav-h) + 8px);
+}
+.hero-pane-link {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   z-index: 4;
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 36px 14px 12px;
-  background: linear-gradient(transparent, rgb(37 38 34 / 0.82));
-  color: var(--color-ivory);
-  opacity: 0;
   pointer-events: none;
 }
-.hero.is-grid .hero-pane-label {
+.hero.is-grid .hero-pane-link {
   pointer-events: auto;
 }
-.hero-pane-label .num {
-  font-size: 12px;
-  color: #e0915f;
+.hero-pane-link:focus-visible {
+  outline: 2px solid var(--color-orange);
+  outline-offset: -4px;
 }
-.hero-pane-title {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(14px, 1.1vw, 18px);
-  line-height: 1.2;
-  transition: transform 0.5s var(--ease-out-expo);
+/* No labels on the four project images once they are side by side */
+.hero-pane .hero-note {
+  display: none;
 }
-.hero-pane-note {
-  display: block;
-  margin-top: 4px;
-  color: rgb(234 230 219 / 0.85);
+.hero-frame .hero-note {
+  transition: opacity 0.4s;
 }
-@media (hover: hover) {
-  .hero-pane-label:hover .hero-pane-title {
-    transform: translateX(6px);
-  }
+.hero.is-grid .hero-frame .hero-note {
+  opacity: 0 !important;
 }
 .dp {
   position: absolute;
@@ -1436,12 +1424,6 @@ html.motion .hw-letter {
   }
   .hero-index,
   .hero-fig {
-    display: none;
-  }
-  .hero-pane-label {
-    padding: 28px 10px 8px;
-  }
-  .hero-pane-label .num {
     display: none;
   }
   .hero-panes-cap {

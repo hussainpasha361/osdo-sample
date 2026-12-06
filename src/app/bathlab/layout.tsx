@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Anton, Manrope } from "next/font/google";
 import { caveat } from "@/fonts/caveat";
 import BrandScope from "@/components/layout/BrandScope";
+import SmoothScroll from "@/components/layout/SmoothScroll";
 import BathLabNav from "@/components/bathlab/BathLabNav";
 import BathLabFooter from "@/components/bathlab/BathLabFooter";
 import { bathlab } from "@/content/bathlab";
@@ -28,6 +29,7 @@ export default function BathLabLayout({ children }: { children: React.ReactNode 
   return (
     <div className={`bl ${anton.variable} ${manrope.variable} ${caveat.variable}`} data-gateway-shell>
       <BrandScope brand="bathlab" />
+      <SmoothScroll />
       <BathLabNav />
       <main id="main" tabIndex={-1} className="bl-main">
         {children}
