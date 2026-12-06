@@ -85,7 +85,8 @@ export function ClipReveal({ children, className = "", delay = 0, drift = 0 }: {
       }
       const inner = el.querySelector<HTMLElement>(".media > img, .media > video, .media > .plate");
       if (liteMotion()) {
-        // phones: a simple rise and fade, nothing tied to every scroll step
+        // phones: a simple rise and fade at full size (no cropped aperture)
+        gsap.set(el, { clipPath: "none" });
         gsap.fromTo(el, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9, delay, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 92%", once: true }, onComplete: () => el.classList.remove("clip--pending") });
         return;
       }

@@ -295,6 +295,12 @@ html.motion .clip--pending {
   clip-path: inset(12% 9% 12% 9%);
   opacity: 0;
 }
+/* phones and touch screens reveal images at full size: no aperture */
+@media (max-width: 899px), (pointer: coarse) {
+  html.motion .clip--pending {
+    clip-path: none;
+  }
+}
 .clip {
   overflow: hidden;
 }
