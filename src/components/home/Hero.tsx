@@ -199,15 +199,17 @@ export default function Hero() {
         tl
           .fromTo(el.querySelector(".hero-steel"), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.3)
           // ...and the other three projects arrive as drawings.
-          .add(
-            phone
-              ? gsap.fromTo([leadPane, ...paneEls], { yPercent: 14, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.14, stagger: 0.04, ease: "power3.out" })
-              : gsap.fromTo(paneEls, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.14, stagger: 0.05, ease: "power3.out" }),
-            0.3
-          )
+
           .fromTo(el.querySelector(".hero-panes-cap"), { opacity: 0 }, { opacity: 1, duration: 0.08 }, 0.46)
           .to(el.querySelector(".hero-toggle-wrap"), { bottom: 9, duration: 0.12, ease: "power2.inOut" }, 0.3)
           .to({}, { duration: 0.05 }, 0.95);
+        // the projects arrive: on phones they rise in (transforms only); on
+        // desktop the three new panes open from the foot
+        if (phone) {
+          tl.fromTo([leadPane, ...paneEls], { yPercent: 14, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.14, stagger: 0.04, ease: "power3.out", immediateRender: true }, 0.3);
+        } else {
+          tl.fromTo(paneEls, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.14, stagger: 0.05, ease: "power3.out", immediateRender: true }, 0.33);
+        }
         if (!phone) {
           tl.fromTo(
             paneEls.map((p) => p.querySelectorAll(".hero-ink--paper [data-stroke]")),

@@ -1,12 +1,12 @@
-import Image from "next/image";
 import Drawn from "./Drawn";
+import ProcessSketch from "./ProcessSketch";
 import { processSteps } from "@/content/bathlab";
 
 /**
  * The general journey, provisional until BathLab confirms its process. Beside
- * each step, a frame from the concept film is drawn on with a pen as the step
- * comes into view, so the five steps follow one bathroom from what exists to
- * the finished room. An ink rule runs down the steps as you scroll.
+ * each step, a small ink drawing traces itself as the step comes into view:
+ * the room measured, layout options, an elevation, material samples, the
+ * finished room. An ink rule runs down the steps as you scroll.
  */
 export default function Process() {
   return (
@@ -25,14 +25,13 @@ export default function Process() {
                 <h3 className="blp-title">{s.title}</h3>
                 <p className="blp-line">{s.line}</p>
               </div>
-              <figure className="blp-sketch">
-                <Image src={s.image.src} alt={s.image.alt} width={s.image.width} height={s.image.height} sizes="(min-width: 900px) 22vw, 42vw" />
-                <span className="blp-pen" aria-hidden="true" />
-              </figure>
+              <div className="blp-sketch">
+                <ProcessSketch step={i} />
+              </div>
             </Drawn>
           ))}
         </ol>
-        <p className="blp-note">A general outline. Each bathroom is planned individually. Images from a design concept.</p>
+        <p className="blp-note">A general outline. Each bathroom is planned individually.</p>
       </div>
     </section>
   );

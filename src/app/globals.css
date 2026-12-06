@@ -1553,6 +1553,8 @@ section[id] {
   /* phones: panes rise in with transforms, no animated clipping */
   .hero-pane {
     clip-path: none;
+    visibility: hidden;
+    opacity: 0;
     will-change: transform, opacity;
   }
   .hero-pane--lead {

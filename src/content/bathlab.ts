@@ -49,11 +49,11 @@ export const whatWeDo = [
 
 /** Ink sketches cut from BathLab's sketch sheet (their handwritten labels are part of the drawing). */
 export const sketches = {
-  bath: img("/media/bathlab/sketch/bath.webp", 720, 599, "Ink sketch of a freestanding bathtub with a towel over its rim"),
-  basin: img("/media/bathlab/sketch/basin.webp", 520, 405, "Ink sketch of a basin mixer beside a round vessel basin"),
-  shower: img("/media/bathlab/sketch/shower.webp", 539, 525, "Ink sketch of a rain shower head and a shower control"),
-  mirror: img("/media/bathlab/sketch/mirror.webp", 418, 324, "Ink sketch of an arched mirror"),
-  light: img("/media/bathlab/sketch/light.webp", 210, 313, "Ink sketch of a globe wall light"),
+  bath: img("/media/bathlab/sketch/bath.webp", 1440, 1198, "Ink sketch of a freestanding bathtub with a towel over its rim"),
+  basin: img("/media/bathlab/sketch/basin.webp", 1040, 810, "Ink sketch of a basin mixer beside a round vessel basin"),
+  shower: img("/media/bathlab/sketch/shower.webp", 1078, 1050, "Ink sketch of a rain shower head and a shower control"),
+  mirror: img("/media/bathlab/sketch/mirror.webp", 836, 648, "Ink sketch of an arched mirror"),
+  light: img("/media/bathlab/sketch/light.webp", 420, 626, "Ink sketch of a globe wall light"),
 };
 
 /**
@@ -103,23 +103,21 @@ export type Material = { key: string; label: string; line: string; image: ImageM
 
 /** Materials, drawn in ink on the sketch sheet. */
 export const materials: Material[] = [
-  { key: "tile", label: "Glazed tile", line: "Colour, gloss and pattern on the walls that work hardest.", image: img("/media/bathlab/sketch/swatch-tile.webp", 287, 160, "Ink sketch of a glazed tile grid") },
-  { key: "stone", label: "Natural stone", line: "Travertine and honed stone, every slab its own.", image: img("/media/bathlab/sketch/swatch-stone.webp", 259, 140, "Ink sketch of a travertine stone swatch") },
-  { key: "timber", label: "Timber", line: "Warm, water-resistant oak for vanities and joinery.", image: img("/media/bathlab/sketch/swatch-timber.webp", 259, 130, "Ink sketch of an oak timber swatch") },
-  { key: "terrazzo", label: "Terrazzo", line: "Chips of stone set in a smooth, durable ground.", image: img("/media/bathlab/sketch/swatch-terrazzo.webp", 259, 130, "Ink sketch of a terrazzo swatch") },
+  { key: "tile", label: "Glazed tile", line: "Colour, gloss and pattern on the walls that work hardest.", image: img("/media/bathlab/sketch/swatch-tile.webp", 574, 320, "Ink sketch of a glazed tile grid") },
+  { key: "stone", label: "Natural stone", line: "Travertine and honed stone, every slab its own.", image: img("/media/bathlab/sketch/swatch-stone.webp", 518, 280, "Ink sketch of a travertine stone swatch") },
+  { key: "timber", label: "Timber", line: "Warm, water-resistant oak for vanities and joinery.", image: img("/media/bathlab/sketch/swatch-timber.webp", 518, 260, "Ink sketch of an oak timber swatch") },
+  { key: "terrazzo", label: "Terrazzo", line: "Chips of stone set in a smooth, durable ground.", image: img("/media/bathlab/sketch/swatch-terrazzo.webp", 518, 260, "Ink sketch of a terrazzo swatch") },
 ];
 
 /**
  * Provisional until BathLab confirms its process. No timelines or guarantees.
- * Each step shows a frame from the concept film: the same bathroom read,
- * reimagined, drawn, given its materials, and finished.
  */
 export const processSteps = [
-  { title: "Understand the space", line: "Measure, photograph and listen.", image: img("/media/bathlab/process/understand.webp", 640, 720, "Sketch of an existing bathroom annotated with what isn't working") },
-  { title: "Explore ideas", line: "Sketches, layouts and references.", image: img("/media/bathlab/process/explore.webp", 640, 720, "First ideas noted on paper: rain shower, large backlit mirror, stone finish") },
-  { title: "Develop the design", line: "Every detail resolved before work starts.", image: img("/media/bathlab/process/develop.webp", 640, 720, "Line drawing of the redesigned bathroom") },
-  { title: "Select materials", line: "Tiles, stone, fittings and finishes.", image: img("/media/bathlab/process/materials.webp", 640, 720, "The drawing being washed with stone, timber and warm light") },
-  { title: "Bring it to life", line: "From the sketch to the finished room.", image: img("/media/bathlab/process/life.webp", 640, 720, "Design concept: the finished bathroom") },
+  { title: "Understand the space", line: "Measure, photograph and listen." },
+  { title: "Explore ideas", line: "Sketches, layouts and references." },
+  { title: "Develop the design", line: "Every detail resolved before work starts." },
+  { title: "Select materials", line: "Tiles, stone, fittings and finishes." },
+  { title: "Bring it to life", line: "From the sketch to the finished room." },
 ];
 
 export const inquiryTypes = ["Bathroom renovation", "New bathroom design", "Not sure yet"] as const;
