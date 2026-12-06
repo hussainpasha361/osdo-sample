@@ -46,10 +46,10 @@ export default function Films() {
     <section ref={root} id="films" className="films" aria-labelledby="films-title" data-nav-tone="ivory" data-section="Films">
       <div className="grid-12 films-head">
         <div className="col-span-6 md:col-span-6">
-          <p className="t-kicker text-ivory/60 mb-4">On film</p>
+          <p className="t-kicker text-ivory mb-4">On film</p>
           <RevealText as="h2" id="films-title" className="t-xxl" text="Films" />
         </div>
-        <p className="col-span-6 md:col-span-4 md:col-start-9 self-end t-small text-ivory/70 max-w-[34ch]">
+        <p className="col-span-6 md:col-span-4 md:col-start-9 self-end t-small text-ivory/85 max-w-[34ch]">
           Reels from OSDO&apos;s Instagram. Press play to watch here, or open them on Instagram.
         </p>
       </div>
@@ -105,7 +105,7 @@ export default function Films() {
                 ) : null}
               </div>
               <div className="film-cap">
-                <span className="num t-note text-ivory/60">{String(i + 1).padStart(2, "0")}</span>
+                <span className="num t-note text-ivory">{String(i + 1).padStart(2, "0")}</span>
                 <span className="t-small">{f.title}</span>
                 <a href={f.instagram ?? site.instagram.url} target="_blank" rel="noreferrer" className="film-ig t-note u-line u-line--on">
                   Instagram

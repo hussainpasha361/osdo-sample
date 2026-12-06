@@ -60,7 +60,7 @@ export default function Loader() {
       .to(letter(2), { rotation: MARK_MORPH.d.rotation, scaleX: MARK_MORPH.d.scaleX, y: MARK_MORPH.d.y, svgOrigin: MARK_MORPH.d.origin, duration: 0.6, ease: "power3.inOut" }, 1.15)
       .to(letter(3), { x: MARK_MORPH.o.x, y: MARK_MORPH.o.y, scale: MARK_MORPH.o.scale, svgOrigin: MARK_MORPH.o.origin, duration: 0.65, ease: "power3.inOut" }, 1.2)
       .to(q(".ld-stage"), { x: SHIFT.x, y: SHIFT.y, duration: 0.7, ease: "power3.inOut" }, 1.15)
-      .fromTo(el.querySelectorAll(".ld-caption"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.06 }, 1.65)
+      .fromTo(el.querySelector(".ld-meta"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45 }, 1.65)
       // exit: the sheet lifts
       .addLabel("exit", 2.25)
       .to(q(".ld-inner"), { opacity: 0, y: -16, duration: 0.35, ease: "power2.in" }, "exit")
@@ -99,9 +99,9 @@ export default function Loader() {
             ))}
           </g>
         </svg>
-        <p className="ld-caption ld-name">Ovais &amp; Shahzad Design Office</p>
+        <p className="ld-name">Ovais &amp; Shahzad Design Office</p>
       </div>
-      <span className="ld-caption ld-meta t-note">Architecture &amp; Interior Design</span>
+      <span className="ld-meta t-note">Architecture &amp; Interior Design</span>
       <span className="ld-skip t-note">Tap to skip</span>
     </div>
   );

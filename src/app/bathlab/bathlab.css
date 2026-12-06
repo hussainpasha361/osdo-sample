@@ -10,6 +10,8 @@ html[data-brand="bathlab"] body {
 .bl {
   --bl-blue: #3274e2;
   --bl-blue-deep: #2459b8;
+  /* deeper blue for small text and filled controls: 4.5:1 or better on paper white */
+  --bl-action: #2459b8;
   --bl-paper: #f8f7f2;
   --bl-ceramic: #fcfcfc;
   --bl-powder: #dde8f9;
@@ -71,14 +73,14 @@ html[data-brand="bathlab"] body {
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--bl-blue);
+  color: var(--bl-action);
   margin-bottom: 18px;
 }
 .bl-num {
   font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--bl-blue);
+  color: var(--bl-action);
 }
 .bl-small {
   font-size: 14.5px;
@@ -102,7 +104,7 @@ html[data-brand="bathlab"] body {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--bl-blue);
+  color: var(--bl-action);
 }
 
 /* Buttons */
@@ -111,7 +113,7 @@ html[data-brand="bathlab"] body {
   align-items: center;
   gap: 10px;
   padding: 15px 22px;
-  background: var(--bl-blue);
+  background: var(--bl-action);
   color: var(--bl-paper);
   font-weight: 700;
   border-radius: 999px;
@@ -119,14 +121,14 @@ html[data-brand="bathlab"] body {
 }
 .bl-link {
   font-weight: 700;
-  color: var(--bl-blue);
+  color: var(--bl-action);
   text-decoration: underline;
   text-underline-offset: 5px;
   text-decoration-thickness: 1.5px;
 }
 @media (hover: hover) {
   .bl-btn:hover {
-    background: var(--bl-blue-deep);
+    background: #1c4796;
     transform: translateY(-2px);
   }
 }
@@ -236,7 +238,7 @@ html.motion .bl .inked li:nth-child(5) [data-ink] {
   padding: 10px 16px;
   font-weight: 700;
   border-radius: 999px;
-  background: var(--bl-blue);
+  background: var(--bl-action);
   color: var(--bl-paper);
 }
 .bl-menu {
@@ -359,7 +361,7 @@ html.motion .bl .inked li:nth-child(5) [data-ink] {
   translate: -50% -50%;
   padding: 8px 12px;
   background: var(--bl-paper);
-  color: var(--bl-blue);
+  color: var(--bl-action);
 }
 .blh-toggle {
   position: absolute;
@@ -382,7 +384,7 @@ html.motion .bl .inked li:nth-child(5) [data-ink] {
   transition: background 0.3s, color 0.3s;
 }
 .blh-toggle button[aria-pressed="true"] {
-  background: var(--bl-blue);
+  background: var(--bl-action);
   color: var(--bl-paper);
 }
 .blh-cap {
@@ -521,7 +523,7 @@ html.motion .blh:not(.is-inked) .blh-line {
 
 /* Transformations */
 .blt {
-  background: var(--bl-blue);
+  background: var(--bl-action);
   color: var(--bl-paper);
 }
 .blt .bl-display,
@@ -529,7 +531,7 @@ html.motion .blh:not(.is-inked) .blh-line {
   color: var(--bl-paper);
 }
 .blt .bl-small {
-  color: rgb(248 247 242 / 0.8);
+  color: rgb(248 247 242 / 0.92);
 }
 .blt-compare {
   position: relative;
@@ -658,7 +660,7 @@ html.motion .blh:not(.is-inked) .blh-line {
   transition: background 0.3s, color 0.3s;
 }
 .blm-opt[aria-checked="true"] {
-  background: var(--bl-blue);
+  background: var(--bl-action);
   color: var(--bl-paper);
 }
 @media (hover: hover) {
@@ -826,13 +828,13 @@ html.motion .blh:not(.is-inked) .blh-line {
   border-radius: 999px;
 }
 .bl .chip-choice input:checked + span {
-  background: var(--bl-blue);
-  border-color: var(--bl-blue);
+  background: var(--bl-action);
+  border-color: var(--bl-action);
   color: var(--bl-paper);
 }
 .bl .form-submit {
   padding: 14px 22px;
-  background: var(--bl-blue);
+  background: var(--bl-action);
   color: var(--bl-paper);
   border-radius: 999px;
   font-weight: 700;
@@ -858,7 +860,7 @@ html.motion .blh:not(.is-inked) .blh-line {
    ===================================================================== */
 .bl-footer {
   position: relative;
-  background: var(--bl-blue);
+  background: var(--bl-action);
   color: var(--bl-paper);
   padding-top: clamp(48px, 6vw, 96px);
   overflow: hidden;
@@ -886,7 +888,7 @@ html.motion .blh:not(.is-inked) .blh-line {
   color: var(--bl-paper);
 }
 .bl-footer .bl-small {
-  color: rgb(248 247 242 / 0.8);
+  color: rgb(248 247 242 / 0.92);
   margin-top: 18px;
   max-width: 40ch;
 }

@@ -161,7 +161,7 @@ export default function Hero() {
   return (
     <section ref={root} className="hero" aria-labelledby="hero-title" data-section="Home">
       <div className="hero-stick">
-        <div className="hero-ident" data-hero-fade>
+        <div className="hero-ident">
           <h1 id="hero-title" className="t-m">
             {site.nameLines.map((l) => (
               <span key={l} className="block">

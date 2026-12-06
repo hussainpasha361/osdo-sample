@@ -47,7 +47,7 @@ function tiles() {
 /** The signature bathroom: tub under a window, vanity with a round mirror, a walk-in shower. */
 export function BathroomScene({ className = "", annotate = true, title = "Sketch of a bathroom: a freestanding tub beneath a window, a vanity with a round mirror, a walk-in shower and tiled walls." }: { className?: string; annotate?: boolean; title?: string }) {
   return (
-    <svg className={`bl-sketch ${className}`} viewBox="0 0 1200 800" role="img" aria-label={title}>
+    <svg className={`bl-sketch ${className}`} viewBox="0 0 1200 800" role={title ? "img" : undefined} aria-label={title || undefined} aria-hidden={title ? undefined : true}>
       <g filter="url(#bl-wobble)" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
         {/* room box */}
         <g strokeWidth={2.4}>
