@@ -10,9 +10,8 @@ export default function MaterialLab() {
         <div className="blm-copy">
           <p className="bl-hand bl-kicker">material lab</p>
           <h2 id="blm-title" className="bl-display bl-h2">
-            Surfaces, chosen by hand
+            Tile, stone, timber and terrazzo
           </h2>
-          <p className="blm-lead">Every bathroom starts with what you touch: tile, stone, timber and terrazzo, sampled and drawn before anything is ordered.</p>
         </div>
         <Reveal as="ul" className="blm-list">
           {materials.map((m) => (

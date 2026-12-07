@@ -54,9 +54,9 @@ export default function SketchToSpace() {
           <div className="bls-copy">
             <p className="bl-hand bl-kicker">sketch to space</p>
             <h2 id="bls-title" className="bl-display bl-h2">
-              Every room begins as a drawing
+              The same room, sketched and rendered
             </h2>
-            <p className="bls-lead">Keep scrolling: line by line, the sketch becomes the space.</p>
+            <p className="bls-lead">As you scroll, a pen line turns the ink sketch into the rendered room.</p>
             <div className="bls-meter" aria-hidden="true">
               <span className="bl-hand bls-word bls-word--sketch">sketch</span>
               <i>

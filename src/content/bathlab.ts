@@ -42,7 +42,7 @@ export const bathlabNav = [
 
 export const whatWeDo = [
   { key: "renovation", title: "Bathroom renovation", line: "Existing bathrooms, rethought and rebuilt." },
-  { key: "new", title: "New bathroom design", line: "Bathrooms designed from the very start." },
+  { key: "new", title: "New bathroom design", line: "Bathrooms designed from scratch." },
   { key: "space", title: "Spatial improvement", line: "Better layouts from the same footprint." },
   { key: "materials", title: "Material & design innovation", line: "Surfaces, fittings and finishes explored." },
 ] as const;
@@ -103,8 +103,8 @@ export type Material = { key: string; label: string; line: string; image: ImageM
 
 /** Materials, drawn in ink on the sketch sheet. */
 export const materials: Material[] = [
-  { key: "tile", label: "Glazed tile", line: "Colour, gloss and pattern on the walls that work hardest.", image: img("/media/bathlab/sketch/swatch-tile.webp", 574, 320, "Ink sketch of a glazed tile grid") },
-  { key: "stone", label: "Natural stone", line: "Travertine and honed stone, every slab its own.", image: img("/media/bathlab/sketch/swatch-stone.webp", 518, 280, "Ink sketch of a travertine stone swatch") },
+  { key: "tile", label: "Glazed tile", line: "Colour, gloss and pattern, easy to wipe clean.", image: img("/media/bathlab/sketch/swatch-tile.webp", 574, 320, "Ink sketch of a glazed tile grid") },
+  { key: "stone", label: "Natural stone", line: "Travertine and honed stone; no two slabs match.", image: img("/media/bathlab/sketch/swatch-stone.webp", 518, 280, "Ink sketch of a travertine stone swatch") },
   { key: "timber", label: "Timber", line: "Warm, water-resistant oak for vanities and joinery.", image: img("/media/bathlab/sketch/swatch-timber.webp", 518, 260, "Ink sketch of an oak timber swatch") },
   { key: "terrazzo", label: "Terrazzo", line: "Chips of stone set in a smooth, durable ground.", image: img("/media/bathlab/sketch/swatch-terrazzo.webp", 518, 260, "Ink sketch of a terrazzo swatch") },
 ];
@@ -115,9 +115,9 @@ export const materials: Material[] = [
 export const processSteps = [
   { title: "Understand the space", line: "Measure, photograph and listen." },
   { title: "Explore ideas", line: "Sketches, layouts and references." },
-  { title: "Develop the design", line: "Every detail resolved before work starts." },
+  { title: "Develop the design", line: "Drawings for the layout, fittings and finishes." },
   { title: "Select materials", line: "Tiles, stone, fittings and finishes." },
-  { title: "Bring it to life", line: "From the sketch to the finished room." },
+  { title: "Bring it to life", line: "The room built to the drawings." },
 ];
 
 export const inquiryTypes = ["Bathroom renovation", "New bathroom design", "Not sure yet"] as const;

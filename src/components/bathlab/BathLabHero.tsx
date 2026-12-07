@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { gsap, motionOK } from "@/lib/gsap";
 import Drawn from "./Drawn";
-import Note from "./Note";
 import HeroNotes from "./HeroNotes";
 import { bathlab, bathlabHero } from "@/content/bathlab";
 
@@ -82,9 +81,6 @@ export default function BathLabHero() {
             <Image src={bathlabHero.src} alt={bathlabHero.alt} width={bathlabHero.width} height={bathlabHero.height} sizes="(min-width: 900px) 58vw, 100vw" priority />
             <HeroNotes />
           </div>
-          <Note arrow="down-right" className="blh-note">
-            sketch to space
-          </Note>
           <figcaption className="bl-cap">Design concept</figcaption>
         </Drawn>
       </div>

@@ -38,10 +38,10 @@ export default function Transformation() {
         <div>
           <p className="bl-hand bl-kicker">before &amp; after</p>
           <h2 id="blt-title" className="bl-display bl-h2">
-            From existing to reimagined
+            An existing bathroom, redesigned
           </h2>
         </div>
-        <p className="blt-note">An ordinary bathroom, read for what isn&apos;t working, then redrawn and brought to life.</p>
+        <p className="blt-note">Annotated with what isn&apos;t working, then redrawn and rendered as a new design.</p>
       </div>
       <Drawn as="figure" className="bl-wrap blt-figure">
         <div className="blt-frame">

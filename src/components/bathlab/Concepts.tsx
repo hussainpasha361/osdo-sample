@@ -9,10 +9,10 @@ export default function Concepts() {
         <div>
           <p className="bl-hand bl-kicker">design concepts</p>
           <h2 id="blc-title" className="bl-display bl-h2">
-            Three rooms, drawn and imagined
+            Three rooms, sketched over in ink
           </h2>
         </div>
-        <p className="blc-note">Design concepts exploring different directions. These are not completed BathLab projects.</p>
+        <p className="blc-note">Design concepts, not completed BathLab projects.</p>
       </div>
       <ol className="bl-wrap blc-grid">
         {concepts.map((c, i) => (

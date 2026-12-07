@@ -14,7 +14,7 @@ export default function Process() {
       <div className="bl-wrap">
         <p className="bl-hand bl-kicker">the process</p>
         <h2 id="blp-title" className="bl-display bl-h2">
-          From sketch to space
+          How a project runs
         </h2>
         <ol className="blp-list">
           <span className="blp-rule" aria-hidden="true" />
