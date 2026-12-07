@@ -1505,18 +1505,42 @@ section[id] {
   stroke: var(--color-ivory);
   clip-path: circle(var(--lens-r, 0px) at var(--lens-x, 50%) var(--lens-y, 50%));
 }
+/* Drawing callouts: a ring on the fixture, a fine leader, a label on a paper tag */
+.hero-note-ring {
+  fill: var(--color-ivory);
+  stroke: var(--color-orange);
+  stroke-width: 1.4;
+}
+.hero-note-dot {
+  fill: var(--color-orange);
+}
+.hero-note-lead {
+  fill: none;
+  stroke: var(--color-orange);
+  stroke-width: 1;
+}
+.hero-note-tag {
+  fill: rgb(234 230 219 / 0.94);
+  stroke: rgb(37 38 34 / 0.18);
+  stroke-width: 0.75;
+}
 .hero-note-txt {
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  fill: var(--color-charcoal);
 }
-.dp.is-open .hero-note text {
+.dp.is-open .hero-note-tag {
+  fill: rgb(37 38 34 / 0.78);
+  stroke: rgb(234 230 219 / 0.25);
+}
+.dp.is-open .hero-note-txt {
   fill: var(--color-ivory);
-  paint-order: stroke;
-  stroke: rgb(0 0 0 / 0.4);
-  stroke-width: 3px;
+}
+.dp.is-open .hero-note-ring {
+  fill: rgb(37 38 34 / 0.6);
 }
 .dp {
   cursor: crosshair;

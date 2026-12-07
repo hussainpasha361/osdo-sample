@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { gsap, useGSAP, motionOK } from "@/lib/gsap";
 import { OSDO_WORDMARK } from "./logos";
 
@@ -38,6 +38,18 @@ const nodes: [number, number][] = [...CENTRES, [D[0], D[1]], [D[0], D[1] + D[3]]
 
 const BASES = { light: [234, 230, 219], dark: [37, 38, 34] };
 
+/** The construction carried on above the letters: the letter axes and the D's
+ * stem run upward, crossed by ruled lines at the letters' quarter height, and
+ * the whole grid fades out towards the top. */
+function extensionGuides(rise: number) {
+  const top = TOP - rise;
+  const step = VH / 2;
+  const verticals = [...CENTRES.map(([cx]) => cx), D[0], O1[0], O2[0] + O2[2]].map((x) => `M${x} ${TOP - 26}V${top}`);
+  const rules: string[] = [];
+  for (let y = TOP - step; y > top; y -= step) rules.push(`M${VX - 20} ${y}H${VX + VW + 20}`);
+  return { top, paths: [...verticals, ...rules] };
+}
+
 export const WORDMARK_VIEW = { VX, VY, VW, VH };
 
 /**
@@ -50,13 +62,18 @@ export default function ConstructedWordmark({
   drawOn = "scroll",
   delay = 0,
   label = "OSDO",
+  extend = 0,
 }: {
   className?: string;
   tone?: "light" | "dark";
   drawOn?: "load" | "scroll";
   delay?: number;
   label?: string;
+  /** Carry the construction lines this far above the letters (wordmark units). */
+  extend?: number;
 }) {
+  const maskId = `fwx-${useId().replace(/:/g, "")}`;
+  const ext = extend > 0 ? extensionGuides(extend) : null;
   const ref = useRef<SVGSVGElement>(null);
   const drawn = useRef(false);
   const base = BASES[tone];
@@ -178,6 +195,25 @@ export default function ConstructedWordmark({
 
   return (
     <svg ref={ref} className={`footer-word footer-word--${tone} draw--pending ${className}`} viewBox={viewBox} overflow="visible" role="img" aria-label={label}>
+      {ext ? (
+        <>
+          <defs>
+            <linearGradient id={`${maskId}-g`} gradientUnits="userSpaceOnUse" x1="0" y1={TOP} x2="0" y2={ext.top}>
+              <stop offset="0" stopColor="#fff" />
+              <stop offset="0.55" stopColor="#fff" stopOpacity="0.7" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+            <mask id={maskId} maskUnits="userSpaceOnUse" x={VX - 40} y={ext.top} width={VW + 80} height={TOP - ext.top + 30}>
+              <rect x={VX - 40} y={ext.top} width={VW + 80} height={TOP - ext.top + 30} fill={`url(#${maskId}-g)`} />
+            </mask>
+          </defs>
+          <g mask={`url(#${maskId})`}>
+            {ext.paths.map((d, i) => (
+              <path key={`x${i}`} className="fw-guide fw-guide--ext" d={d} pathLength={1} data-stroke />
+            ))}
+          </g>
+        </>
+      ) : null}
       {guides.map((d, i) => (
         <path key={`g${i}`} className="fw-guide" d={d} pathLength={1} data-stroke />
       ))}

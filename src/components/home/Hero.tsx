@@ -362,7 +362,7 @@ export default function Hero() {
         </div>
 
         <div className="hero-word">
-          <ConstructedWordmark tone="dark" drawOn="load" delay={0.25} label="OSDO" />
+          <ConstructedWordmark tone="dark" drawOn="load" delay={0.25} label="OSDO" extend={560} />
         </div>
       </div>
     </section>

@@ -979,7 +979,8 @@ html.motion .blp-step.is-drawn .blp-num {
   grid-template-columns: 0.6fr 1.4fr 1fr 1.3fr;
   align-items: end;
   gap: clamp(12px, 3vw, 48px);
-  padding: clamp(32px, 4vw, 56px) var(--bl-m) 0;
+  /* room below so no drawing ever meets the blue */
+  padding: clamp(32px, 4vw, 56px) var(--bl-m) clamp(28px, 3.5vw, 56px);
   background: var(--bl-paper);
   border-top: 1px solid var(--bl-line);
 }

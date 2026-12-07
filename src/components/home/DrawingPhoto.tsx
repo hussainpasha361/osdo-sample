@@ -72,9 +72,10 @@ const DrawingPhoto = forwardRef<
   };
 
   // Linework and annotations are kept at screen size whatever the pane's size:
-  // stroke widths are set per scale, and notes are counter-scaled. Notes that
-  // fall outside the visible crop are hidden and each label sits on whichever
-  // side has room. Runs on resize only.
+  // stroke widths are set per scale and notes are counter-scaled. Each note is
+  // a callout: a ring on the fixture and a leader out to a tidy column at the
+  // nearer edge, where its label sits on a small paper tag. Labels on each side
+  // are spaced so they never overlap. Runs on resize (and once fonts load).
   const layoutNotes = useCallback(() => {
     const { w, h } = size.current;
     const el = root.current;
@@ -82,19 +83,57 @@ const DrawingPhoto = forwardRef<
     const k = Math.max(w / d.width, h / d.height);
     el.querySelectorAll<SVGGElement>("[data-sw]").forEach((g) => g.setAttribute("stroke-width", (Number(g.dataset.sw) / k).toFixed(3)));
     const x0 = (0 - (w - d.width * k) / 2) / k;
-    const x1 = (w - (w - d.width * k) / 2) / k;
+    const y0 = (0 - (h - d.height * k) / 2) / k;
+    const EDGE = 14;
+    const GAP = 26;
+    type Item = { g: SVGGElement; sx: number; sy: number; right: boolean; ly: number };
+    const items: Item[] = [];
     notes.current.querySelectorAll<SVGGElement>("[data-nx]").forEach((g) => {
       const nx = Number(g.dataset.nx);
-      const inside = nx > x0 + 30 / k && nx < x1 - 30 / k;
+      const ny = Number(g.dataset.ny);
+      const sx = (nx - x0) * k;
+      const sy = (ny - y0) * k;
+      const inside = sx > 24 && sx < w - 24 && sy > 20 && sy < h - 20;
       g.style.display = inside ? "" : "none";
-      const left = nx > (x0 + x1) / 2;
-      g.setAttribute("transform", `translate(${nx} ${g.dataset.ny}) scale(${(1 / k).toFixed(4)})`);
-      const line = g.querySelector("line")!;
+      if (inside) items.push({ g, sx, sy, right: sx > w / 2, ly: sy });
+    });
+    // spread labels on each side so they keep at least GAP between them
+    for (const right of [false, true]) {
+      const side = items.filter((i) => i.right === right).sort((p, q) => p.sy - q.sy);
+      let prev = -Infinity;
+      side.forEach((i) => {
+        i.ly = Math.max(i.sy, prev + GAP, 18);
+        prev = i.ly;
+      });
+      // if they ran off the foot, pull the column back up
+      const over = (side.at(-1)?.ly ?? 0) - (h - 18);
+      if (over > 0) side.forEach((i, n) => (i.ly = Math.max(18 + n * GAP, i.ly - over)));
+    }
+    items.forEach(({ g, sx, sy, right, ly }) => {
+      g.setAttribute("transform", `translate(${g.dataset.nx} ${g.dataset.ny}) scale(${(1 / k).toFixed(4)})`);
       const text = g.querySelector("text")!;
-      line.setAttribute("x1", String(left ? -6 : 6));
-      line.setAttribute("x2", String(left ? -22 : 22));
-      text.setAttribute("x", String(left ? -26 : 26));
-      text.setAttribute("text-anchor", left ? "end" : "start");
+      const tag = g.querySelector("rect")!;
+      const lead = g.querySelector<SVGPathElement>(".hero-note-lead")!;
+      const dy = ly - sy;
+      text.setAttribute("y", String(dy + 3.6));
+      const tw = text.getComputedTextLength() + 14;
+      // A point that sits in its own label column takes its label on the inner
+      // side instead, so no ring ever lands on a neighbour's tag.
+      const crowded = right ? sx > w - EDGE - tw - 34 : sx < EDGE + tw + 34;
+      // the tag keeps its side's orientation; a crowded point just has it beside itself
+      const toRight = right;
+      const anchor = crowded ? (right ? -16 : 16) : (right ? w - EDGE : EDGE) - sx;
+      text.setAttribute("x", String(anchor + (toRight ? -7 : 7)));
+      text.setAttribute("text-anchor", toRight ? "end" : "start");
+      const tagX = toRight ? anchor - tw : anchor;
+      tag.setAttribute("x", String(tagX));
+      tag.setAttribute("y", String(dy - 9));
+      tag.setAttribute("width", String(tw));
+      // leader: from the ring, angled out, then level into the tag
+      const inner = crowded ? anchor : toRight ? tagX : tagX + tw;
+      const elbow = crowded ? inner : inner + (toRight ? -18 : 18);
+      const start = 5 * Math.sign(elbow || 1);
+      lead.setAttribute("d", `M${start} ${dy === 0 ? 0 : (5 * Math.sign(dy)).toFixed(1)} L${elbow} ${dy} H${inner}`);
     });
   }, [d.width, d.height]);
 
@@ -223,6 +262,7 @@ const DrawingPhoto = forwardRef<
       paint();
     });
     ro.observe(el);
+    document.fonts?.ready.then(() => layoutNotes()).catch(() => {});
     fade.current = mq.matches;
     paint();
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -328,9 +368,11 @@ const DrawingPhoto = forwardRef<
           const left = n.x > d.width * 0.7;
           return (
             <g key={n.label} className="hero-note" data-nx={n.x} data-ny={n.y} transform={`translate(${n.x} ${n.y})`}>
-              <circle r={3.5} fill="var(--color-orange)" stroke="none" />
-              <line x1={left ? -6 : 6} y1={0} x2={left ? -22 : 22} y2={0} stroke="var(--color-orange)" strokeWidth={1} />
-              <text x={left ? -26 : 26} y={3.8} textAnchor={left ? "end" : "start"} fill="var(--color-orange-ink)" stroke="none" className="hero-note-txt">
+              <circle className="hero-note-ring" r={4.5} />
+              <circle className="hero-note-dot" r={1.6} />
+              <path className="hero-note-lead" d={`M${left ? -5 : 5} 0 H${left ? -22 : 22}`} />
+              <rect className="hero-note-tag" x={left ? -120 : 22} y={-9} width={98} height={18} rx={1} />
+              <text x={left ? -26 : 26} y={3.6} textAnchor={left ? "end" : "start"} className="hero-note-txt">
                 {n.label}
               </text>
             </g>
