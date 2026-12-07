@@ -38,7 +38,7 @@ export default function Catalogue({ projects }: { projects: Project[] }) {
           {kinds.map((k) => (
             <button key={k} type="button" className="mode-btn" aria-pressed={filter === k} onClick={() => setFilter(k)}>
               {k}
-              <span className="num t-note ml-1.5 opacity-60">{k === "All" ? projects.length : projects.filter((p) => kindOf(p) === k).length}</span>
+              <span className="num t-note ml-1.5">{k === "All" ? projects.length : projects.filter((p) => kindOf(p) === k).length}</span>
             </button>
           ))}
         </div>

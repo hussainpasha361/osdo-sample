@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { OSDO } from "@/lib/palette";
 import { gsap, useGSAP, motionOK } from "@/lib/gsap";
 import { RevealText } from "@/components/motion/Reveal";
 import { approach } from "@/content/approach";
@@ -35,8 +36,10 @@ const H = 200; // wall height
 const T = 12; // wall thickness
 const LOW = 34; // cut height of the near walls
 
+/** The room's materials. Brand colours come from the palette; the rest are
+ *  illustration shades (R = right face, F = front face) used only here. */
 const C = {
-  charcoal: "#252622",
+  charcoal: OSDO.charcoal,
   white: "#f4f0e8",
   whiteR: "#e6e0d4",
   whiteF: "#d7d0c2",
@@ -48,10 +51,10 @@ const C = {
   olive: "#6b7653",
   oliveR: "#5a6446",
   oliveF: "#4b5439",
-  orange: "#c36d38",
+  orange: OSDO.orange,
   orangeR: "#a95d2f",
   rug: "#d89a6b",
-  timber: "#a47749",
+  timber: OSDO.timber,
   timberR: "#8b623a",
   timberF: "#77532f",
   terracotta: "#b5683f",
@@ -312,7 +315,7 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
         shade.current.style.opacity = String(m);
         shade.current.style.fill = mix(C.charcoal, C.orange, L);
       }
-      if (sheet.current) sheet.current.style.backgroundColor = mix("#e1dccf", "#ecd3bb", L * 0.85);
+      if (sheet.current) sheet.current.style.backgroundColor = mix(OSDO.ivory2, "#ecd3bb", L * 0.85);
 
       const s = Math.max(0, BOUNDS.findIndex((b, i) => p >= b && p < BOUNDS[i + 1]));
       if (s !== lastStage.current) {
@@ -375,7 +378,7 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
             lines.current[i] = el;
           }}
           className="pts-line"
-          stroke={l.color ?? "#252622"}
+          stroke={l.color ?? C.charcoal}
           strokeWidth={l.width ?? 0.8}
           strokeDasharray={l.group === "plant" ? "1" : l.dash}
           pathLength={l.group === "plant" ? 1 : undefined}
@@ -407,8 +410,8 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
               <defs>
                 <radialGradient id="pts-glow">
                   <stop offset="0%" stopColor="#f2b27a" stopOpacity="0.85" />
-                  <stop offset="60%" stopColor="#c36d38" stopOpacity="0.18" />
-                  <stop offset="100%" stopColor="#c36d38" stopOpacity="0" />
+                  <stop offset="60%" stopColor={C.orange} stopOpacity="0.18" />
+                  <stop offset="100%" stopColor={C.orange} stopOpacity="0" />
                 </radialGradient>
               </defs>
               <g className="pts-scene">

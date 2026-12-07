@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
+import { BL, OSDO } from "@/lib/palette";
 import { usePathname, useRouter } from "next/navigation";
 import { gsap, motionOK } from "@/lib/gsap";
 import { OSDO_WORDMARK, BATHLAB_LOGO } from "@/components/brand/logos";
@@ -27,18 +28,18 @@ const PIECES = "h1,h2,h3,h4,p,figure,img,video,svg,button,a,li,label,input,texta
 const MAX_PIECES = 90;
 
 /** BathLab's tiles: glazed tile, hatching and plain fields in ink, paper and white. */
-const INK = "#1d34b0";
-const PAPER = "#f7ece1";
+const INK = BL.ink;
+const PAPER = BL.paper;
 const grid = (n: number) => Array.from({ length: n - 1 }, (_, i) => ((i + 1) * 100) / n).map((p) => `M${p} 0V100M0 ${p}H100`).join("");
 const BL_TILES = [
   `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="${PAPER}"/><path d="${grid(3)}" stroke="${INK}" stroke-width="1.4" fill="none"/></svg>`,
   `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="#fff"/><path d="${grid(4)}" stroke="${INK}" stroke-width="0.8" fill="none" opacity=".55"/></svg>`,
   `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="${PAPER}"/><path d="${Array.from({ length: 14 }, (_, i) => `M${i * 10 - 40} 100L${i * 10 + 10} 0`).join("")}" stroke="${INK}" stroke-width="0.9" fill="none" opacity=".7"/></svg>`,
   `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="${INK}"/></svg>`,
-  `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="#3274e2"/><path d="${grid(2)}" stroke="#fff" stroke-width="1" fill="none" opacity=".5"/></svg>`,
+  `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="${BL.blue}"/><path d="${grid(2)}" stroke="#fff" stroke-width="1" fill="none" opacity=".5"/></svg>`,
   `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="#fff"/></svg>`,
 ];
-const OSDO_TILES = ["#eae6db", "#e1dccf", "#596344", "#48513a", "#252622", "#c36d38", "#a47749", "#b9ad97"];
+const OSDO_TILES = [OSDO.ivory, OSDO.ivory2, OSDO.olive, OSDO.oliveDeep, OSDO.charcoal, OSDO.orange, OSDO.timber, OSDO.stone];
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
@@ -164,7 +165,7 @@ export function GatewayProvider({ children }: { children: React.ReactNode }) {
         if (getComputedStyle(p).display === "inline") p.style.display = "inline-block";
       });
       // What shows behind the falling floors.
-      const backdrop = target === "bathlab" ? INK : "#252622";
+      const backdrop = target === "bathlab" ? INK : OSDO.charcoal;
       document.documentElement.style.background = backdrop;
       document.body.style.background = backdrop;
       if (shell) {

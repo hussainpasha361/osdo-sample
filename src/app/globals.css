@@ -12,9 +12,11 @@
   --color-olive: #596344;
   --color-olive-deep: #48513a;
   --color-orange: #c36d38;
-  --color-orange-ink: #9a4f25; /* orange for small text on ivory (AA) */
+  --color-orange-ink: #8f451a; /* orange for small text on every ivory tone (AA: 5.6 ivory, 4.5 ivory-3) */
+  --color-orange-soft: #ffd3bb; /* orange for small text on olive (AA 4.6) */
+  --color-ink-deep: #1a1b18; /* text on the orange band (AA 4.6) */
   --color-charcoal: #252622;
-  --color-graphite: #5c5b53;
+  --color-graphite: #57564e; /* muted text, AA on ivory-3 (4.8) */
   --color-timber: #a47749;
   --color-stone: #b9ad97;
 
@@ -417,7 +419,7 @@ html.motion .media:has(> img:not([data-loaded])) {
   --pt-grid: rgb(37 38 34 / 0.06);
 }
 .tone-timber {
-  --pt-bg: #a47749;
+  --pt-bg: #8e6234; /* deeper than --color-timber so the plate label reads (AA 4.5) */
   --pt-ink: #f1ece0;
   --pt-grid: rgb(241 236 224 / 0.08);
 }
@@ -663,7 +665,7 @@ html.motion .media:has(> img:not([data-loaded])) {
   gap: 14px;
   padding-inline: 20px;
   background: var(--color-orange);
-  color: var(--color-charcoal);
+  color: var(--color-ink-deep);
 }
 .nav-menu-btn::before {
   background: var(--color-charcoal);
@@ -961,11 +963,11 @@ html.motion.is-loading .loader {
 .ld-skip {
   position: absolute;
   bottom: clamp(18px, 4vh, 36px);
-  color: rgb(234 230 219 / 0.7);
+  color: rgb(234 230 219 / 0.92);
 }
 .ld-count {
   left: var(--margin);
-  color: var(--color-orange);
+  color: var(--color-orange-soft);
   font-variant-numeric: tabular-nums;
 }
 .ld-meta {
@@ -975,7 +977,6 @@ html.motion.is-loading .loader {
 .ld-skip {
   left: 50%;
   transform: translateX(-50%);
-  opacity: 0.45;
 }
 @media (max-width: 767px) {
   .ld-inner {
@@ -1577,7 +1578,7 @@ section[id] {
 .hero-lens-read {
   position: absolute;
   pointer-events: none;
-  color: var(--color-orange);
+  color: var(--color-orange-ink);
   white-space: nowrap;
 }
 .hero-hidden {
@@ -1981,7 +1982,7 @@ section[id] {
   inset: 0;
   display: grid;
   place-items: center;
-  color: rgb(234 230 219 / 0.5);
+  color: rgb(234 230 219 / 0.6);
   border: 1px dashed rgb(234 230 219 / 0.25);
 }
 .film-cap {
@@ -2074,12 +2075,12 @@ section[id] {
   display: flex;
   align-items: baseline;
   gap: 14px;
-  color: rgb(37 38 34 / 0.22);
+  color: rgb(37 38 34 / 0.55); /* upcoming: 3.3:1, large text */
   transition: color 0.5s var(--ease-out-quart), transform 0.6s var(--ease-out-expo);
 }
 .pts-list li .num {
   font-size: 12px;
-  opacity: 0.45;
+  color: var(--color-graphite); /* small text keeps AA at every step */
   transition: opacity 0.4s;
 }
 .pts-stage {
@@ -2090,7 +2091,7 @@ section[id] {
   line-height: 1.05;
 }
 .pts-list li.is-past {
-  color: rgb(37 38 34 / 0.45);
+  color: rgb(37 38 34 / 0.65); /* done: 4.4:1 */
 }
 .pts-list li.is-on {
   color: var(--color-charcoal);
@@ -2212,7 +2213,7 @@ section[id] {
    ===================================================================== */
 .cta {
   background: var(--color-orange);
-  color: var(--color-charcoal);
+  color: var(--color-ink-deep);
   padding-block: var(--section) clamp(48px, 6vw, 96px);
   position: relative;
   overflow: clip;
@@ -2433,7 +2434,7 @@ html.motion .footer-word.draw--pending .fw-glyph {
 }
 .tf-after .fig-note,
 .inside .fig-note {
-  color: rgb(234 230 219 / 0.72);
+  color: rgb(234 230 219 / 0.92);
 }
 .pj-hero--split {
   padding-bottom: clamp(24px, 4vw, 64px);

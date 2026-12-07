@@ -1,4 +1,5 @@
 import type { ImageMedia } from "./types";
+import { BL } from "@/lib/palette";
 
 /**
  * BATHLAB BY OSDO
@@ -14,7 +15,7 @@ import type { ImageMedia } from "./types";
 export const bathlab = {
   name: "BathLab",
   byline: "by OSDO",
-  blue: "#3274E2",
+  blue: BL.blue,
   summary: "BathLab by OSDO is an initiative dedicated to rethinking bathrooms through design, renovation and material innovation.",
   headline: ["Bathrooms,", "reimagined."],
   /** Contact details are OSDO's until BathLab has its own; null hides them. */

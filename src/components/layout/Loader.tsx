@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { OSDO } from "@/lib/palette";
 import { gsap } from "@/lib/gsap";
 import { GEOM, MORPH } from "@/components/brand/constructed";
 
@@ -77,7 +78,7 @@ export default function Loader() {
       .to(letter(3), { y: MORPH.oDy, duration: 0.3, ease: "power3.in" }, 2.05)
       .fromTo(letter(2), { scaleY: 1 }, { scaleY: 0.93, svgOrigin: `${MORPH.cx} ${MID}`, duration: 0.07, yoyo: true, repeat: 1 }, 2.35)
       .fromTo(q(".ld-lock"), { scale: 0, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(4)" }, 2.35)
-      .to(strokesOf(2), { stroke: "#c36d38", duration: 0.35 }, 2.4)
+      .to(strokesOf(2), { stroke: OSDO.orange, duration: 0.35 }, 2.4)
       .fromTo(el.querySelectorAll(".ld-caption"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 }, 2.35)
       // exit: the sheet lifts
       .addLabel("exit", 2.95)

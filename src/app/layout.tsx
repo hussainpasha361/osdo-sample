@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { OSDO } from "@/lib/palette";
 import { League_Spartan, Geist_Mono } from "next/font/google";
 import { site } from "@/content/site";
 import { GatewayProvider } from "@/components/gateway/Gateway";
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   verification: site.analytics.searchConsole ? { google: site.analytics.searchConsole } : undefined,
 };
 
-export const viewport: Viewport = { themeColor: "#eae6db", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: OSDO.ivory, width: "device-width", initialScale: 1 };
 
 // Before paint: opt into motion unless reduced motion is requested. Hidden
 // pre-animation states only apply under html.motion; a fail-safe removes it

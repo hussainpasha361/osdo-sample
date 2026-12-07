@@ -17,7 +17,7 @@ export default function MapSlot({ embed, link, label }: { embed: string | null; 
       ) : (
         <button type="button" className="map-slot-btn" onClick={() => setOn(true)}>
           <span className="t-small">Show map</span>
-          <span className="t-note opacity-70">Loads Google Maps</span>
+          <span className="t-note">Loads Google Maps</span>
         </button>
       )}
       {link ? (

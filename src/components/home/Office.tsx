@@ -22,7 +22,7 @@ export default function Office({ standalone = false }: { standalone?: boolean })
           <div>
             <p className="t-kicker text-ivory mb-5">The Office</p>
             <RevealText as={standalone ? "h1" : "h2"} id="office-title" className="t-xxl" text={["Inside", "OSDO"]} />
-            <p className="t-m mt-6 max-w-[20ch] text-ivory/80">A look around the office.</p>
+            <p className="t-m mt-6 max-w-[20ch] text-ivory/95">A look around the office.</p>
           </div>
           {!standalone ? (
             <Link href="/office" className="btn-line btn-line--onolive self-start" data-cursor="Visit the office">

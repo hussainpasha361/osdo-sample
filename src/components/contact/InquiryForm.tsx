@@ -63,13 +63,13 @@ export default function InquiryForm({
         </div>
         <div className="field">
           <label htmlFor={`${id}-phone`}>
-            Phone <span className="opacity-60">(optional)</span>
+            Phone <span>(optional)</span>
           </label>
           <input id={`${id}-phone`} name="phone" type="tel" autoComplete="tel" />
         </div>
         <div className="field">
           <label htmlFor={`${id}-loc`}>
-            Project location <span className="opacity-60">(optional)</span>
+            Project location <span>(optional)</span>
           </label>
           <input id={`${id}-loc`} name="location" />
         </div>

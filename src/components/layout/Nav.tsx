@@ -199,7 +199,7 @@ export default function Nav() {
               Instagram
             </a>
             {site.contact.email ? <a href={`mailto:${site.contact.email}`} className="u-line">{site.contact.email}</a> : null}
-            <span className="opacity-70">{site.fullName}</span>
+            <span className="opacity-95">{site.fullName}</span>
           </div>
         </div>
       </div>
