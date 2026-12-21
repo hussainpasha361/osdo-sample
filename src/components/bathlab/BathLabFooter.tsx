@@ -1,6 +1,7 @@
 "use client";
 
 import BathLabLogo from "@/components/brand/BathLabLogo";
+import { OsdoMark } from "@/components/brand/Wordmark";
 import { useGateway } from "@/components/gateway/Gateway";
 import Image from "next/image";
 import { bathlab, bathlabNav, sketches } from "@/content/bathlab";
@@ -21,6 +22,22 @@ export default function BathLabFooter() {
         <div className="bl-footer-brand">
           <BathLabLogo className="bl-footer-logo" />
           <p className="bl-small">{bathlab.summary}</p>
+          {/* The way back to the parent brand, set as an OSDO cell (charcoal, the mark) like the OSDO navigation. */}
+          <a
+            href="/"
+            className="bl-footer-back"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+              e.preventDefault();
+              gateway.go("/", { x: e.clientX, y: e.clientY });
+            }}
+          >
+            <svg className="bl-footer-back-arrow" width="18" height="14" viewBox="0 0 18 14" aria-hidden="true">
+              <path d="M7 1L1 7l6 6M1 7h16" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            </svg>
+            <OsdoMark className="bl-footer-back-mark" />
+            <span>Back to OSDO</span>
+          </a>
         </div>
         <nav aria-label="BathLab footer" className="bl-footer-nav">
           {bathlabNav.map((l) => (
@@ -35,17 +52,6 @@ export default function BathLabFooter() {
           ) : null}
           <a href={site.instagram.url} target="_blank" rel="noreferrer">
             Instagram
-          </a>
-          <a
-            href="/"
-            className="bl-footer-back"
-            onClick={(e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-              e.preventDefault();
-              gateway.go("/", { x: e.clientX, y: e.clientY });
-            }}
-          >
-            Back to OSDO
           </a>
         </div>
       </div>
