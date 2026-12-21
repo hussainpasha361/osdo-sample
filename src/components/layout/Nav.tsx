@@ -9,9 +9,10 @@ import Media from "@/components/media/Media";
 import { nav, navMore, site, type NavItem } from "@/content/site";
 import { projects, residentialMedia } from "@/content/projects";
 import { officePhotos } from "@/content/office";
+import type { Media as MediaItem } from "@/content/types";
 import { ScrollTrigger } from "@/lib/gsap";
 
-const previews: Record<string, (typeof officePhotos)[number] | undefined> = {
+const previews: Record<string, MediaItem | undefined> = {
   "/projects": projects[0]?.cover,
   "/office": officePhotos[1],
   "/#films": officePhotos[3],

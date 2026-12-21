@@ -48,7 +48,7 @@ Every media item carries a `status`:
 
 - `placeholder`: a generated plate with a printed label. It is never presented as OSDO work.
 - `temporary`: stand-in imagery that is not OSDO work. None is used at the moment.
-- `provisional`: genuine OSDO material awaiting a better original. The office photos and reel are taken from Instagram screenshots.
+- `provisional`: genuine OSDO material awaiting a better original. The office reel and the Bella reel are Instagram screen recordings.
 - `final`: approved.
 
 ### Current projects (from the master asset package)
@@ -57,8 +57,8 @@ Package metadata is kept in `assets/source-metadata/`. Media is in `public/media
 
 | Project | Section | Notes shown on the site |
 |---|---|---|
-| KAALIYAS. Steakhouse | Completed, **flagship** | "AI-enhanced imagery". `entrance-alternate` and `facade-warm` are left out as near-duplicates (the package marks them optional). |
-| Bella Pizzeria | Completed | Supplied caption only. The reel is a cropped screen recording and plays only on request. |
+| KAALIYAS. Steakhouse | Completed, **flagship** | OSDO's own photographs (Drive folder "Kaaliyas OSDO"). Near-identical frames are used once only. |
+| Bella Pizzeria | Completed | OSDO's own photographs (Drive folder "Bella's Pizzeria"), near-identical frames used once only. Supplied caption only. The reel is a cropped screen recording and plays only on request. |
 | Residential Transformation | Completed | "Working title". Plans side by side, then separate labelled Before and After chapters, with no comparison slider because camera angles differ. Source images are 709 px wide and never shown full-bleed. |
 | Academy of Salon Science by Peng | Concepts & Design Studies | "Completion to be confirmed", "Design visualisations". Moves to Completed by changing `group` once OSDO confirms it is built. |
 | Creative Workspace | Concepts & Design Studies | "Working title", "Sample render, not built work". |

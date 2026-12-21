@@ -3,11 +3,9 @@ import type { ImageMedia } from "./types";
 /**
  * MEET THE TEAM
  *
- * Empty until OSDO supplies photographs, names and roles. Nothing here may be
- * invented: no names, titles, biographies or generated portraits.
- * While the site is a preview (site.live false) the section shows clearly
- * marked placeholders; once live it stays hidden until members are added.
- * The layout adapts to any team size.
+ * Portraits and names as supplied by OSDO (Drive folder "OSDO Team"). Nothing
+ * here may be invented: no titles, biographies or generated portraits. Add a
+ * `role` or `bio` only when OSDO supplies one. The layout adapts to any team size.
  */
 export type TeamMember = {
   name: string;
@@ -18,7 +16,20 @@ export type TeamMember = {
   founder?: boolean;
 };
 
-export const team: TeamMember[] = [];
+const portrait = (file: string, width: number, height: number, name: string): ImageMedia => ({
+  kind: "image",
+  src: `/media/team/${file}`,
+  width,
+  height,
+  alt: `Black-and-white portrait of ${name}.`,
+  focus: "50% 30%",
+  status: "final",
+});
 
-/** Optional collective office photograph. */
+export const team: TeamMember[] = [
+  { name: "Muhammad Ovais Kashif", portrait: portrait("ovais.webp", 912, 912, "Muhammad Ovais Kashif") },
+  { name: "Shahzad Aziz", portrait: portrait("shehzad.webp", 826, 895, "Shahzad Aziz") },
+];
+
+/** Optional collective photograph, shown above the portraits. None supplied yet. */
 export const teamPhoto: ImageMedia | null = null;

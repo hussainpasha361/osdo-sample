@@ -1847,6 +1847,9 @@ section[id] {
   padding-block: var(--section);
   overflow: clip;
 }
+.office-gallery {
+  margin-top: clamp(72px, 10vw, 160px);
+}
 .office-cap {
   color: var(--color-ivory);
   padding-top: 12px;
@@ -3218,6 +3221,13 @@ html.motion .vi-draw.is-drawn .bl-note-txt {
   font-weight: 600;
   font-size: clamp(18px, 1.5vw, 24px);
   letter-spacing: -0.02em;
+}
+/* black-and-white studio portraits shot on white: multiply lets the paper show through the white */
+.team-portrait img {
+  mix-blend-mode: multiply;
+}
+.team-portrait {
+  background: var(--color-ivory);
 }
 .team-name--ph {
   color: var(--color-graphite);

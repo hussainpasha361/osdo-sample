@@ -12,8 +12,8 @@ import type { Media as M, Project } from "@/content/types";
  * orange corner marks and numbers as fine accents.
  */
 const SHOWN: Record<string, string[]> = {
-  "kaaliyas-steakhouse": ["open-kitchen.webp"],
-  "bella-pizzeria": ["bella-02.webp"],
+  "kaaliyas-steakhouse": ["dining-booth.webp"],
+  "bella-pizzeria": ["corner-lamps.webp"],
   "academy-of-salon-science-by-peng": ["column-detail-front.webp"],
   "residential-transformation": ["06-renovated-entrance.webp"],
 };

@@ -42,7 +42,7 @@ export default function Team() {
             <li key={i} className="team-card">
               {m?.portrait ? (
                 <ClipReveal drift={3}>
-                  <Media media={m.portrait} ratio="4 / 5" sizes="(min-width: 768px) 30vw, 70vw" />
+                  <Media media={m.portrait} ratio="4 / 5" sizes="(min-width: 768px) 30vw, 70vw" className="team-portrait" />
                 </ClipReveal>
               ) : (
                 <div className="team-ph" aria-hidden={!preview}>

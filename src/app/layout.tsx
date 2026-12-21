@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description: `${site.summary} Selected architectural and interior projects, the office and its films.`,
   applicationName: site.name,
   alternates: { canonical: "/" },
-  openGraph: { siteName: site.fullName, type: "website", locale: "en", images: [{ url: "/media/projects/kaaliyas-steakhouse/open-kitchen.webp", width: 1024, height: 1536 }] },
+  openGraph: { siteName: site.fullName, type: "website", locale: "en", images: [{ url: "/media/projects/kaaliyas-steakhouse/dining-planter.webp", width: 2400, height: 1600 }] },
   twitter: { card: "summary_large_image" },
   // Preview builds stay out of search results until launch is approved.
   robots: site.live ? { index: true, follow: true } : { index: false, follow: false, nocache: true },

@@ -20,6 +20,6 @@ const drawn = (i: number): DrawnPhoto => {
 
 export const hero: DrawnPhoto & { panes: DrawnPhoto[] } = {
   ...drawn(0),
-  caption: "KAALIYAS Steakhouse, open kitchen",
+  caption: "KAALIYAS Steakhouse, dining booth",
   panes: [drawn(1), drawn(2), drawn(3)],
 };
