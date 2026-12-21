@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, finePointer, motionOK } from "@/lib/gsap";
+import { rememberedScroll } from "@/lib/scrollMemory";
 
 declare global {
   interface Window {
@@ -17,6 +18,14 @@ declare global {
  */
 export default function SmoothScroll() {
   const pathname = usePathname();
+  const popped = useRef(false);
+
+  // Note history navigation (Back/Forward), and remember where you were when it happens.
+  useEffect(() => {
+    const onPop = () => (popped.current = true);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -45,18 +54,35 @@ export default function SmoothScroll() {
   // height changes, so pinned sections and reveals start exactly where they
   // should instead of jumping as you scroll into them.
   useEffect(() => {
-    if (!window.location.hash) {
-      if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true, force: true });
-      else window.scrollTo(0, 0);
-    }
-    let raf = 0;
-    const refresh = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+    // Back/Forward: return to the remembered position once the layout is measured.
+    const restore = popped.current ? rememberedScroll(pathname) : undefined;
+    popped.current = false;
+    const jumpTo = (y: number) => {
+      if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true });
+      else window.scrollTo(0, y);
     };
-    const id = window.setTimeout(refresh, 120);
+    if (!window.location.hash) jumpTo(0);
+    // Re-measuring forces layout of every pinned section, so requests that arrive
+    // close together (first paint, fonts) collapse into one. ScrollTrigger already
+    // re-measures on window load by itself, so that event is not added here.
+    let raf = 0;
+    let wait = 0;
+    let restored = restore == null;
+    const refresh = () => {
+      window.clearTimeout(wait);
+      wait = window.setTimeout(() => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          ScrollTrigger.refresh();
+          if (!restored) {
+            restored = true;
+            jumpTo(restore!);
+          }
+        });
+      }, 140);
+    };
+    refresh();
     document.fonts?.ready.then(refresh).catch(() => {});
-    if (document.readyState !== "complete") window.addEventListener("load", refresh, { once: true });
     let last = document.body.scrollHeight;
     let timer = 0;
     const ro = new ResizeObserver(() => {
@@ -68,10 +94,9 @@ export default function SmoothScroll() {
     });
     ro.observe(document.body);
     return () => {
-      window.clearTimeout(id);
+      window.clearTimeout(wait);
       window.clearTimeout(timer);
       cancelAnimationFrame(raf);
-      window.removeEventListener("load", refresh);
       ro.disconnect();
     };
   }, [pathname]);

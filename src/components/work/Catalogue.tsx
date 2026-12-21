@@ -26,6 +26,20 @@ export default function Catalogue({ projects }: { projects: Project[] }) {
   }, [projects]);
   const list = filter === "All" ? projects : projects.filter((p) => kindOf(p) === filter);
 
+  // Coming back from a project keeps the filter and view you were browsing with.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("osdo-catalogue") ?? "null");
+      if (saved?.view === "index" || saved?.view === "grid") setView(saved.view);
+      if (typeof saved?.filter === "string" && kinds.includes(saved.filter)) setFilter(saved.filter);
+    } catch {}
+  }, [kinds]);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("osdo-catalogue", JSON.stringify({ view, filter }));
+    } catch {}
+  }, [view, filter]);
+
   useEffect(() => {
     const id = window.setTimeout(() => ScrollTrigger.refresh(), 60);
     return () => window.clearTimeout(id);

@@ -276,6 +276,15 @@ export default function Hero() {
   const label = (p: (typeof all)[number]) => (
     <Link href={`/projects/${p.slug}`} className="hero-pane-link" aria-label={`${p.title}${p.note ? ` (${p.note})` : ""}`} data-cursor="View project" />
   );
+  // Once the four panes are laid out, each names its project, numbered as in the index.
+  const name = (p: (typeof all)[number], i: number) => (
+    <span className="hero-pane-name t-note" aria-hidden="true">
+      <span className="num">{String(i + 1).padStart(2, "0")}</span>
+      {p.title}
+    </span>
+  );
+  // One URL for the KAALIYAS photograph wherever it appears, so it downloads once.
+  const leadSizes = "(min-width: 900px) 44vw, 100vw";
 
   return (
     <section ref={root} className="hero" aria-labelledby="hero-title" data-section="Home">
@@ -323,8 +332,9 @@ export default function Hero() {
 
         <div className="hero-steel" aria-hidden="true" />
         <div className="hero-pane hero-pane--lead" style={{ position: "absolute" }}>
-          <DrawingPhoto ref={leadPaneRef} photo={hero.photo} drawing={d} sizes="50vw" />
+          <DrawingPhoto ref={leadPaneRef} photo={hero.photo} drawing={d} sizes={leadSizes} />
           {label(hero)}
+          {name(hero, 0)}
         </div>
         {hero.panes.map((pane, i) => (
           <div key={pane.slug} className="hero-pane" style={{ position: "absolute" }}>
@@ -334,9 +344,10 @@ export default function Hero() {
               }}
               photo={pane.photo}
               drawing={pane.drawing}
-              sizes="25vw"
+              sizes="(min-width: 900px) 25vw, 50vw"
             />
             {label(pane)}
+            {name(pane, i + 1)}
           </div>
         ))}
         <p className="hero-panes-cap t-note" aria-hidden="true">
@@ -344,8 +355,9 @@ export default function Hero() {
         </p>
 
         <div ref={frame} className="hero-frame">
-          <DrawingPhoto ref={lead} photo={hero.photo} drawing={d} sizes="(min-width: 900px) 44vw, 100vw" priority />
+          <DrawingPhoto ref={lead} photo={hero.photo} drawing={d} sizes={leadSizes} priority />
           {label(hero)}
+          {name(hero, 0)}
         </div>
         <p className="hero-fig t-note" data-hero-fade>
           <span>Fig. 01</span> {hero.caption}

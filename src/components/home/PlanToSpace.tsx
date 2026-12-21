@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { OSDO } from "@/lib/palette";
-import { gsap, useGSAP, motionOK } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP, motionOK } from "@/lib/gsap";
 import { RevealText } from "@/components/motion/Reveal";
 import { approach } from "@/content/approach";
 
@@ -212,6 +212,19 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
   const bar = useRef<HTMLSpanElement>(null);
   const [stage, setStage] = useState(0);
   const lastStage = useRef(-1);
+  /** The scrubbed scroll trigger, so a stage can be reached directly. Null under reduced motion. */
+  const track = useRef<ScrollTrigger | null>(null);
+  const [canJump, setCanJump] = useState(false);
+
+  /** Scroll to the point where stage i is complete. */
+  const jump = (i: number) => {
+    const st = track.current;
+    if (!st) return;
+    const at = Math.min(BOUNDS[i + 1], 1) - 0.03;
+    const y = st.start + (st.end - st.start) * at;
+    if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1.1 });
+    else window.scrollTo({ top: y, behavior: "smooth" });
+  };
 
   const labelDefs = useMemo(
     () => [
@@ -335,7 +348,11 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
       onUpdate: () => render(state.p),
       scrollTrigger: { trigger: el.querySelector(".pts-track"), start: "top top", end: "bottom bottom", scrub: 0.8 },
     });
+    track.current = tween.scrollTrigger ?? null;
+    setCanJump(true);
     return () => {
+      track.current = null;
+      setCanJump(false);
       tween.scrollTrigger?.kill();
       tween.kill();
     };
@@ -395,8 +412,17 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
             <ol className="pts-list" aria-label="Stages">
               {STAGES.map((s, i) => (
                 <li key={s} className={i === stage ? "is-on" : i < stage ? "is-past" : ""} aria-current={i === stage ? "step" : undefined}>
-                  <span className="num">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="pts-stage">{s}</span>
+                  {canJump ? (
+                    <button type="button" className="pts-jump" onClick={() => jump(i)}>
+                      <span className="num">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="pts-stage">{s}</span>
+                    </button>
+                  ) : (
+                    <>
+                      <span className="num">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="pts-stage">{s}</span>
+                    </>
+                  )}
                 </li>
               ))}
             </ol>

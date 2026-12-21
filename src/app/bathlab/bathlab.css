@@ -731,7 +731,9 @@ html.motion .blt-figure img {
 .blp-list {
   position: relative;
   display: grid;
-  gap: clamp(28px, 4vw, 56px);
+  gap: clamp(22px, 3vw, 40px);
+  /* steps read as one column with their drawing close beside them, not across the full width */
+  max-width: 1080px;
   margin-top: clamp(40px, 5vw, 80px);
   padding: 0 0 0 clamp(64px, 7vw, 110px);
   list-style: none;
@@ -751,7 +753,7 @@ html.motion .blt-figure img {
   grid-template-columns: minmax(0, 1fr) minmax(0, clamp(180px, 17vw, 260px));
   gap: clamp(20px, 3vw, 56px);
   align-items: start;
-  padding-bottom: clamp(28px, 4vw, 56px);
+  padding-bottom: clamp(22px, 3vw, 40px);
   border-bottom: 1px solid var(--bl-line);
 }
 .blp-num {

@@ -4,7 +4,7 @@ import ContactBand from "@/components/home/ContactBand";
 
 export const metadata: Metadata = {
   title: "Office",
-  description: "Inside the Ovais & Shahzad Design Office.",
+  description: "Photographs of the Ovais & Shahzad Design Office: the studio, the meeting room, the pantry and the corners in between.",
   alternates: { canonical: "/office" },
 };
 

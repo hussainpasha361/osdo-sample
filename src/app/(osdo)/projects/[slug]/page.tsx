@@ -6,6 +6,7 @@ import ProjectBlocks from "@/components/work/ProjectBlocks";
 import Transformation from "@/components/work/Transformation";
 import { ClipReveal, RevealText } from "@/components/motion/Reveal";
 import LazyVideo from "@/components/media/LazyVideo";
+import ContactBand from "@/components/home/ContactBand";
 import { getNeighbours, getProject, groupOf, orientationOf, projects } from "@/content/projects";
 import { site } from "@/content/site";
 import { composeBlocks } from "@/lib/compose";
@@ -196,6 +197,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           )}
         </div>
       </nav>
+      <ContactBand />
     </article>
   );
 }

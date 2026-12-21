@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { gsap, motionOK } from "@/lib/gsap";
 import { OsdoMark } from "@/components/brand/Wordmark";
 import { isBathLabPath, useGateway } from "@/components/gateway/Gateway";
+import { rememberScroll } from "@/lib/scrollMemory";
 
 /**
  * Route changes within OSDO play a short charcoal curtain with the mark rising:
@@ -32,6 +33,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
         else window.scrollTo({ top: 0, behavior: motionOK() ? "smooth" : "auto" });
         return;
       }
+      rememberScroll(pathname);
       if (!el || !motionOK()) {
         router.push(href);
         return;

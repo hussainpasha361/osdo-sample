@@ -77,18 +77,33 @@ export default function ProjectBlocks({ blocks }: { blocks: ProjectBlock[] }) {
           case "pair": {
             const [a, c] = b.media;
             const flipped = i % 2 === 1;
-            const first = tall(a) ? "col-span-4 md:col-start-2 md:col-span-4" : flipped ? "col-span-6 md:col-start-2 md:col-span-5" : "col-span-6 md:col-span-6";
-            const second = tall(a)
-              ? "col-span-5 col-start-2 md:col-start-7 md:col-span-5 md:mt-[30%]"
-              : flipped
-                ? "col-span-5 col-start-2 md:col-start-8 md:col-span-4 md:mt-[22%]"
-                : "col-span-5 col-start-2 md:col-start-8 md:col-span-5 md:mt-[16%]";
+            // Two wide photographs: one leads at seven columns, the other answers at five,
+            // the larger side alternating down the page so the spreads never repeat.
+            const wide = orientationOf(a) === "landscape" && orientationOf(c) === "landscape";
+            const first = wide
+              ? flipped
+                ? "col-span-6 md:col-start-1 md:col-span-5 md:mt-[14%]"
+                : "col-span-6 md:col-span-7"
+              : tall(a)
+                ? "col-span-4 md:col-start-2 md:col-span-4"
+                : flipped
+                  ? "col-span-6 md:col-start-2 md:col-span-5"
+                  : "col-span-6 md:col-span-6";
+            const second = wide
+              ? flipped
+                ? "col-span-5 col-start-2 md:col-start-6 md:col-span-7"
+                : "col-span-5 col-start-2 md:col-start-8 md:col-span-5 md:mt-[24%]"
+              : tall(a)
+                ? "col-span-5 col-start-2 md:col-start-7 md:col-span-5 md:mt-[30%]"
+                : flipped
+                  ? "col-span-5 col-start-2 md:col-start-8 md:col-span-4 md:mt-[22%]"
+                  : "col-span-5 col-start-2 md:col-start-8 md:col-span-5 md:mt-[16%]";
             return (
               <div key={i} className="grid-12 items-start gap-y-6">
-                <Fig m={a} className={first} sizes="(min-width: 768px) 46vw, 100vw" />
+                <Fig m={a} className={first} sizes={wide ? "(min-width: 768px) 58vw, 100vw" : "(min-width: 768px) 46vw, 100vw"} />
                 <div className={second}>
                   <Parallax speed={4}>
-                    <Fig m={c} sizes="(min-width: 768px) 40vw, 85vw" />
+                    <Fig m={c} sizes={wide && flipped ? "(min-width: 768px) 58vw, 85vw" : "(min-width: 768px) 40vw, 85vw"} />
                   </Parallax>
                 </div>
               </div>

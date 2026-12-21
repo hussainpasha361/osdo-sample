@@ -582,7 +582,7 @@ html.motion .media:has(> img:not([data-loaded])) {
 .nav-menu-btn {
   grid-column: -2;
 }
-@media (max-width: 1199px) {
+@media (min-width: 900px) and (max-width: 1199px) {
   .nav-here {
     display: none;
   }
@@ -779,6 +779,22 @@ html.menu-open .nav .nav-bar {
   .nav-cell {
     padding-inline: 14px;
   }
+  /* the title block's middle cell names the section you are in, as on desktop */
+  .nav-here {
+    font-size: 11px;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .nav-here-dot {
+    width: 6px;
+    height: 6px;
+  }
+}
+/* the label shows only where it fits beside the full OSDO wordmark */
+@media (max-width: 389px) {
+  .nav-here {
+    visibility: hidden;
+  }
 }
 
 /* Full-screen menu */
@@ -841,7 +857,7 @@ html.menu-open .menu {
   }
 }
 .menu-item--bathlab a {
-  color: #8fb3f0;
+  color: #b4ccf6; /* BathLab blue lifted for the olive menu: 3.9:1 at display size */
 }
 .menu-item a[aria-current="page"] .menu-dot {
   transform: scale(1);
@@ -1145,7 +1161,8 @@ html.has-cursor .cursor {
    ===================================================================== */
 .hero {
   position: relative;
-  height: 460vh;
+  /* scroll length of the whole hero sequence (scrubbed by percentage, so this sets its pace) */
+  height: 400vh;
 }
 .hero-stick {
   position: sticky;
@@ -1466,6 +1483,50 @@ section[id] {
 .hero-pane-link:focus-visible {
   outline: 2px solid var(--color-orange);
   outline-offset: -4px;
+}
+/* Side by side, each pane names its project in a small title-block cell,
+   numbered as in the index, so the four images read as links to the work. */
+.hero-pane-name {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: calc(100% - 12px);
+  padding: 8px 12px 8px 10px;
+  background: var(--color-charcoal);
+  color: var(--color-ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.4s var(--ease-out-quart), transform 0.6s var(--ease-out-expo), background-color 0.3s;
+}
+.hero-pane-name .num {
+  color: var(--color-orange-soft);
+}
+.hero.is-grid .hero-pane-name {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) {
+  .hero-pane:hover .hero-pane-name,
+  .hero-frame:hover .hero-pane-name {
+    background: var(--color-orange);
+    color: var(--color-ink-deep);
+  }
+  .hero-pane:hover .hero-pane-name .num,
+  .hero-frame:hover .hero-pane-name .num {
+    color: var(--color-ink-deep);
+  }
+}
+.hero-pane-link:focus-visible ~ .hero-pane-name {
+  background: var(--color-orange);
+  color: var(--color-ink-deep);
 }
 /* No labels on the four project images once they are side by side */
 .hero-pane .hero-note {
@@ -2054,7 +2115,7 @@ section[id] {
    From plan to space
    ===================================================================== */
 .pts-track {
-  height: 560vh;
+  height: 480vh;
   position: relative;
 }
 .pts-stick {
@@ -2080,6 +2141,32 @@ section[id] {
   gap: 14px;
   color: rgb(37 38 34 / 0.55); /* upcoming: 3.3:1, large text */
   transition: color 0.5s var(--ease-out-quart), transform 0.6s var(--ease-out-expo);
+}
+/* each stage is also a way in: press it to scroll the drawing to that stage */
+.pts-jump {
+  display: inline-flex;
+  align-items: baseline;
+  gap: inherit;
+  padding: 2px 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pts-jump .pts-stage {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.5s var(--ease-out-expo);
+}
+@media (hover: hover) {
+  .pts-jump:hover {
+    color: var(--color-charcoal);
+  }
+  .pts-jump:hover .pts-stage {
+    background-size: 100% 1px;
+  }
 }
 .pts-list li .num {
   font-size: 12px;
@@ -2181,7 +2268,7 @@ section[id] {
 }
 @media (max-width: 899px) {
   .pts-track {
-    height: 460vh;
+    height: 400vh;
   }
   .pts-stick {
     align-content: center;
@@ -2684,7 +2771,7 @@ html.motion .footer-word.draw--pending .fw-glyph {
     font-size: clamp(46px, 13.5vw, 72px);
   }
 }
-@media (max-width: 380px) {
+@media (max-width: 359px) {
   .nav-word {
     display: none;
   }
@@ -3231,6 +3318,36 @@ html.motion .vi-draw.is-drawn .bl-note-txt {
 }
 .team-name--ph {
   color: var(--color-graphite);
+}
+@media (min-width: 900px) {
+  .team--split {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    padding-inline: var(--margin);
+    align-items: start;
+  }
+  .team--split .team-head {
+    grid-column: 1 / 6;
+    display: block;
+    padding-inline: 0;
+    margin-bottom: 0;
+    position: sticky;
+    top: calc(var(--nav-h) + 24px);
+  }
+  .team--split .team-grid {
+    grid-column: 6 / 13;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    padding-inline: 0;
+  }
+  .team--split .team-card:nth-child(n) {
+    grid-column: 1 / span 3;
+    margin-top: 0;
+  }
+  .team--split .team-card:nth-child(2) {
+    grid-column: 5 / span 3;
+    margin-top: clamp(64px, 9vw, 168px);
+  }
 }
 @media (max-width: 767px) {
   .team-grid {

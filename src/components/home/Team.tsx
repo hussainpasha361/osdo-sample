@@ -12,9 +12,11 @@ export default function Team() {
   const preview = team.length === 0;
   if (preview && site.live) return null;
   const slots = preview ? [0, 1, 2] : team.map((_, i) => i);
+  // A small team sits beside its heading on wide screens rather than below it.
+  const split = !preview && !teamPhoto && team.length <= 2;
 
   return (
-    <section className="team" aria-labelledby="team-title" data-section="Team">
+    <section className={`team${split ? " team--split" : ""}`} aria-labelledby="team-title" data-section="Team">
       <div className="grid-12 team-head">
         <div className="col-span-6 md:col-span-6">
           <p className="t-kicker text-graphite mb-4">The people behind OSDO</p>

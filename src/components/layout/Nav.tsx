@@ -41,6 +41,8 @@ function Roll({ children }: { children: string }) {
 export default function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // The menu's preview photographs load the first time the menu opens, not with every page.
+  const [primed, setPrimed] = useState(false);
   const [hover, setHover] = useState<string>("/projects");
   const [here, setHere] = useState<string>("");
   const bar = useRef<HTMLElement>(null);
@@ -49,6 +51,9 @@ export default function Nav() {
   const btn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (open) setPrimed(true);
+  }, [open]);
 
   // Tone, solid state, progress and the current section. Re-bound per page.
   useEffect(() => {
@@ -149,7 +154,7 @@ export default function Nav() {
             <BathLabLogo className="nav-bl" label={null} />
           </Link>
 
-          <div className="nav-cell nav-here" aria-live="polite">
+          <div className="nav-cell nav-here" aria-hidden="true">
             <span className="nav-here-dot" aria-hidden="true" />
             <span className="nav-here-txt" key={here}>
               {here || site.name}
@@ -164,7 +169,7 @@ export default function Nav() {
             ))}
           </nav>
 
-          <button ref={btn} type="button" className="nav-cell nav-menu-btn" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
+          <button ref={btn} type="button" className="nav-cell nav-menu-btn" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)} onPointerEnter={() => setPrimed(true)} onFocus={() => setPrimed(true)}>
             <Roll>{open ? "Close" : "Menu"}</Roll>
             <span className="nav-menu-icon" aria-hidden="true" />
           </button>
@@ -188,7 +193,7 @@ export default function Nav() {
           </ul>
           <div className="menu-preview" aria-hidden="true">
             {Object.entries(previews).map(([href, m]) =>
-              m ? (
+              m && primed ? (
                 <div key={href} style={{ opacity: hover === href ? 1 : 0, transform: hover === href ? "scale(1)" : "scale(1.06)" }}>
                   <Media media={m} fill sizes="30vw" showLabel={false} />
                 </div>
