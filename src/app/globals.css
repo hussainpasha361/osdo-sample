@@ -2355,8 +2355,8 @@ html.motion .cta-slat {
   background: var(--color-olive);
   box-shadow: inset -1px 0 0 rgb(234 230 219 / 0.12);
 }
-/* Laptop and desktop: the band carries the enquiry form itself, ruled
-   straight onto the orange in cells like the navigation bar, with a house beside it that draws
+/* Laptop and desktop: the band carries the enquiry form itself, an olive
+   panel ruled into cells like the navigation bar, with a house beside it that draws
    itself as the form is filled in. Phones keep the short band and its button. */
 .cta-lead,
 .cta-sheet,
@@ -2440,17 +2440,17 @@ html.motion .cta-slat {
   }
 
   .cta-sheet {
-    /* drawn in ink on the band's own orange, olive for what is chosen or sent */
-    --f-bg: transparent;
-    --f-grid: rgb(26 27 24 / 0.06);
-    --f-ink: var(--color-ink-deep);
-    --rule: rgb(26 27 24 / 0.5);
-    --f-tint: rgb(234 230 219 / 0.14);
-    --f-accent: var(--color-ink-deep);
-    --f-on: var(--color-olive);
-    --f-on-ink: var(--color-ivory);
-    --f-send: var(--color-olive-deep);
-    --f-send-ink: var(--color-ivory);
+    /* olive ground, ivory ink, orange for what is chosen or sent */
+    --f-bg: var(--color-olive);
+    --f-grid: rgb(234 230 219 / 0.06);
+    --f-ink: var(--color-ivory);
+    --rule: rgb(234 230 219 / 0.32);
+    --f-tint: rgb(26 27 24 / 0.18); /* the active cell deepens, so its text gains contrast */
+    --f-accent: var(--color-orange-soft);
+    --f-on: var(--color-orange);
+    --f-on-ink: var(--color-ink-deep);
+    --f-send: var(--color-orange);
+    --f-send-ink: var(--color-ink-deep);
     display: block;
     position: relative;
     grid-column: 6 / -1;
@@ -2459,7 +2459,7 @@ html.motion .cta-slat {
     background-image: linear-gradient(var(--f-grid) 1px, transparent 1px), linear-gradient(90deg, var(--f-grid) 1px, transparent 1px);
     background-size: 28px 28px;
     color: var(--f-ink);
-    border: 1px solid var(--rule);
+    border: 1px solid var(--f-bg);
   }
   /* crop marks at the four corners */
   .cta-sheet::before {
