@@ -40,8 +40,9 @@ export default function EditorialProjects() {
           if (!a) return null;
           const facts = [p.category, p.location, p.year].filter(Boolean).join(", ");
           const flags = [p.status, p.mediaNote].filter(Boolean).join(". ");
+          const wide = a.width >= a.height;
           return (
-            <li key={p.slug} className={`ed-item ${i % 2 ? "ed-item--flip" : ""}`}>
+            <li key={p.slug} className={`ed-item ${i % 2 ? "ed-item--flip" : ""}`} style={{ ["--ed-ar" as string]: wide ? 1.5 : 0.8 }}>
               <Link href={`/projects/${p.slug}`} className="ed-link grid-12" data-cursor="View project">
                 <div className="ed-main">
                   <span className={`ex-grid ${i % 2 ? "ex-grid--tl" : "ex-grid--br"}`} aria-hidden="true" />
@@ -52,7 +53,7 @@ export default function EditorialProjects() {
                     <i />
                   </span>
                   <ClipReveal drift={3}>
-                    <Media media={a} ratio={a.width >= a.height ? "3 / 2" : "4 / 5"} sizes="(min-width: 768px) 50vw, 100vw" />
+                    <Media media={a} ratio={wide ? "3 / 2" : "4 / 5"} sizes="(min-width: 768px) 50vw, 100vw" />
                   </ClipReveal>
                 </div>
                 {b ? (
