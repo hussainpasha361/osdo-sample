@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { OSDO } from "@/lib/palette";
-import { gsap, ScrollTrigger, useGSAP, motionOK } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP, motionOK, follow } from "@/lib/gsap";
 import { RevealText } from "@/components/motion/Reveal";
 import { approach } from "@/content/approach";
 
@@ -200,6 +200,11 @@ const mix = (a: string, b: string, t: number) => {
   return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`;
 };
 
+/** Writes a drawing attribute only when it has changed: most of the lines hold still at any one moment. */
+const put = (el: Element, name: string, value: string) => {
+  if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+};
+
 export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
   const root = useRef<HTMLElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -270,7 +275,7 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
       FACES.forEach((f, i) => {
         const el = faces.current[i];
         if (!el) return;
-        el.setAttribute("d", path(f.pts, ext(f.group)));
+        put(el, "d", path(f.pts, ext(f.group)));
         let fill: string;
         let fo = 1;
         if (f.poche) fill = f.group === "cut" ? C.charcoal : mix(mix(C.charcoal, f.model, t), f.mat, m);
@@ -291,7 +296,7 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
         const el = lines.current[i];
         if (!el) return;
         const e = l.group === "detail" || l.group === "late" ? eW : 1;
-        el.setAttribute("d", path(l.pts, e, false));
+        put(el, "d", path(l.pts, e, false));
         let o = 1;
         if (l.group === "plan") o = dims;
         else if (l.group === "floor") o = 0.25 * drawW * (1 - t) + 0.45 * m;
@@ -307,24 +312,24 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
         const el = labels.current[i];
         if (!el) return;
         const [a, b] = P(lab.at, 0);
-        el.setAttribute("x", a.toFixed(1));
-        el.setAttribute("y", b.toFixed(1));
+        put(el, "x", a.toFixed(1));
+        put(el, "y", b.toFixed(1));
         el.style.opacity = String(r(p, 0.14, 0.24) * (1 - r(p, 0.36, 0.44)));
       });
 
       if (glow.current) {
         const [gx, gy] = P([178, 160, 0], 0);
-        glow.current.setAttribute("cx", gx.toFixed(1));
-        glow.current.setAttribute("cy", gy.toFixed(1));
-        glow.current.setAttribute("rx", String(170 * S));
-        glow.current.setAttribute("ry", String(170 * S * sy));
+        put(glow.current, "cx", gx.toFixed(1));
+        put(glow.current, "cy", gy.toFixed(1));
+        put(glow.current, "rx", String(170 * S));
+        put(glow.current, "ry", String(170 * S * sy));
         glow.current.style.opacity = String(L);
       }
       if (shade.current) {
         // pendant shade: small cone in 3D
         const top: V3 = [178, 160, 136];
         const pts: V3[] = [[164, 160, 118], [192, 160, 118], top];
-        shade.current.setAttribute("d", path(pts, eW));
+        put(shade.current, "d", path(pts, eW));
         shade.current.style.opacity = String(m);
         shade.current.style.fill = mix(C.charcoal, C.orange, L);
       }
@@ -346,7 +351,7 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
       p: 1,
       ease: "none",
       onUpdate: () => render(state.p),
-      scrollTrigger: { trigger: el.querySelector(".pts-track"), start: "top top", end: "bottom bottom", scrub: 0.8 },
+      scrollTrigger: { trigger: el.querySelector(".pts-track"), start: "top top", end: "bottom bottom", scrub: follow() },
     });
     track.current = tween.scrollTrigger ?? null;
     setCanJump(true);
@@ -365,7 +370,7 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
       gsap.fromTo(
         root.current!.querySelector(".pts-sheet"),
         { clipPath: "inset(0% 100% 0% 0%)" },
-        { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", scrollTrigger: { trigger: root.current, start: "top 85%", end: "top 15%", scrub: 0.6 } }
+        { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", scrollTrigger: { trigger: root.current, start: "top 85%", end: "top 15%", scrub: follow() } }
       );
     },
     { scope: root }

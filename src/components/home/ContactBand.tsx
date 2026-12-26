@@ -5,7 +5,7 @@ import { Link } from "@/components/layout/PageTransition";
 import BriefDrawing, { EMPTY_BRIEF } from "@/components/contact/BriefDrawing";
 import InquiryForm from "@/components/contact/InquiryForm";
 import { RevealText } from "@/components/motion/Reveal";
-import { gsap, useGSAP, motionOK } from "@/lib/gsap";
+import { gsap, useGSAP, motionOK, follow } from "@/lib/gsap";
 import { site } from "@/content/site";
 
 /**
@@ -23,7 +23,7 @@ export default function ContactBand({ from = "ivory" }: { from?: "ivory" | "oliv
       gsap.fromTo(
         ref.current!.querySelectorAll(".cta-slat"),
         { scaleY: 1 },
-        { scaleY: 0, ease: "power2.inOut", stagger: 0.06, scrollTrigger: { trigger: ref.current, start: "top bottom", end: () => (window.innerWidth >= 900 ? "top 55%" : "top 20%"), scrub: 0.6 } }
+        { scaleY: 0, ease: "power2.inOut", stagger: 0.06, scrollTrigger: { trigger: ref.current, start: "top bottom", end: () => (window.innerWidth >= 900 ? "top 28%" : "top 20%"), scrub: follow() } }
       );
     },
     { scope: ref }

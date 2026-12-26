@@ -38,4 +38,14 @@ export function finePointer() {
   return typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 }
 
+/**
+ * How closely scroll-driven motion follows the hand; every such effect on the
+ * site uses this. With a mouse the scroll itself is already smoothed (Lenis),
+ * so effects sit exactly on it: a second delay on top is what made sections
+ * trail behind. Touch scrolls natively, so a short catch-up softens its steps.
+ */
+export function follow(): true | number {
+  return finePointer() ? true : 0.25;
+}
+
 export { gsap, ScrollTrigger, useGSAP };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP, motionOK, liteMotion } from "@/lib/gsap";
+import { gsap, useGSAP, motionOK, liteMotion, follow } from "@/lib/gsap";
 import { onEnter } from "@/lib/onEnter";
 
 type Tag = "h1" | "h2" | "h3" | "p" | "span" | "div";
@@ -110,7 +110,7 @@ export function ClipReveal({ children, className = "", delay = 0, drift = 0 }: {
         gsap.fromTo(
           el.querySelector(".media"),
           { yPercent: -drift, scale: 1 + drift / 50 },
-          { yPercent: drift, scale: 1 + drift / 50, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.8 } }
+          { yPercent: drift, scale: 1 + drift / 50, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: follow() } }
         );
       }
     },
@@ -133,7 +133,7 @@ export function Parallax({ children, speed = 8, className = "" }: { children: Re
       gsap.fromTo(
         el,
         { yPercent: speed },
-        { yPercent: -speed, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } }
+        { yPercent: -speed, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: follow() } }
       );
     },
     { scope: ref }

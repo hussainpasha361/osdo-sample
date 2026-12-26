@@ -1,6 +1,6 @@
 "use client";
 
-import { useGSAP, gsap, ScrollTrigger, motionOK, liteMotion } from "@/lib/gsap";
+import { useGSAP, gsap, ScrollTrigger, motionOK, liteMotion, follow } from "@/lib/gsap";
 import { SplitText } from "gsap/SplitText";
 import { onEnter } from "@/lib/onEnter";
 
@@ -70,9 +70,9 @@ export default function BathLabMotion() {
     // 1. the hero steps back as What is BathLab rises over it
     const blw = q(".blw");
     if (blw) {
-      if (!lite) gsap.to(".blh-grid", { scale: 0.94, opacity: 0.35, ease: "none", scrollTrigger: { trigger: blw, start: "top bottom", end: "top 20%", scrub: true } });
+      if (!lite) gsap.to(".blh-grid", { scale: 0.94, opacity: 0.35, ease: "none", scrollTrigger: { trigger: blw, start: "top bottom", end: "top 20%", scrub: follow() } });
       if (!lite) gsap.utils.toArray<HTMLElement>(".blw-s").forEach((s, i) => {
-        gsap.fromTo(s, { y: 40 * ((i % 3) + 1) }, { y: -30 * ((i % 2) + 1), ease: "none", scrollTrigger: { trigger: ".blw-sheet", start: "top bottom", end: "bottom top", scrub: true } });
+        gsap.fromTo(s, { y: 40 * ((i % 3) + 1) }, { y: -30 * ((i % 2) + 1), ease: "none", scrollTrigger: { trigger: ".blw-sheet", start: "top bottom", end: "bottom top", scrub: follow() } });
       });
     }
 
@@ -88,7 +88,7 @@ export default function BathLabMotion() {
         end: "top top",
         onUpdate: (s) => {
           const full = Math.hypot(window.innerWidth / 2, window.innerHeight) * 1.05;
-          const p = gsap.parseEase("power2.in")(s.progress);
+          const p = gsap.parseEase("power1.in")(s.progress);
           bls.style.clipPath = s.progress >= 1 ? "none" : `circle(${Math.max(1, p * full)}px at 50% 0%)`;
         },
         onLeave: () => (bls.style.clipPath = "none"),
@@ -104,7 +104,7 @@ export default function BathLabMotion() {
     } else if (blt) {
       gsap.from(".blt-head > div", { x: -120, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: blt, start: "top 75%", once: true } });
       gsap.from(".blt-note", { x: 80, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: blt, start: "top 75%", once: true } });
-      gsap.fromTo(".blt-frame", { scale: 0.82, yPercent: 6 }, { scale: 1, yPercent: 0, ease: "none", scrollTrigger: { trigger: ".blt-frame", start: "top bottom", end: "center center", scrub: true } });
+      gsap.fromTo(".blt-frame", { scale: 0.82, yPercent: 6 }, { scale: 1, yPercent: 0, ease: "none", scrollTrigger: { trigger: ".blt-frame", start: "top bottom", end: "center center", scrub: follow() } });
     }
 
     // 4. concepts: dealt out from a stack (phones: each rises as it comes into view)
@@ -120,17 +120,17 @@ export default function BathLabMotion() {
         opacity: 0,
         ease: "power2.out",
         stagger: 0.06,
-        scrollTrigger: { trigger: ".blc-grid", start: "top 95%", end: "top 35%", scrub: 0.6 },
+        scrollTrigger: { trigger: ".blc-grid", start: "top 95%", end: "top 18%", scrub: follow() },
       });
       cards.forEach((c) => {
-        gsap.fromTo(c.querySelector("img"), { scale: 1.15 }, { scale: 1, ease: "none", scrollTrigger: { trigger: c, start: "top bottom", end: "center center", scrub: true } });
+        gsap.fromTo(c.querySelector("img"), { scale: 1.15 }, { scale: 1, ease: "none", scrollTrigger: { trigger: c, start: "top bottom", end: "center center", scrub: follow() } });
       });
     }
 
     // 6. process: an ink rule is drawn down the steps (each step's sketch is
     // drawn on as it comes into view; CSS, see .blp-step)
     if (q(".blp-list") && !lite) {
-      gsap.fromTo(".blp-rule", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".blp-list", start: "top 70%", end: "bottom 60%", scrub: 0.5 } });
+      gsap.fromTo(".blp-rule", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".blp-list", start: "top 70%", end: "bottom 60%", scrub: follow() } });
     }
 
     // 7. contact: closes in from either side

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { gsap, ScrollTrigger, useGSAP, motionOK } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP, motionOK, follow } from "@/lib/gsap";
 import { hero } from "@/content/hero";
 import ConstructedWordmark, { WORDMARK_VIEW } from "@/components/brand/ConstructedWordmark";
 import { MARK_MORPH } from "@/components/brand/Wordmark";
@@ -125,7 +125,6 @@ export default function Hero() {
       mm.add({ phone: "(max-width: 899px)", desk: "(min-width: 900px)" }, (ctx) => {
         const f = frame.current!;
         const phone = !!ctx.conditions?.phone;
-        const touch = window.matchMedia("(pointer: coarse)").matches;
         // Where the finished mark docks: the logo mark in the navigation bar.
         const dock = () => {
           const mark = document.querySelector(".nav-mark")?.getBoundingClientRect();
@@ -174,8 +173,8 @@ export default function Hero() {
             trigger: el,
             start: "top top",
             end: "bottom bottom",
-            // A softer catch-up on desktop keeps every stage smooth; touch already has momentum.
-            scrub: ok ? (touch ? 0.25 : 0.9) : true,
+            // Sits on the smoothed scroll, like every scroll-driven effect (see follow()).
+            scrub: ok ? follow() : true,
             invalidateOnRefresh: true,
             onUpdate: (s) => {
               const p = s.progress;

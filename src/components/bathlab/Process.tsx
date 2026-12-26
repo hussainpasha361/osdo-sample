@@ -37,7 +37,11 @@ export default function Process() {
       { rootMargin: "0px 0px -35% 0px" }
     );
     first.observe(el);
+    // the shower on the last sheet stops running while it is off the screen
+    const seen = new IntersectionObserver(([e]) => el.parentElement!.classList.toggle("is-away", !e.isIntersecting));
+    seen.observe(el);
     return () => {
+      seen.disconnect();
       io.disconnect();
       first.disconnect();
     };

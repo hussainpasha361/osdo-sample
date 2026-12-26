@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP, motionOK } from "@/lib/gsap";
+import { gsap, useGSAP, motionOK, follow } from "@/lib/gsap";
 import Media from "@/components/media/Media";
 import { ClipReveal } from "@/components/motion/Reveal";
 import { PlanSheet } from "./ProjectBlocks";
@@ -48,7 +48,7 @@ export default function Transformation({ project }: { project: Project }) {
       gsap.fromTo(
         el,
         { clipPath: "inset(14% 5% 0% 5%)" },
-        { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 25%", scrub: true } }
+        { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 10%", scrub: follow() } }
       );
     },
     { scope: after }

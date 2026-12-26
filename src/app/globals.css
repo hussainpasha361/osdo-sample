@@ -1124,7 +1124,7 @@ html.motion.is-loading .loader {
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
   .si {
     display: block;
-    height: 260vh;
+    height: 300vh;
     background: var(--color-olive);
   }
   .si-stick {
@@ -3907,6 +3907,130 @@ html:has(.pv[open]) {
   .ed-item--flip .ed-side + .ed-cap {
     grid-column: 1;
     grid-row: 1;
+  }
+}
+
+/* One evening at Bella (home/Evening.tsx): laptop and desktop with motion.
+   Everywhere else Bella keeps its ordinary preview in the list. */
+.eve {
+  display: none;
+}
+@media (min-width: 900px) {
+  html.motion .ed-item--eve > .ed-link {
+    display: none;
+  }
+  html.motion .eve {
+    display: block;
+    height: 380vh;
+  }
+  .eve-stick {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100vh;
+    overflow: hidden;
+    background: #14203a;
+    color: var(--color-ivory);
+  }
+  .eve-view {
+    position: absolute;
+    inset: 0;
+  }
+  .eve-view img {
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+  /* the shade: taller than the screen by its soft lower edge */
+  .eve-fall {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 130vh;
+    overflow: hidden;
+    visibility: hidden;
+    -webkit-mask-image: linear-gradient(#000 77%, transparent);
+    mask-image: linear-gradient(#000 77%, transparent);
+    will-change: transform;
+  }
+  .eve-fall > .eve-view {
+    inset: 0;
+    will-change: transform;
+  }
+  .eve-fall img {
+    height: 100vh !important;
+  }
+  .eve-foot {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 26px 40px;
+    padding: 26vh var(--margin) 30px;
+    background: linear-gradient(transparent, rgb(20 18 14 / 0.5) 42%, rgb(20 18 14 / 0.86));
+  }
+  .eve-say {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+  }
+  .eve .ex-num {
+    color: var(--color-orange-soft);
+  }
+  .eve-go {
+    margin-top: 10px;
+  }
+  .eve-time {
+    line-height: 0.8;
+    font-variant-numeric: tabular-nums;
+  }
+  /* a rule marked in minutes, the photographs' own times standing taller */
+  .eve-rule {
+    grid-column: 1 / -1;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 22px;
+  }
+  .eve-rule i {
+    width: 1px;
+    height: 7px;
+    background: rgb(234 230 219 / 0.6);
+  }
+  .eve-rule .is-shot {
+    height: 15px;
+    background: var(--color-ivory);
+  }
+  .eve-mark {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .eve-mark::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    bottom: 0;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--color-orange);
+    box-shadow: 0 0 0 2px var(--color-ivory);
+  }
+  .eve-stick:focus-visible {
+    outline: 3px solid var(--color-ivory);
+    outline-offset: -8px;
+  }
+
+  /* sections laid over the one before (motion/Handover.tsx) */
+  .films,
+  .bli,
+  .team,
+  .cta {
+    position: relative;
+  }
+  .team {
+    background: var(--grain-paper) var(--color-ivory);
   }
 }
 

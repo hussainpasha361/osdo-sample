@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useMemo, useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP, follow } from "@/lib/gsap";
 import { onEnter } from "@/lib/onEnter";
 import { markBuilding } from "@/components/brand/Wordmark";
 import { officeGallery } from "@/content/office";
@@ -80,7 +80,7 @@ export default function StepInsideScene() {
           p: 1,
           ease: "none",
           onUpdate: () => draw(state.p),
-          scrollTrigger: { trigger: track, start: "top top", end: "bottom bottom", scrub: 0.35, onRefresh: () => (measure(), draw(state.p)) },
+          scrollTrigger: { trigger: track, start: "top top", end: "bottom bottom", scrub: follow(), onRefresh: () => (measure(), draw(state.p)) },
         });
         // the photograph is worth having ready just before it is needed
         const forget = onEnter(track, 150, () => pic.setAttribute("loading", "eager"));

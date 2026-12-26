@@ -8,6 +8,7 @@ import PlanToSpace from "@/components/home/PlanToSpace";
 import BathLabIntro from "@/components/home/BathLabIntro";
 import Team from "@/components/home/Team";
 import ContactBand from "@/components/home/ContactBand";
+import Handover from "@/components/motion/Handover";
 
 /**
  * Homepage order: the hero (which opens into the four flagship projects),
@@ -29,6 +30,7 @@ export default function Home() {
       <BathLabIntro />
       <Team />
       <ContactBand />
+      <Handover selector=".office, .pts, .bli, .team" />
     </>
   );
 }

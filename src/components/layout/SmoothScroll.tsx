@@ -32,14 +32,29 @@ export default function SmoothScroll() {
     root.classList.add("motion-ready");
     if (!motionOK() || !finePointer()) return;
     const lenis = new Lenis({
-      lerp: 0.12,
+      lerp: 0.1,
       smoothWheel: true,
-      // In-page links glide to their section and stop below the fixed navigation.
-      anchors: { offset: -(window.innerWidth < 900 ? 64 : 80) },
+      // A pace limit: a hard flick can ask for no more than about 40% of a
+      // screen ahead of where the page is, so no section is ever jumped over.
+      // Ordinary scrolling never reaches it; links, keys and the scrollbar are free.
+      virtualScroll: (d) => {
+        if (d.event.type !== "wheel" || d.event.ctrlKey || !d.deltaY) return true;
+        const way = Math.sign(d.deltaY);
+        const ahead = (lenis.targetScroll - lenis.animatedScroll) * way;
+        const room = window.innerHeight * 0.42 - Math.max(0, ahead);
+        // (never quite zero: Lenis would hand a zero back to the browser)
+        d.deltaY = way * Math.max(0.01, Math.min(Math.abs(d.deltaY), room));
+        return true;
+      },
+      // In-page links glide to their section; its scroll-margin leaves room for the navigation.
+      anchors: true,
     });
     window.__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
-    const tick = (t: number) => lenis.raf(t * 1000);
+    // After a hiccup the page carries on from where it was instead of leaping
+    // to make up the lost time.
+    let clock = 0;
+    const tick = (_: number, delta: number) => lenis.raf((clock += Math.min(delta, 34)));
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     return () => {

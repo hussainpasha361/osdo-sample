@@ -1,6 +1,8 @@
 import { Link } from "@/components/layout/PageTransition";
 import Media from "@/components/media/Media";
 import { ClipReveal } from "@/components/motion/Reveal";
+import Evening from "@/components/home/Evening";
+import { evening } from "@/content/evening";
 import { projects } from "@/content/projects";
 import type { Media as M, Project } from "@/content/types";
 
@@ -40,9 +42,12 @@ export default function EditorialProjects() {
           if (!a) return null;
           const facts = [p.category, p.location, p.year].filter(Boolean).join(", ");
           const flags = [p.status, p.mediaNote].filter(Boolean).join(". ");
+          // Bella is told as an evening on laptops and desktops
+          const eve = p.slug === evening.slug;
           const wide = a.width >= a.height;
           return (
-            <li key={p.slug} className={`ed-item ${i % 2 ? "ed-item--flip" : ""}`} style={{ ["--ed-ar" as string]: wide ? 1.5 : 0.8 }}>
+            <li key={p.slug} className={`ed-item ${i % 2 ? "ed-item--flip" : ""} ${eve ? "ed-item--eve" : ""}`} style={{ ["--ed-ar" as string]: wide ? 1.5 : 0.8 }}>
+              {eve ? <Evening project={p} n={i + 1} /> : null}
               <Link href={`/projects/${p.slug}`} className="ed-link grid-12" data-cursor="View project">
                 <div className="ed-main">
                   <span className={`ex-grid ${i % 2 ? "ex-grid--tl" : "ex-grid--br"}`} aria-hidden="true" />

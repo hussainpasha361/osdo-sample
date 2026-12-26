@@ -426,6 +426,9 @@ html.motion .blt-figure img {
    ===================================================================== */
 .bl-sec {
   padding-block: var(--bl-sec);
+  /* a ground of its own, so it can be laid over the section before it */
+  position: relative;
+  background-color: var(--bl-paper);
 }
 
 /* What is BathLab: the statement set into a sketchbook spread */
@@ -1719,4 +1722,10 @@ html.motion .blp-step.is-drawn .blp-num {
 }
 .bl-footer-sketches {
   background-image: var(--bl-tex-paper);
+}
+html.motion .blp-grid.is-away .ps-water path {
+  animation-play-state: paused !important;
+}
+.bl-main .bls {
+  position: relative;
 }

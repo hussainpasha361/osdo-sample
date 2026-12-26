@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { gsap, useGSAP, motionOK } from "@/lib/gsap";
+import { gsap, useGSAP, motionOK, follow } from "@/lib/gsap";
 import { sketchToSpace as s } from "@/content/bathlab";
 
 /**
@@ -33,7 +33,7 @@ export default function SketchToSpace() {
             start: "top top",
             end: () => `+=${window.innerHeight * 1.6}`,
             pin: el.querySelector(".bls-pin"),
-            scrub: 0.5,
+            scrub: follow(),
             invalidateOnRefresh: true,
           },
         })
