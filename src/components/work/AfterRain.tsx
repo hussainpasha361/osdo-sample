@@ -1,13 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/components/layout/PageTransition";
 import FadeImage from "@/components/media/FadeImage";
 import { RevealText } from "@/components/motion/Reveal";
+import WetFloor from "@/components/water/WetFloor";
 import { onEnter } from "@/lib/onEnter";
-
-const Scene = dynamic(() => import("./RainScene"), { ssr: false });
 
 /** Cut from OSDO's own photographs so that each building's foot is the waterline. */
 const fronts = [
@@ -36,7 +34,7 @@ export default function AfterRain() {
           </Link>
         ))}
       </div>
-      <div className="rain-water">
+      <WetFloor className="rain-water">
         <div className="rain-still" aria-hidden="true">
           {fronts.map((f) => (
             <span key={f.href} className="rain-pic">
@@ -44,12 +42,11 @@ export default function AfterRain() {
             </span>
           ))}
         </div>
-        {near ? <Scene /> : null}
         <div className="rain-copy">
           <RevealText as="h2" id="rain-title" className="t-xl" text={["After the rain"]} start="top 100%" />
           <p className="t-small">The photographs are real. The water is drawn, so go ahead and touch it.</p>
         </div>
-      </div>
+      </WetFloor>
     </section>
   );
 }

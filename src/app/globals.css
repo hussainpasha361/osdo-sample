@@ -4452,7 +4452,8 @@ html.motion.is-loading .loader {
     --sh: clamp(500px, calc(100vh - var(--nav-h) - 28px), 940px);
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(370px, 38vw, 720px);
-    background: var(--color-ivory);
+    position: relative;
+    background: var(--grain-paper) var(--color-ivory);
     color: var(--color-olive-deep);
     padding: calc(var(--nav-h) + 4px) 0 24px;
   }
@@ -4602,7 +4603,7 @@ html.motion.is-loading .loader {
     --rh: clamp(500px, calc(100vh - var(--nav-h) - 14px), 1000px);
     --ph: min(calc(var(--rh) * 0.57), calc((100vw - 2 * var(--margin) - 1.6vw) / 2 / 1.153));
     display: block;
-    margin-bottom: clamp(40px, 5vw, 88px);
+    position: relative;
     background: var(--color-olive-deep);
     color: var(--color-ivory);
   }
@@ -4639,17 +4640,6 @@ html.motion.is-loading .loader {
     opacity: 0.55;
     transform: scaleY(-1);
   }
-  .rain-water canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    transition: opacity 0.9s ease;
-  }
-  .rain-water canvas.is-on {
-    opacity: 1;
-  }
   .rain-water::after {
     content: "";
     position: absolute;
@@ -4672,5 +4662,70 @@ html.motion.is-loading .loader {
     padding-bottom: 0.5em;
     max-width: 32ch;
     text-wrap: balance;
+  }
+}
+
+/* =====================================================================
+   Still water at the foot of a section (water/WetFloor.tsx): laptop and desktop
+   ===================================================================== */
+.wet {
+  display: none;
+}
+@media (min-width: 900px) {
+  .wet {
+    display: block;
+    position: relative;
+    overflow: hidden;
+  }
+  .wet canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+  }
+  .wet canvas.is-on {
+    opacity: 1;
+  }
+  .rain + .cat {
+    margin-top: clamp(40px, 5vw, 88px);
+  }
+  .office:has(.office-floor),
+  .bli {
+    padding-bottom: 0;
+  }
+  .office,
+  .footer {
+    --wet: rgb(77, 86, 63);
+  }
+  .bli {
+    --wet: rgb(51, 102, 201);
+  }
+  .office-floor {
+    height: clamp(200px, 38vh, 420px);
+    margin-top: 0;
+  }
+  /* the last two photographs stand on the waterline, captions above them */
+  .office-shore {
+    display: flex;
+    flex-direction: column-reverse;
+    align-self: end;
+  }
+  .office-shore > div {
+    transform: none !important;
+  }
+  .office-shore .office-cap {
+    padding: 0 0 12px;
+  }
+  .bli-floor {
+    height: clamp(220px, 42vh, 460px);
+    margin-top: 14px;
+  }
+  .footer-floor {
+    height: clamp(150px, 19vw, 380px);
+  }
+  .footer-links {
+    margin-top: 0;
   }
 }

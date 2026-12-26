@@ -1,5 +1,6 @@
 import { Link } from "./PageTransition";
 import ConstructedWordmark from "@/components/brand/ConstructedWordmark";
+import WetFloor from "@/components/water/WetFloor";
 import { GridToggle } from "./GridOverlay";
 import { nav, navMore, site } from "@/content/site";
 
@@ -12,8 +13,9 @@ export default function Footer() {
       <div className="wrap">
         <ConstructedWordmark />
       </div>
+      <WetFloor className="footer-floor" fade dry={0.4} />
 
-      <div className="grid-12 mt-[clamp(48px,6vw,96px)] gap-y-10">
+      <div className="grid-12 footer-links mt-[clamp(48px,6vw,96px)] gap-y-10">
         <p className="col-span-6 md:col-span-4 t-m max-w-[22ch]">{site.fullName}</p>
 
         <nav className="col-span-3 md:col-span-2 md:col-start-6" aria-label="Footer">

@@ -1,6 +1,7 @@
 import { Link } from "@/components/layout/PageTransition";
 import Media from "@/components/media/Media";
 import { ClipReveal, Parallax, RevealText } from "@/components/motion/Reveal";
+import WetFloor from "@/components/water/WetFloor";
 import { officeGallery, officePhotos } from "@/content/office";
 import { shares } from "@/lib/compose";
 
@@ -76,7 +77,7 @@ export default function Office({ standalone = false }: { standalone?: boolean })
           <figcaption className="office-cap t-note">{shelving.caption}</figcaption>
         </figure>
 
-        <figure className="col-span-3 md:col-span-3 md:col-start-2 md:-mt-[18%]">
+        <figure className={`col-span-3 md:col-span-3 md:col-start-2 md:-mt-[18%] ${standalone ? "" : "office-shore"}`}>
           <Parallax speed={10}>
             <ClipReveal drift={3}>
               <Media media={corridor} ratio="3 / 4" sizes="(min-width: 768px) 25vw, 50vw" zoom={standalone} />
@@ -85,7 +86,7 @@ export default function Office({ standalone = false }: { standalone?: boolean })
           <figcaption className="office-cap t-note">{corridor.caption}</figcaption>
         </figure>
 
-        <figure className="col-span-6 md:col-span-5 md:col-start-6 md:mt-6">
+        <figure className={`col-span-6 md:col-span-5 md:col-start-6 md:mt-6 ${standalone ? "" : "office-shore"}`}>
           <ClipReveal drift={3}>
             <Media media={studio} ratio="16 / 10" sizes="(min-width: 768px) 42vw, 100vw" zoom={standalone} />
           </ClipReveal>
@@ -111,7 +112,9 @@ export default function Office({ standalone = false }: { standalone?: boolean })
             );
           })}
         </div>
-      ) : null}
+      ) : (
+        <WetFloor className="office-floor" fade dry={0.5} />
+      )}
     </section>
   );
 }

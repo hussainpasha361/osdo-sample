@@ -7,6 +7,7 @@ import StepInside from "@/components/home/StepInside";
 import Films from "@/components/home/Films";
 import PlanToSpace from "@/components/home/PlanToSpace";
 import TakeSeat from "@/components/home/TakeSeat";
+import AfterRain from "@/components/work/AfterRain";
 import BathLabIntro from "@/components/home/BathLabIntro";
 import Team from "@/components/home/Team";
 import ContactBand from "@/components/home/ContactBand";
@@ -14,10 +15,10 @@ import Handover from "@/components/motion/Handover";
 
 /**
  * Homepage order: the hero (which opens into the four flagship projects),
- * the catalogue call to action, editorial project previews, a walk through the
- * mark's own doorway into the office (laptop and desktop), the office,
- * films, plan to space (the drawing becomes a room), a seat at the tables of
- * KAALIYAS and Bella (laptop and desktop), BathLab, the team,
+ * the catalogue call to action, editorial project previews, KAALIYAS and Bella
+ * after the rain, then a seat at their tables (both laptop and desktop), the
+ * surfaces up close, a walk through the mark's own doorway into the office,
+ * films, plan to space (the drawing becomes a room), BathLab, the team,
  * Start a Project.
  */
 export default function Home() {
@@ -26,16 +27,17 @@ export default function Home() {
       <Hero />
       <CatalogueCta />
       <EditorialProjects />
+      <AfterRain />
+      <TakeSeat />
       <UpClose />
       <StepInside />
       <Office />
       <Films />
       <PlanToSpace />
-      <TakeSeat />
       <BathLabIntro />
       <Team />
       <ContactBand />
-      <Handover selector=".office, .pts, .seat, .bli, .team" />
+      <Handover selector=".rain, .office, .pts, .bli, .team" />
     </>
   );
 }

@@ -8,6 +8,7 @@ import { gsap, useGSAP, motionOK } from "@/lib/gsap";
 import BathLabLogo from "@/components/brand/BathLabLogo";
 import Note from "@/components/bathlab/Note";
 import Drawn from "@/components/bathlab/Drawn";
+import WetFloor from "@/components/water/WetFloor";
 import { bathlab, concepts, sketches } from "@/content/bathlab";
 
 /**
@@ -51,7 +52,7 @@ export default function BathLabIntro() {
           <span className="bli-render">
             <Image src={render.src} alt="" width={render.width} height={render.height} sizes="(min-width: 900px) 40vw, 90vw" />
           </span>
-          <span className="bli-sketch">
+          <span className="bli-sketch" data-tilt="-3">
             <Image src={sketch.src} alt="" width={sketch.width} height={sketch.height} sizes="(min-width: 900px) 26vw, 60vw" />
           </span>
           <Drawn as="span" className="bli-note-wrap">
@@ -60,6 +61,7 @@ export default function BathLabIntro() {
           <span className="bli-cap t-note" aria-hidden="true">Design concept</span>
         </Link>
       </div>
+      <WetFloor className="bli-floor" fade dry={0} />
     </section>
   );
 }
