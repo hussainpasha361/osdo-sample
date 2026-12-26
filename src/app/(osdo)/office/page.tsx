@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Office from "@/components/home/Office";
+import PhotoViewer from "@/components/media/PhotoViewer";
 import ContactBand from "@/components/home/ContactBand";
 
 export const metadata: Metadata = {
@@ -13,6 +14,7 @@ export default function OfficePage() {
     <div className="bg-olive">
       <Office standalone />
       <ContactBand from="olive" />
+      <PhotoViewer />
     </div>
   );
 }

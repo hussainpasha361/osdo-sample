@@ -2,13 +2,13 @@ import { Link } from "@/components/layout/PageTransition";
 import Media from "@/components/media/Media";
 import { ClipReveal, Parallax, RevealText } from "@/components/motion/Reveal";
 import { officeGallery, officePhotos } from "@/content/office";
+import { shares } from "@/lib/compose";
 
 const [arch, shelving, corridor, studio] = officePhotos;
 
 /**
- * Placement of the /office gallery, item by item: an asymmetric editorial
- * sequence, wide frames alternating sides with portraits dropped between them.
- * Phone classes first (6 columns), then desktop (12).
+ * Placement of the /office gallery, item by item, on phones (6 columns) and
+ * tablets (12). Laptops use GALLERY_ROWS instead.
  */
 const GALLERY_LAYOUT = [
   "col-span-6 md:col-span-7 md:col-start-1",
@@ -25,6 +25,13 @@ const GALLERY_LAYOUT = [
   "col-span-3 mt-[25%] md:col-span-3 md:col-start-3 md:mt-0",
   "col-span-4 col-start-2 md:col-span-3 md:col-start-7 md:mt-[14%]",
 ];
+
+/** Laptops: how many photographs hang side by side in each row, at one height. */
+const GALLERY_ROWS = [2, 2, 2, 2, 5];
+const galleryRows = GALLERY_ROWS.map((n, r) => {
+  const start = GALLERY_ROWS.slice(0, r).reduce((a, b) => a + b, 0);
+  return { start, photos: officeGallery.slice(start, start + n) };
+});
 
 /**
  * The office, seen rather than described: OSDO's own photographs of the office
@@ -55,7 +62,7 @@ export default function Office({ standalone = false }: { standalone?: boolean })
 
         <figure className="col-span-6 md:col-span-4 md:col-start-6">
           <ClipReveal drift={3}>
-            <Media media={arch} ratio="4 / 5" sizes="(min-width: 768px) 33vw, 100vw" />
+            <Media media={arch} ratio="4 / 5" sizes="(min-width: 768px) 33vw, 100vw" priority={standalone} zoom={standalone} />
           </ClipReveal>
           <figcaption className="office-cap t-note">{arch.caption}</figcaption>
         </figure>
@@ -63,7 +70,7 @@ export default function Office({ standalone = false }: { standalone?: boolean })
         <figure className="col-span-3 md:col-span-3 md:col-start-10 md:mt-[40%]">
           <Parallax speed={6}>
             <ClipReveal drift={3}>
-              <Media media={shelving} ratio="4 / 5" sizes="(min-width: 768px) 25vw, 50vw" />
+              <Media media={shelving} ratio="4 / 5" sizes="(min-width: 768px) 25vw, 50vw" zoom={standalone} />
             </ClipReveal>
           </Parallax>
           <figcaption className="office-cap t-note">{shelving.caption}</figcaption>
@@ -72,7 +79,7 @@ export default function Office({ standalone = false }: { standalone?: boolean })
         <figure className="col-span-3 md:col-span-3 md:col-start-2 md:-mt-[18%]">
           <Parallax speed={10}>
             <ClipReveal drift={3}>
-              <Media media={corridor} ratio="3 / 4" sizes="(min-width: 768px) 25vw, 50vw" />
+              <Media media={corridor} ratio="3 / 4" sizes="(min-width: 768px) 25vw, 50vw" zoom={standalone} />
             </ClipReveal>
           </Parallax>
           <figcaption className="office-cap t-note">{corridor.caption}</figcaption>
@@ -80,7 +87,7 @@ export default function Office({ standalone = false }: { standalone?: boolean })
 
         <figure className="col-span-6 md:col-span-5 md:col-start-6 md:mt-6">
           <ClipReveal drift={3}>
-            <Media media={studio} ratio="16 / 10" sizes="(min-width: 768px) 42vw, 100vw" />
+            <Media media={studio} ratio="16 / 10" sizes="(min-width: 768px) 42vw, 100vw" zoom={standalone} />
           </ClipReveal>
           <figcaption className="office-cap t-note">{studio.caption}</figcaption>
         </figure>
@@ -88,14 +95,21 @@ export default function Office({ standalone = false }: { standalone?: boolean })
 
       {standalone ? (
         <div className="grid-12 gap-y-14 office-gallery" aria-label="More of the office">
-          {officeGallery.map((m, i) => (
-            <figure key={m.src} className={GALLERY_LAYOUT[i] ?? "col-span-6 md:col-span-6"}>
-              <ClipReveal drift={3}>
-                <Media media={m} sizes={m.width > m.height ? "(min-width: 768px) 58vw, 100vw" : "(min-width: 768px) 33vw, 66vw"} />
-              </ClipReveal>
-              <figcaption className="office-cap t-note">{m.caption}</figcaption>
-            </figure>
-          ))}
+          {galleryRows.map(({ start, photos }) => {
+            const r = shares(photos);
+            return (
+              <div key={start} className="office-row">
+                {photos.map((m, i) => (
+                  <figure key={m.src} style={r[i]} className={GALLERY_LAYOUT[start + i] ?? "col-span-6 md:col-span-6"}>
+                    <ClipReveal drift={3}>
+                      <Media media={m} sizes={m.width > m.height ? "(min-width: 768px) 58vw, 100vw" : "(min-width: 768px) 33vw, 66vw"} zoom />
+                    </ClipReveal>
+                    <figcaption className="office-cap t-note">{m.caption}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            );
+          })}
         </div>
       ) : null}
     </section>

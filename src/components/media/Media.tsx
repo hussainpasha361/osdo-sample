@@ -2,6 +2,7 @@ import FadeImage from "./FadeImage";
 import type { Media as M } from "@/content/types";
 import Placeholder from "./Placeholder";
 import LazyVideo from "./LazyVideo";
+import Zoom from "./Zoom";
 
 /**
  * One component for every image, video and placeholder on the site.
@@ -17,6 +18,7 @@ export default function Media({
   className = "",
   showLabel = true,
   fit,
+  zoom = false,
 }: {
   media: M;
   sizes?: string;
@@ -27,6 +29,8 @@ export default function Media({
   showLabel?: boolean;
   /** Drawings default to "contain" whenever they are framed to another ratio, so plans are never cropped. */
   fit?: "cover" | "contain";
+  /** Photographs only: clicking opens it in the page's PhotoViewer. */
+  zoom?: boolean;
 }) {
   const objectFit = fit ?? (media.role === "plan" && (ratio || fill) ? "contain" : "cover");
   // Width over height, so a framed image can be kept short enough to see whole.
@@ -57,6 +61,7 @@ export default function Media({
       ) : (
         <Placeholder media={media} showLabel={showLabel} />
       )}
+      {zoom && media.kind === "image" ? <Zoom src={media.src} width={media.width} height={media.height} alt={media.alt} /> : null}
     </div>
   );
 }

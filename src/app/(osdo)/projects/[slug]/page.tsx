@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Link } from "@/components/layout/PageTransition";
 import Media from "@/components/media/Media";
+import PhotoViewer from "@/components/media/PhotoViewer";
 import ProjectBlocks from "@/components/work/ProjectBlocks";
 import Transformation from "@/components/work/Transformation";
 import { ClipReveal, RevealText } from "@/components/motion/Reveal";
@@ -102,7 +103,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
           <div className="wrap pj-cover" data-carry-cover>
             <ClipReveal>
-              <Media media={project.cover} sizes="(min-width: 768px) 94vw, 100vw" priority />
+              <Media media={project.cover} sizes="(min-width: 768px) 94vw, 100vw" priority zoom />
             </ClipReveal>
           </div>
         </header>
@@ -115,7 +116,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </div>
             <div className="col-span-6 md:col-start-7 md:col-span-6" data-carry-cover>
               <ClipReveal>
-                <Media media={project.cover} sizes="(min-width: 768px) 48vw, 100vw" ratio={orientationOf(project.cover) === "portrait" ? "4 / 5" : undefined} priority />
+                <Media media={project.cover} sizes="(min-width: 768px) 48vw, 100vw" ratio={orientationOf(project.cover) === "portrait" ? "4 / 5" : undefined} priority zoom />
               </ClipReveal>
             </div>
           </div>
@@ -198,6 +199,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </div>
       </nav>
       <ContactBand />
+      <PhotoViewer />
     </article>
   );
 }

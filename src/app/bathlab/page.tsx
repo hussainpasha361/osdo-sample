@@ -7,6 +7,7 @@ import MaterialLab from "@/components/bathlab/MaterialLab";
 import Process from "@/components/bathlab/Process";
 import Inquiry from "@/components/bathlab/Inquiry";
 import BathLabMotion from "@/components/bathlab/BathLabMotion";
+import PhotoViewer from "@/components/media/PhotoViewer";
 import SectionDwell from "@/components/motion/SectionDwell";
 
 export default function BathLabPage() {
@@ -21,6 +22,7 @@ export default function BathLabPage() {
       <Process />
       <Inquiry />
       <BathLabMotion />
+      <PhotoViewer tone="bathlab" />
       <SectionDwell selector=".bl-main > section:not(.bls):not(.blh):not(.blp)" />
     </>
   );

@@ -25,7 +25,7 @@ html[data-brand="bathlab"] body {
   --bl-action: var(--bl-ink);
   --bl-navy: var(--bl-text);
   --bl-m: clamp(16px, 4vw, 56px);
-  --bl-sec: clamp(88px, 11vw, 176px);
+  --bl-sec: clamp(88px, 8vw, 136px);
   min-height: 100vh;
   background: var(--bl-paper);
   color: var(--bl-text);
@@ -563,11 +563,11 @@ html.motion .vi-draw.is-drawn img.blw-s--mirror {
   justify-content: space-between;
   align-items: end;
   gap: 20px 48px;
-  margin-bottom: clamp(56px, 7vw, 104px);
+  margin-bottom: clamp(56px, 4.6vw, 80px);
 }
 .blt-note,
 .blc-note {
-  max-width: 36ch;
+  max-width: 50ch;
   font-size: 16px;
   color: var(--bl-muted);
 }
@@ -643,6 +643,7 @@ html.motion .vi-draw.is-drawn img.blw-s--mirror {
   margin-top: clamp(0px, 5vw, 80px);
 }
 .blc-img {
+  position: relative;
   overflow: hidden;
   background: var(--bl-white);
   box-shadow: 0 0 0 1px var(--bl-line);
@@ -657,6 +658,36 @@ html.motion .vi-draw.is-drawn img.blw-s--mirror {
   .blc-card:hover .blc-img img {
     transform: scale(1.03);
   }
+}
+/* a small ink plus says each room opens larger */
+.blc-img .zoom::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(#fff 0 0) center / 14px 1.8px no-repeat, linear-gradient(#fff 0 0) center / 1.8px 14px no-repeat, var(--bl-ink);
+  transition: scale 0.25s ease;
+}
+.blc-img .zoom:focus-visible {
+  outline-color: var(--bl-ink);
+  box-shadow: inset 0 0 0 5px var(--bl-paper);
+}
+@media (hover: hover) {
+  .blc-img .zoom:hover::after {
+    scale: 1.12;
+  }
+}
+html:has(.pv[data-tone="bathlab"][open]) {
+  background: #f7ece1;
+}
+.pv[data-tone="bathlab"] {
+  --pv-ground: var(--bl-paper);
+  --pv-ink: var(--bl-ink);
+  --pv-line: rgb(29 52 176 / 0.4);
+  background-image: var(--bl-tex-paper);
 }
 .blc-cap {
   display: grid;

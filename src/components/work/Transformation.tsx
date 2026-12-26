@@ -29,7 +29,7 @@ function Photo({ m, className = "", sizes }: { m: M; className?: string; sizes: 
   return (
     <figure className={className}>
       <ClipReveal>
-        <Media media={m} sizes={sizes} />
+        <Media media={m} sizes={sizes} zoom />
       </ClipReveal>
       <figcaption className="fig-note t-note">{m.label}</figcaption>
     </figure>
@@ -56,12 +56,6 @@ export default function Transformation({ project }: { project: Project }) {
 
   return (
     <div className="tf">
-      {project.summary ? (
-        <div className="grid-12 py-[clamp(24px,5vw,88px)]">
-          <p className="col-span-6 md:col-start-4 md:col-span-6 t-m">{project.summary}</p>
-        </div>
-      ) : null}
-
       <section aria-label="Plans">
         <div className="grid-12 pb-6">
           <div className="col-span-full">

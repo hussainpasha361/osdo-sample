@@ -2079,6 +2079,10 @@ section[id] {
   padding-block: var(--section);
   overflow: clip;
 }
+/* rows exist only on laptops; below that every photograph sits on the one grid */
+.office-row {
+  display: contents;
+}
 .office-gallery {
   margin-top: clamp(72px, 10vw, 160px);
 }
@@ -2997,7 +3001,171 @@ html.motion .footer-word.draw--pending .fw-glyph {
   border-top: 1px solid var(--line);
 }
 
+/* ---------- photographs that open at full size ---------- */
+.zoom {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+.zoom:focus-visible {
+  outline: 3px solid var(--color-ivory);
+  outline-offset: -8px;
+  box-shadow: inset 0 0 0 5px var(--color-charcoal);
+}
+.pv {
+  --pv-ground: var(--color-olive-deep);
+  --pv-ink: var(--color-ivory);
+  --pv-line: rgb(234 230 219 / 0.34);
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  color: var(--pv-ink);
+  background-color: var(--pv-ground);
+  background-image: var(--grain-dark);
+  border: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: pinch-zoom;
+}
+.pv[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  animation: pv-in 0.3s ease-out;
+}
+.pv::backdrop {
+  background: transparent;
+}
+@keyframes pv-in {
+  from {
+    background-color: transparent;
+    background-size: 0 0;
+  }
+}
+html:has(.pv[open]) {
+  /* the strip kept for the scrollbar takes the viewer's colour */
+  background: var(--color-olive-deep);
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.pv-stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: clamp(14px, 2.2vw, 32px) var(--margin, 20px) 0;
+}
+.pv-pic {
+  width: min(100%, var(--w), (100dvh - 124px) * var(--ar));
+  aspect-ratio: var(--ar);
+  background-size: cover;
+  background-position: center;
+  cursor: default;
+}
+.pv-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+.pv-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 84px;
+  padding: 14px var(--margin, 20px);
+}
+.pv-note {
+  display: flex;
+  gap: 20px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.pv-count {
+  flex: none;
+  min-width: 4.4em;
+  font-variant-numeric: tabular-nums;
+}
+.pv-cap {
+  max-width: 78ch;
+}
+.pv-btns {
+  display: flex;
+  flex: none;
+}
+.pv-btns button {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  height: 48px;
+  margin-left: -1px;
+  color: inherit;
+  border: 1px solid var(--pv-line);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.pv-btns .pv-close {
+  padding-inline: 18px;
+  font-size: 14px;
+}
+.pv-btns svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.pv-btns button:focus-visible {
+  outline: 2px solid var(--pv-ink);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .pv-btns button:hover {
+    color: var(--pv-ground);
+    background: var(--pv-ink);
+  }
+}
+@media (max-width: 767px) {
+  .pv-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+  .pv-note {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 5.6em;
+  }
+  .pv-btns button {
+    flex: 1;
+  }
+}
+
 /* ---------- project presentation ---------- */
+/* photographs side by side: one height, the full width, no gaps (ProjectBlocks) */
+@media (min-width: 768px) {
+  .pj-blocks {
+    gap: clamp(12px, 1.1vw, 18px);
+  }
+  .pj-row.grid-12 {
+    display: flex;
+    gap: clamp(12px, 1.1vw, 18px);
+  }
+  .pj-row > figure {
+    flex: var(--r) 1 0;
+    min-width: 0;
+    margin: 0;
+  }
+  .pj-row .media:not([data-fill]) {
+    max-width: none;
+    aspect-ratio: var(--r) !important;
+  }
+}
 .fig-note {
   display: block;
   padding-top: 10px;
@@ -3027,6 +3195,24 @@ html.motion .footer-word.draw--pending .fw-glyph {
   .pj-full .media:not([data-fill]) {
     max-width: none;
     max-height: calc(100svh - var(--nav-h) - 12px);
+  }
+  .office-row {
+    display: flex;
+    gap: clamp(12px, 1.1vw, 18px);
+  }
+  .office-gallery.grid-12 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(20px, 2vw, 32px);
+  }
+  .office-row > figure {
+    flex: var(--r) 1 0;
+    min-width: 0;
+    margin: 0;
+  }
+  .office-row .media:not([data-fill]) {
+    max-width: none;
+    aspect-ratio: var(--r) !important;
   }
   /* the next project, at full size: its photograph carries into its own page */
   .pj-next-grid {

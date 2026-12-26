@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Media, Project, ProjectBlock } from "@/content/types";
 import { FULL_BLEED_MIN, orientationOf } from "@/content/projects";
 
@@ -19,7 +20,12 @@ export function composeBlocks(project: Project, seed = 0): ProjectBlock[] {
   const flip = () => (insetSide = insetSide === "left" ? "right" : "left");
   const upright = (m?: Media) => !!m && m.kind !== "video" && m.role !== "plan" && orientationOf(m) !== "landscape";
 
-  if (project.summary) out.push({ type: "text", text: project.summary });
+  /** How many uprights follow in a row from here: three hang together, four make two pairs. */
+  const run = (i: number) => {
+    let n = 0;
+    while (upright(rest[i + n])) n += 1;
+    return n;
+  };
 
   for (let i = 0; i < rest.length; ) {
     const m = rest[i];
@@ -37,7 +43,7 @@ export function composeBlocks(project: Project, seed = 0): ProjectBlock[] {
         flip();
       }
       i += 1;
-    } else if (upright(rest[i + 1]) && upright(rest[i + 2]) && (seed + i) % 2 === 0) {
+    } else if (run(i) === 3 || (run(i) > 4 && (seed + i) % 2 === 0)) {
       out.push({ type: "trio", media: [m, rest[i + 1], rest[i + 2]] });
       i += 3;
     } else if (upright(rest[i + 1])) {
@@ -50,4 +56,15 @@ export function composeBlocks(project: Project, seed = 0): ProjectBlock[] {
     }
   }
   return out;
+}
+
+/**
+ * Laptops set photographs side by side at one height across the full width, so
+ * a row has no gaps (globals.css, .pj-row). Each one's share of the row is its
+ * own proportion; a row too upright to fit the screen is trimmed to 7:4.
+ */
+export function shares(media: Media[]): CSSProperties[] {
+  const ar = media.map((m) => m.width / m.height);
+  const trim = Math.max(1, 1.75 / ar.reduce((a, b) => a + b, 0));
+  return ar.map((a) => ({ ["--r" as string]: (a * trim).toFixed(4) }));
 }

@@ -1,14 +1,15 @@
 import Media from "@/components/media/Media";
-import { ClipReveal, Parallax } from "@/components/motion/Reveal";
+import { ClipReveal } from "@/components/motion/Reveal";
 import { orientationOf } from "@/content/projects";
+import { shares } from "@/lib/compose";
 import type { Media as M, ProjectBlock } from "@/content/types";
 
-export function Fig({ m, sizes, ratio, className = "", label = true }: { m: M; sizes: string; ratio?: string; className?: string; label?: boolean }) {
+export function Fig({ m, sizes, ratio, className = "", label = true, style }: { m: M; sizes: string; ratio?: string; className?: string; label?: boolean; style?: React.CSSProperties }) {
   const text = label ? (m.label ?? m.caption) : m.caption;
   return (
-    <figure className={className}>
+    <figure className={className} style={style}>
       <ClipReveal>
-        <Media media={m} sizes={sizes} ratio={ratio} />
+        <Media media={m} sizes={sizes} ratio={ratio} zoom />
       </ClipReveal>
       {text ? <figcaption className="fig-note t-note">{text}</figcaption> : null}
     </figure>
@@ -26,7 +27,7 @@ export function PlanSheet({ plans, note, className = "" }: { plans: M[]; note?: 
         {plans.map((p, i) => (
           <figure key={p.kind === "image" ? p.src : i} className={`plan ${plans.length === 1 ? "col-span-6 md:col-start-4 md:col-span-6" : i === 0 ? "col-span-6 md:col-start-2 md:col-span-5" : "col-span-6 md:col-start-7 md:col-span-5"}`}>
             <ClipReveal>
-              <Media media={p} sizes="(min-width: 768px) 42vw, 92vw" />
+              <Media media={p} sizes="(min-width: 768px) 42vw, 92vw" zoom />
             </ClipReveal>
             <figcaption className="plan-cap t-note">
               <span className="plan-node" aria-hidden="true" />
@@ -76,6 +77,7 @@ export default function ProjectBlocks({ blocks }: { blocks: ProjectBlock[] }) {
           }
           case "pair": {
             const [a, c] = b.media;
+            const [r1, r2] = shares(b.media);
             const flipped = i % 2 === 1;
             // Two wide photographs: one leads at seven columns, the other answers at five,
             // the larger side alternating down the page so the spreads never repeat.
@@ -99,24 +101,22 @@ export default function ProjectBlocks({ blocks }: { blocks: ProjectBlock[] }) {
                   ? "col-span-5 col-start-2 md:col-start-8 md:col-span-4 md:mt-[22%]"
                   : "col-span-5 col-start-2 md:col-start-8 md:col-span-5 md:mt-[16%]";
             return (
-              <div key={i} className="grid-12 items-start gap-y-6">
-                <Fig m={a} className={first} sizes={wide ? "(min-width: 768px) 58vw, 100vw" : "(min-width: 768px) 46vw, 100vw"} />
-                <div className={second}>
-                  <Parallax speed={4}>
-                    <Fig m={c} sizes={wide && flipped ? "(min-width: 768px) 58vw, 85vw" : "(min-width: 768px) 40vw, 85vw"} />
-                  </Parallax>
-                </div>
+              <div key={i} className="grid-12 pj-row items-start gap-y-6">
+                <Fig m={a} style={r1} className={first} sizes={wide ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 66vw, 100vw"} />
+                <Fig m={c} style={r2} className={second} sizes={wide ? "(min-width: 768px) 50vw, 85vw" : "(min-width: 768px) 66vw, 85vw"} />
               </div>
             );
           }
-          case "trio":
+          case "trio": {
+            const r = shares(b.media);
             return (
-              <div key={i} className="grid-12 items-start gap-y-6">
-                <Fig m={b.media[0]} className="col-span-3 md:col-span-4" sizes="(min-width: 768px) 32vw, 50vw" />
-                <Fig m={b.media[1]} className="col-span-3 md:col-span-4 mt-[18%]" sizes="(min-width: 768px) 32vw, 50vw" />
-                <Fig m={b.media[2]} className="col-span-4 col-start-2 md:col-span-4 md:mt-[8%]" sizes="(min-width: 768px) 32vw, 70vw" />
+              <div key={i} className="grid-12 pj-row items-start gap-y-6">
+                <Fig m={b.media[0]} style={r[0]} className="col-span-3 md:col-span-4" sizes="(min-width: 768px) 32vw, 50vw" />
+                <Fig m={b.media[1]} style={r[1]} className="col-span-3 md:col-span-4 mt-[18%]" sizes="(min-width: 768px) 32vw, 50vw" />
+                <Fig m={b.media[2]} style={r[2]} className="col-span-4 col-start-2 md:col-span-4 md:mt-[8%]" sizes="(min-width: 768px) 32vw, 70vw" />
               </div>
             );
+          }
           case "video": {
             const portrait = orientationOf(b.media) === "portrait";
             return (
