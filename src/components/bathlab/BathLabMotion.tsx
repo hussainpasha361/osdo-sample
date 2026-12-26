@@ -2,6 +2,7 @@
 
 import { useGSAP, gsap, ScrollTrigger, motionOK, liteMotion } from "@/lib/gsap";
 import { SplitText } from "gsap/SplitText";
+import { onEnter } from "@/lib/onEnter";
 
 if (typeof window !== "undefined") gsap.registerPlugin(SplitText);
 
@@ -13,29 +14,56 @@ if (typeof window !== "undefined") gsap.registerPlugin(SplitText);
  * - Transformation: the heading slides in from the side and the film's
  *   frame grows to full size (scaled, never clipped, so it stays steady).
  * - Concepts: the three renders are dealt out from a stack into place.
- * - Material Lab: the swatches turn over one by one, like tiles laid.
- * - Process: an ink rule is drawn across the steps and each number appears
- *   as the line reaches it.
+ * - Material Lab: the wall tiles itself to half height (TileWall.tsx).
+ * - Process: an ink rule is drawn down the steps while the sheet beside them
+ *   is redrawn for each one (Process.tsx).
  * - Contact: the words and the form close in from either side.
  * Headings rise word by word throughout. Phones get the same story with
  * light effects only (vertical movement and fades, nothing clipped on every
  * scroll step, nothing moving sideways). Nothing moves under reduced motion.
  */
 export default function BathLabMotion() {
-  useGSAP(() => {
+  useGSAP((_, contextSafe) => {
     if (!motionOK()) return;
     const q = (s: string) => document.querySelector<HTMLElement>(s);
     const lite = liteMotion();
     const splits: SplitText[] = [];
+    const watching: (() => void)[] = [];
+    /**
+     * Phones: prepares an entrance a little before `el` is seen and plays it at
+     * `at` percent down the screen, so opening the page measures none of it.
+     */
+    const arrive = (el: Element | null, at: number, make: () => gsap.core.Tween) => {
+      if (!el) return;
+      watching.push(
+        onEnter(
+          el,
+          25,
+          contextSafe!(() => {
+            const tween = make().pause(0);
+            watching.push(onEnter(el, at - 100, () => tween.play()));
+          })
+        )
+      );
+    };
 
     // headings rise word by word
     gsap.utils.toArray<HTMLElement>(".bl-main .bl-h2, .bl-main .bl-statement").forEach((h) => {
+      if (lite) {
+        arrive(h, 86, () => {
+          const split = SplitText.create(h, { type: "lines,words", mask: "lines", linesClass: "bl-line" });
+          splits.push(split);
+          return gsap.from(split.words, { yPercent: 110, duration: 1.1, stagger: 0.035, ease: "expo.out" });
+        });
+        return;
+      }
       const split = SplitText.create(h, { type: "lines,words", mask: "lines", linesClass: "bl-line" });
       splits.push(split);
       gsap.from(split.words, { yPercent: 110, duration: 1.1, stagger: 0.035, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 86%", once: true } });
     });
     // handwritten kickers are written on
     gsap.utils.toArray<HTMLElement>(".bl-main section:not(.blh) .bl-kicker").forEach((k) => {
+      if (lite) return arrive(k, 88, () => gsap.fromTo(k, { clipPath: "inset(-20% 100% -20% 0%)" }, { clipPath: "inset(-20% 0% -20% 0%)", duration: 0.9, ease: "power2.inOut" }));
       gsap.fromTo(k, { clipPath: "inset(-20% 100% -20% 0%)" }, { clipPath: "inset(-20% 0% -20% 0%)", duration: 0.9, ease: "power2.inOut", scrollTrigger: { trigger: k, start: "top 88%", once: true } });
     });
 
@@ -71,16 +99,18 @@ export default function BathLabMotion() {
 
     // 3. transformation: heading slides in, the film's frame grows (transform only)
     const blt = q(".blt");
-    if (blt) {
-      gsap.from(".blt-head > div", { [lite ? "y" : "x"]: lite ? 40 : -120, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: blt, start: "top 75%", once: true } });
-      gsap.from(".blt-note", { [lite ? "y" : "x"]: lite ? 30 : 80, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: blt, start: "top 75%", once: true } });
-      if (!lite) gsap.fromTo(".blt-frame", { scale: 0.82, yPercent: 6 }, { scale: 1, yPercent: 0, ease: "none", scrollTrigger: { trigger: ".blt-frame", start: "top bottom", end: "center center", scrub: true } });
+    if (blt && lite) {
+      arrive(blt, 75, () => gsap.from(".blt-head > div, .blt-note", { y: 40, opacity: 0, duration: 1.2, ease: "expo.out" }));
+    } else if (blt) {
+      gsap.from(".blt-head > div", { x: -120, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: blt, start: "top 75%", once: true } });
+      gsap.from(".blt-note", { x: 80, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: blt, start: "top 75%", once: true } });
+      gsap.fromTo(".blt-frame", { scale: 0.82, yPercent: 6 }, { scale: 1, yPercent: 0, ease: "none", scrollTrigger: { trigger: ".blt-frame", start: "top bottom", end: "center center", scrub: true } });
     }
 
     // 4. concepts: dealt out from a stack (phones: each rises as it comes into view)
     const cards = gsap.utils.toArray<HTMLElement>(".blc-card");
     if (cards.length && lite) {
-      cards.forEach((c) => gsap.from(c, { y: 50, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: c, start: "top 90%", once: true } }));
+      cards.forEach((c) => arrive(c, 90, () => gsap.from(c, { y: 50, opacity: 0, duration: 1, ease: "power3.out" })));
     } else if (cards.length) {
       gsap.from(cards, {
         xPercent: (i) => (1 - i) * 100,
@@ -97,8 +127,6 @@ export default function BathLabMotion() {
       });
     }
 
-    // 5. material lab: swatches turn over like tiles being laid (CSS, see .blm-list)
-
     // 6. process: an ink rule is drawn down the steps (each step's sketch is
     // drawn on as it comes into view; CSS, see .blp-step)
     if (q(".blp-list") && !lite) {
@@ -107,14 +135,22 @@ export default function BathLabMotion() {
 
     // 7. contact: closes in from either side
     const bli2 = q(".bli2");
-    if (bli2) {
-      gsap.from(".bli2-copy", { [lite ? "y" : "x"]: lite ? 40 : -90, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: bli2, start: "top 75%", once: true } });
-      gsap.from(".bli2-form", { [lite ? "y" : "x"]: lite ? 40 : 90, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".bli2-form", start: "top 90%", once: true } });
+    if (bli2 && lite) {
+      arrive(q(".bli2-copy"), 75, () => gsap.from(".bli2-copy", { y: 40, opacity: 0, duration: 1.2, ease: "expo.out" }));
+      arrive(q(".bli2-form"), 90, () => gsap.from(".bli2-form", { y: 40, opacity: 0, duration: 1.2, ease: "expo.out" }));
+    } else if (bli2) {
+      gsap.from(".bli2-copy", { x: -90, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: bli2, start: "top 75%", once: true } });
+      gsap.from(".bli2-form", { x: 90, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".bli2-form", start: "top 90%", once: true } });
     }
 
-    ScrollTrigger.sort();
-    ScrollTrigger.refresh();
-    return () => splits.forEach((s) => s.revert());
+    if (!lite) {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    }
+    return () => {
+      watching.forEach((stop) => stop());
+      splits.forEach((s) => s.revert());
+    };
   });
   return null;
 }

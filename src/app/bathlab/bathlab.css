@@ -256,6 +256,19 @@ html.motion .blt-figure img {
 }
 .bl-nav-links a {
   position: relative;
+  white-space: nowrap;
+}
+@media (max-width: 1159px) {
+  .bl-nav-links {
+    gap: clamp(14px, 1.9vw, 22px);
+    font-size: 14px;
+  }
+}
+/* narrow laptops and tablets on their side: one link fewer, so the row never wraps */
+@media (max-width: 1023px) {
+  .bl-nav-links a[href="#materials"] {
+    display: none;
+  }
 }
 .bl-nav-links a::after {
   content: "";
@@ -415,7 +428,7 @@ html.motion .blt-figure img {
   padding-block: var(--bl-sec);
 }
 
-/* What is BathLab: the statement over a sketchbook spread */
+/* What is BathLab: the statement set into a sketchbook spread */
 .blw {
   border-top: 1px solid var(--bl-line);
 }
@@ -424,37 +437,56 @@ html.motion .blt-figure img {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: start;
-  margin-block: clamp(32px, 5vw, 72px);
+  margin-bottom: clamp(32px, 5vw, 72px);
+}
+.blw-say {
+  grid-column: 1 / span 7;
+  grid-row: 1;
 }
 .blw-s {
   display: block;
   width: 100%;
   height: auto;
 }
-.blw-s--basin {
-  grid-column: 1 / span 4;
-  grid-row: 1;
-  margin-top: 4%;
-}
-.blw-s--bath {
-  grid-column: 4 / span 6;
-  grid-row: 1 / span 2;
-  margin-top: 18%;
-}
 .blw-s--shower {
   grid-column: 9 / span 4;
   grid-row: 1;
 }
-.blw-s--mirror {
-  grid-column: 1 / span 3;
+.blw-s--basin {
+  grid-column: 1 / span 4;
   grid-row: 2;
-  margin-top: 6%;
+  margin-top: -8%;
+}
+.blw-s--bath {
+  grid-column: 4 / span 6;
+  grid-row: 2;
+  margin-top: -14%;
+}
+.blw-s--mirror {
+  grid-column: 10 / span 3;
+  grid-row: 2;
+  margin-top: 16%;
 }
 .blw-s--light {
-  grid-column: 11 / span 2;
-  grid-row: 2;
-  width: 80%;
-  justify-self: center;
+  grid-column: 8 / span 1;
+  grid-row: 1;
+  margin-top: 40%;
+}
+/* drawn from the shower, beside the words, outwards */
+html.motion .vi-draw.is-drawn img.blw-s--shower {
+  transition-delay: 0s;
+}
+html.motion .vi-draw.is-drawn img.blw-s--light {
+  transition-delay: 0.1s;
+}
+html.motion .vi-draw.is-drawn img.blw-s--basin {
+  transition-delay: 0.2s;
+}
+html.motion .vi-draw.is-drawn img.blw-s--bath {
+  transition-delay: 0.3s;
+}
+html.motion .vi-draw.is-drawn img.blw-s--mirror {
+  transition-delay: 0.45s;
 }
 .blw-list {
   display: grid;
@@ -488,15 +520,22 @@ html.motion .blt-figure img {
   .blw-sheet {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
+  .blw-say {
+    grid-column: 1 / -1;
+    margin-bottom: 28px;
+  }
   .blw-s--basin {
     grid-column: 1 / span 3;
+    grid-row: 2;
+    margin-top: 4%;
   }
   .blw-s--shower {
     grid-column: 4 / span 3;
+    grid-row: 2;
   }
   .blw-s--bath {
     grid-column: 1 / -1;
-    grid-row: 2;
+    grid-row: 3;
     margin-top: 4%;
   }
   .blw-s--mirror,
@@ -654,76 +693,275 @@ html.motion .blt-figure img {
   }
 }
 
-/* Material Lab: ink swatches on white cards */
+/* Material Lab: four surfaces and a wall to lay them on (TileWall.tsx) */
 .blm {
-  background: var(--bl-paper-2);
+  padding-top: clamp(72px, 7.5vw, 112px);
 }
-.blm-grid {
+.blm-head {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: clamp(32px, 5vw, 96px);
-  align-items: start;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 20px clamp(32px, 5vw, 96px);
+  align-items: end;
+  margin-bottom: clamp(24px, 3vw, 44px);
 }
 .blm-lead {
-  margin-top: 22px;
-  max-width: 34ch;
-  font-size: 17px;
-  color: var(--bl-muted);
+  max-width: 38ch;
+  font-size: clamp(16px, 1.25vw, 19px);
+  color: var(--bl-text);
 }
-.blm-list {
+.tw {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(12px, 1.4vw, 22px);
-  padding: 0;
-  margin: 0;
-  list-style: none;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  grid-template-areas: "pick wall" "pick tools";
+  grid-template-rows: 1fr auto;
+  gap: clamp(12px, 1.3vw, 20px) clamp(16px, 2vw, 32px);
 }
-.blm-item {
-  padding: clamp(16px, 1.6vw, 24px);
+.tw-pick {
+  grid-area: pick;
+  display: grid;
+  gap: clamp(8px, 0.8vw, 12px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tw-opt {
+  position: relative;
+  display: grid;
+  cursor: pointer;
+}
+.tw-opt input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.tw-opt-in {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
   background: var(--bl-paper);
-  box-shadow: 0 0 0 1px var(--bl-line);
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s;
+  box-shadow: inset 0 0 0 1px var(--bl-line);
+  transition: box-shadow 0.25s ease, background-color 0.25s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tw-opt input:checked + .tw-opt-in {
+  background: var(--bl-white);
+  box-shadow: inset 0 0 0 2.5px var(--bl-ink);
+}
+.tw-opt input:focus-visible + .tw-opt-in {
+  outline: 2px solid var(--bl-ink);
+  outline-offset: 3px;
 }
 @media (hover: hover) {
-  .blm-item:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 0 0 1px var(--bl-ink), 0 24px 40px -30px rgb(26 35 80 / 0.5);
+  .tw-opt:hover input:not(:checked) + .tw-opt-in {
+    box-shadow: inset 0 0 0 1.5px var(--bl-ink);
   }
 }
-.blm-swatch img {
+.tw-chip {
   display: block;
-  width: 100%;
+  width: 96px;
   height: auto;
 }
-.blm-title {
-  margin-top: 14px;
-  font-weight: 800;
-  font-size: 18px;
+.tw-opt-text {
+  display: grid;
+  gap: 3px;
 }
-.blm-line {
-  margin-top: 4px;
-  font-size: 15px;
+.tw-opt-name {
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.2;
+}
+.tw-opt-line {
+  font-size: 14px;
+  line-height: 1.4;
   color: var(--bl-muted);
 }
-@media (max-width: 899px) {
-  .blm-grid {
-    grid-template-columns: 1fr;
+.tw-stage {
+  grid-area: wall;
+  position: relative;
+  min-width: 0;
+  background: var(--bl-white);
+  box-shadow: inset 0 0 0 1px var(--bl-line);
+}
+.tw-svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  max-height: calc(100svh - 230px);
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tw-setout {
+  fill: none;
+  stroke: var(--bl-ink);
+  stroke-opacity: 0.13;
+  stroke-width: 1;
+}
+.tw-cell {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.tw-room {
+  pointer-events: none;
+}
+.tw-room path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tw-room .p {
+  fill: var(--bl-paper);
+}
+.tw-room .k {
+  stroke: var(--bl-ink);
+  stroke-width: 3;
+}
+.tw-room .h {
+  stroke: var(--bl-ink);
+  stroke-width: 1.5;
+  stroke-opacity: 0.75;
+}
+.tw-room--halo .k {
+  stroke: var(--bl-paper);
+  stroke-width: 9;
+}
+.tw-room--halo .h {
+  display: none;
+}
+.tw-hint {
+  position: absolute;
+  left: 50%;
+  top: clamp(14px, 2.4vw, 34px);
+  padding: 2px 14px 4px;
+  background: var(--bl-white);
+  font-size: clamp(20px, 1.9vw, 28px);
+  line-height: 1.15;
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(-2deg);
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.tw-hint.is-gone {
+  opacity: 0;
+}
+.tw-tools {
+  grid-area: tools;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.tw-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tw-btn,
+.tw-send {
+  min-height: 44px;
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--bl-ink);
+  border: 1.5px solid var(--bl-ink);
+  border-radius: 999px;
+  transition: background-color 0.25s ease, color 0.25s ease, scale 0.16s ease;
+}
+.tw-btn:active,
+.tw-send:active {
+  scale: 0.97;
+}
+.tw-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--bl-white);
+  background: var(--bl-ink);
+}
+.tw-send[aria-disabled="true"] {
+  opacity: 0.55;
+}
+@media (hover: hover) {
+  .tw-btn:hover {
+    color: var(--bl-white);
+    background: var(--bl-ink);
+  }
+  .tw-send:hover {
+    background: #15278a;
+  }
+  .tw-send svg {
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .tw-send:hover svg {
+    transform: translateX(4px);
   }
 }
-@media (max-width: 899px) {
-  .blm-list {
-    grid-template-columns: 1fr 1fr;
+@media (max-width: 1099px) {
+  .tw {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "pick" "wall" "tools";
+    grid-template-rows: none;
+  }
+  .tw-pick {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tw-opt-in {
+    grid-template-columns: 1fr;
+    align-content: start;
     gap: 10px;
   }
-  .blm-item {
-    padding: 12px;
+  .tw-chip {
+    width: 100%;
   }
-  .blm-title {
-    font-size: 16px;
-    margin-top: 10px;
+}
+@media (max-width: 767px) {
+  .blm-head {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
-  .blm-line {
-    font-size: 13.5px;
+  .tw-pick {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tw-opt-in {
+    grid-template-columns: 60px minmax(0, 1fr);
+    align-items: center;
+    padding: 8px;
+  }
+  .tw-chip {
+    width: 60px;
+  }
+  .tw-opt-name {
+    font-size: 15px;
+  }
+  .tw-opt-line {
+    display: none;
+  }
+  /* the middle of the wall, with tiles large enough to touch */
+  .tw-svg {
+    aspect-ratio: 5 / 6;
+    max-height: none;
+  }
+  .tw-btns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .tw-btn {
+    padding-inline: 8px;
+  }
+  .tw-send {
+    width: 100%;
+    justify-content: center;
   }
 }
 
@@ -764,7 +1002,8 @@ html.motion .blt-figure img {
   text-align: center;
   font-size: clamp(44px, 4.4vw, 72px);
   line-height: 0.9;
-  background: var(--blp-bg, var(--bl-white));
+  background-color: var(--blp-bg, var(--bl-white));
+  background-image: var(--bl-tex-white);
 }
 .blp-title {
   font-weight: 800;
@@ -889,6 +1128,92 @@ html.motion .blp-step.is-drawn .blp-num {
   }
 }
 
+.blp-stage {
+  display: none;
+}
+@media (min-width: 900px) {
+  /* the steps on the left, one large sheet held in view on the right */
+  .blp-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 5vw, 96px);
+    margin-top: clamp(28px, 3vw, 48px);
+  }
+  .blp-list {
+    gap: 0;
+    max-width: none;
+    margin-top: 0;
+  }
+  .blp-step {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    min-height: clamp(230px, 40vh, 400px);
+    padding-bottom: 0;
+  }
+  .blp-step:last-child {
+    border-bottom: 0;
+  }
+  .blp-step .blp-num {
+    top: 50%;
+    margin-top: -0.45em;
+  }
+  .blp-step .blp-sketch {
+    display: none;
+  }
+  .blp-title,
+  .blp-num {
+    transition: color 0.4s ease;
+  }
+  .blp-step .blp-text {
+    transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .blp-step .blp-title {
+    font-size: clamp(24px, 2.6vw, 42px);
+    letter-spacing: -0.015em;
+  }
+  .blp-step.is-on .blp-title {
+    color: var(--bl-ink);
+  }
+  .blp-stage {
+    display: block;
+  }
+  .blp-sheet {
+    position: sticky;
+    top: clamp(92px, 13vh, 130px);
+    display: grid;
+    padding: clamp(18px, 2.4vw, 44px);
+    max-width: calc((100svh - 190px) * 1.25);
+    margin-left: auto;
+    background: var(--bl-paper);
+    box-shadow: 0 0 0 1px var(--bl-line);
+  }
+  .blp-plate {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .blp-plate.is-on {
+    opacity: 1;
+    transition-delay: 0.2s;
+  }
+  .blp-plate .ps .l {
+    stroke-width: 1.3;
+  }
+  .blp-plate .ps .f {
+    stroke-width: 0.85;
+  }
+  .blp-plate .ps text {
+    font-size: 13px;
+  }
+  .blp-sheet-no {
+    position: absolute;
+    left: clamp(18px, 1.8vw, 30px);
+    bottom: clamp(12px, 1.4vw, 22px);
+    font-size: clamp(20px, 1.6vw, 26px);
+    line-height: 1;
+  }
+}
+
 /* Inquiry: white card on paper */
 .bli2 {
   border-top: 1px solid var(--bl-line);
@@ -990,6 +1315,44 @@ html.motion .blp-step.is-drawn .blp-num {
   display: block;
   width: 100%;
   height: auto;
+}
+.bl-water {
+  position: relative;
+  height: 0;
+  pointer-events: none;
+}
+.bl-water i {
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 26' preserveAspectRatio='none'%3E%3Cpath d='M0 14C50 2 100 2 150 10S250 24 300 18 370 8 400 14V26H0Z'/%3E%3C/svg%3E");
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: calc(100% + 640px);
+  height: 26px;
+  background-color: var(--bl-ink);
+  background-image: var(--bl-tex-ink);
+  -webkit-mask: var(--wave) 0 0 / 640px 100% repeat-x;
+  mask: var(--wave) 0 0 / 640px 100% repeat-x;
+}
+.bl-water i:first-child {
+  bottom: 5px;
+  left: -640px;
+  width: calc(100% + 1280px);
+  background: var(--bl-blue);
+  opacity: 0.4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bl-water i {
+    animation: bl-drift 14s linear infinite;
+  }
+  .bl-water i:first-child {
+    animation-duration: 21s;
+    animation-direction: reverse;
+  }
+}
+@keyframes bl-drift {
+  to {
+    transform: translate3d(-640px, 0, 0);
+  }
 }
 .bl-footer-grid {
   display: grid;
@@ -1275,31 +1638,10 @@ html.motion .blp-step.is-drawn .blp-num {
 .blt-video {
   backface-visibility: hidden;
 }
-.blc-card,
-.blm-item {
+.blc-card {
   will-change: transform;
 }
 
-/* Material Lab: on wide screens the swatches turn over like tiles being laid */
-@media (min-width: 900px) and (pointer: fine) {
-  html.motion .blm-list.bl-reveal > * {
-    transform: perspective(900px) rotateX(-80deg);
-    transform-origin: 50% 0%;
-  }
-  html.motion .blm-list.bl-reveal.is-in > * {
-    transform: none;
-    transition: opacity 0.5s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  html.motion .blm-list.bl-reveal.is-in > :nth-child(2) {
-    transition-delay: 0.12s;
-  }
-  html.motion .blm-list.bl-reveal.is-in > :nth-child(3) {
-    transition-delay: 0.24s;
-  }
-  html.motion .blm-list.bl-reveal.is-in > :nth-child(4) {
-    transition-delay: 0.36s;
-  }
-}
 /* Phones: nothing sideways */
 .bl {
   overflow-x: clip;
@@ -1337,8 +1679,7 @@ html.motion .blp-step.is-drawn .blp-num {
 }
 .bl-main .blt,
 .bl-main .blp,
-.bli2-form,
-.blm-item {
+.bli2-form {
   background-image: var(--bl-tex-white);
 }
 .bl-main .bls,

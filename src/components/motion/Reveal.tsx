@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP, motionOK, liteMotion } from "@/lib/gsap";
+import { onEnter } from "@/lib/onEnter";
 
 type Tag = "h1" | "h2" | "h3" | "p" | "span" | "div";
 
@@ -28,26 +29,22 @@ export function RevealText({
   const lines = Array.isArray(text) ? text : [text];
 
   useGSAP(
-    () => {
+    (_, contextSafe) => {
       const el = ref.current;
       if (!el) return;
       if (!motionOK()) {
         el.classList.add("rv--done");
         return;
       }
-      gsap.fromTo(
-        el.querySelectorAll(".rv-i"),
-        { y: 0, yPercent: 105 },
-        {
-          yPercent: 0,
-          duration: 1.1,
-          ease: "expo.out",
-          stagger: 0.045,
-          delay,
-          scrollTrigger: { trigger: el, start, once: true },
-          onComplete: () => el.classList.add("rv--done"),
-        }
-      );
+      const rise = (scrollTrigger?: ScrollTrigger.Vars) =>
+        gsap.fromTo(
+          el.querySelectorAll(".rv-i"),
+          { y: 0, yPercent: 105 },
+          { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.045, delay, scrollTrigger, onComplete: () => el.classList.add("rv--done") }
+        );
+      // phones: nothing is set up until the words are about to be seen (CSS hides them)
+      if (liteMotion()) return onEnter(el, Number(start.match(/(\d+)%/)?.[1] ?? 88) - 100, contextSafe!(() => void rise()));
+      rise({ trigger: el, start, once: true });
     },
     { scope: ref }
   );
@@ -76,19 +73,27 @@ export function RevealText({
 export function ClipReveal({ children, className = "", delay = 0, drift = 0 }: { children: React.ReactNode; className?: string; delay?: number; drift?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useGSAP(
-    () => {
+    (_, contextSafe) => {
       const el = ref.current;
       if (!el) return;
-      if (!motionOK()) {
+      // Nothing to reveal without motion, or when a photograph has just been
+      // carried over from the previous page into this very frame.
+      if (!motionOK() || (document.documentElement.dataset.carry && el.closest("[data-carry-cover]"))) {
         el.classList.remove("clip--pending");
         return;
       }
       const inner = el.querySelector<HTMLElement>(".media > img, .media > video, .media > .plate");
       if (liteMotion()) {
-        // phones: a simple rise and fade at full size (no cropped aperture)
-        gsap.set(el, { clipPath: "none" });
-        gsap.fromTo(el, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9, delay, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 92%", once: true }, onComplete: () => el.classList.remove("clip--pending") });
-        return;
+        // phones: a simple rise and fade at full size (no cropped aperture), set up
+        // only as each picture arrives
+        return onEnter(
+          el,
+          -8,
+          contextSafe!(() => {
+            gsap.set(el, { clipPath: "none" });
+            gsap.fromTo(el, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9, delay, ease: "power3.out", onComplete: () => el.classList.remove("clip--pending") });
+          })
+        );
       }
       const tl = gsap.timeline({
         scrollTrigger: { trigger: el, start: "top 92%", once: true },

@@ -37,6 +37,7 @@ export const bathlabNav = [
   { href: "#sketch-to-space", label: "Sketch to Space" },
   { href: "#transformation", label: "Transformation" },
   { href: "#concepts", label: "Concepts" },
+  { href: "#materials", label: "Material Lab" },
   { href: "#process", label: "Process" },
   { href: "#contact", label: "Contact" },
 ];

@@ -8,13 +8,13 @@ export default function WhatIs() {
   const s = sketches;
   return (
     <section id="what-we-do" className="bl-sec blw" aria-labelledby="blw-title">
-      <div className="bl-wrap">
-        <p className="bl-hand bl-kicker">what is BathLab?</p>
-        <h2 id="blw-title" className="bl-statement">
-          {bathlab.summary}
-        </h2>
-      </div>
       <Drawn className="bl-wrap blw-sheet">
+        <div className="blw-say">
+          <p className="bl-hand bl-kicker">what is BathLab?</p>
+          <h2 id="blw-title" className="bl-statement">
+            {bathlab.summary}
+          </h2>
+        </div>
         <Image className="blw-s blw-s--basin" src={s.basin.src} alt={s.basin.alt} width={s.basin.width} height={s.basin.height} sizes="30vw" />
         <Image className="blw-s blw-s--bath" src={s.bath.src} alt={s.bath.alt} width={s.bath.width} height={s.bath.height} sizes="45vw" />
         <Image className="blw-s blw-s--shower" src={s.shower.src} alt={s.shower.alt} width={s.shower.width} height={s.shower.height} sizes="30vw" />

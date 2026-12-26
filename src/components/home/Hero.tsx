@@ -331,13 +331,13 @@ export default function Hero() {
         </nav>
 
         <div className="hero-steel" aria-hidden="true" />
-        <div className="hero-pane hero-pane--lead" style={{ position: "absolute" }}>
+        <div className="hero-pane hero-pane--lead" data-carry style={{ position: "absolute" }}>
           <DrawingPhoto ref={leadPaneRef} photo={hero.photo} drawing={d} sizes={leadSizes} />
           {label(hero)}
           {name(hero, 0)}
         </div>
         {hero.panes.map((pane, i) => (
-          <div key={pane.slug} className="hero-pane" style={{ position: "absolute" }}>
+          <div key={pane.slug} className="hero-pane" data-carry style={{ position: "absolute" }}>
             <DrawingPhoto
               ref={(h) => {
                 panes.current[i] = h;
@@ -354,7 +354,7 @@ export default function Hero() {
           Selected projects, drawn and photographed
         </p>
 
-        <div ref={frame} className="hero-frame">
+        <div ref={frame} className="hero-frame" data-carry>
           <DrawingPhoto ref={lead} photo={hero.photo} drawing={d} sizes={leadSizes} priority />
           {label(hero)}
           {name(hero, 0)}

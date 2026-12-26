@@ -21,7 +21,7 @@ export default function BathLabPage() {
       <Process />
       <Inquiry />
       <BathLabMotion />
-      <SectionDwell selector=".bl-main > section:not(.bls):not(.blh)" />
+      <SectionDwell selector=".bl-main > section:not(.bls):not(.blh):not(.blp)" />
     </>
   );
 }

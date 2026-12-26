@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, finePointer, motionOK } from "@/lib/gsap";
@@ -48,6 +48,21 @@ export default function SmoothScroll() {
       delete window.__lenis;
     };
   }, []);
+
+  // A new page is measured from its top. This runs before the page's own
+  // animations are set up (it comes earlier in the tree): created while still
+  // scrolled far down the previous page, one-time reveals would fire and remove
+  // themselves in the middle of being measured, which crashes ScrollTrigger.
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (window.location.hash) return;
+    if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true, force: true });
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   // New page: start at the top, then let triggers measure the new layout.
   // Measure again once fonts and images have settled, and whenever the page

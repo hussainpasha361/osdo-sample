@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Wraps an illustration so it is drawn when it comes into view: the ink
@@ -10,6 +10,7 @@ import { useEffect, useRef } from "react";
  */
 export default function Drawn({ className = "", children, as: Tag = "div" }: { className?: string; children: React.ReactNode; as?: "div" | "figure" | "span" | "li" }) {
   const ref = useRef<HTMLElement>(null);
+  const [drawn, setDrawn] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -18,7 +19,7 @@ export default function Drawn({ className = "", children, as: Tag = "div" }: { c
       io = new IntersectionObserver(
         ([e]) => {
           if (e.isIntersecting) {
-            el.classList.add("is-drawn");
+            setDrawn(true);
             io?.disconnect();
           }
         },
@@ -38,7 +39,7 @@ export default function Drawn({ className = "", children, as: Tag = "div" }: { c
   }, []);
   const T = Tag as React.ElementType;
   return (
-    <T ref={ref} className={`vi-draw ${className}`}>
+    <T ref={ref} className={`vi-draw ${drawn ? "is-drawn" : ""} ${className}`}>
       {children}
     </T>
   );

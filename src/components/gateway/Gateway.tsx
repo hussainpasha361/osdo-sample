@@ -42,6 +42,15 @@ const BL_TILES = [
 const OSDO_TILES = [OSDO.ivory, OSDO.ivory2, OSDO.olive, OSDO.oliveDeep, OSDO.charcoal, OSDO.orange, OSDO.timber, OSDO.stone];
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
+/** The first crossing of a visit plays at full length; later ones are brisker. */
+const PACE_KEY = "osdo-crossed";
+const pace = () => {
+  try {
+    return sessionStorage.getItem(PACE_KEY) ? 1.45 : 1;
+  } catch {
+    return 1;
+  }
+};
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
 function visibleIn(r: DOMRect, vw: number, vh: number) {
@@ -98,8 +107,13 @@ export function GatewayProvider({ children }: { children: React.ReactNode }) {
     window.scrollTo(0, 0);
     const tiles = el.querySelectorAll(".gw-t");
     const { rows, cols } = grid.current;
+    const speed = pace();
+    try {
+      sessionStorage.setItem(PACE_KEY, "1");
+    } catch {}
     gsap
-      .timeline({ delay: 0.2 })
+      .timeline({ delay: 0.2 / speed })
+      .timeScale(speed)
       .to(el.querySelector(`.gw-plaque[data-brand="${p.target}"]`), { scale: 0.9, opacity: 0, duration: 0.35, ease: "power2.in" }, 0)
       .to(tiles, { rotationY: 90, opacity: 0, duration: 0.42, ease: "power2.in", stagger: { grid: [rows, cols], from: "center", amount: 0.45 } }, 0.15)
       .add(() => window.dispatchEvent(new Event("gateway:arrived")), 0.3)
@@ -173,7 +187,7 @@ export function GatewayProvider({ children }: { children: React.ReactNode }) {
         shell.style.backgroundImage = "none";
       }
 
-      const tl = gsap.timeline();
+      const tl = gsap.timeline().timeScale(pace());
       // 1. the shudder
       tl.to(floors, { keyframes: { x: [0, -5, 4, -3, 2, 0] }, duration: 0.3, ease: "none" }, 0);
       // 2. the pieces fall, nearest the click first

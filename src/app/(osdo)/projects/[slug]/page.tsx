@@ -81,7 +81,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const titleSize = landscape && project.title.length <= 22 ? "t-xxl" : "t-xl";
   const Title = (
     <>
-      <p className="t-note mb-5 flex gap-3">
+      <p className="t-note pj-kicker flex gap-3">
         <span className="num">
           {project.number} / {String(group.length).padStart(2, "0")}
         </span>
@@ -100,7 +100,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <div className="col-span-6 md:col-span-8">{Title}</div>
             <div className="col-span-6 md:col-span-4">{Facts}</div>
           </div>
-          <div className="wrap">
+          <div className="wrap pj-cover" data-carry-cover>
             <ClipReveal>
               <Media media={project.cover} sizes="(min-width: 768px) 94vw, 100vw" priority />
             </ClipReveal>
@@ -113,7 +113,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <div>{Title}</div>
               <div className="max-w-[420px]">{Facts}</div>
             </div>
-            <div className="col-span-6 md:col-start-7 md:col-span-6">
+            <div className="col-span-6 md:col-start-7 md:col-span-6" data-carry-cover>
               <ClipReveal>
                 <Media media={project.cover} sizes="(min-width: 768px) 48vw, 100vw" ratio={orientationOf(project.cover) === "portrait" ? "4 / 5" : undefined} priority />
               </ClipReveal>
@@ -170,7 +170,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       ) : null}
 
       <nav className="pj-next" aria-label="More projects">
-        <div className="grid-12 items-end gap-y-10 py-[clamp(48px,7vw,112px)]">
+        <div className="grid-12 pj-next-grid items-end gap-y-10 py-[clamp(48px,7vw,112px)]">
           {group.length > 1 ? (
             <>
               <Link href={`/projects/${prev.slug}`} className="col-span-3 md:col-span-3" data-cursor="Previous project">
@@ -180,12 +180,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <Link href="/projects" className="col-span-3 md:col-span-3 md:col-start-5 justify-self-end md:justify-self-start t-small u-line self-end">
                 All projects
               </Link>
-              <Link href={`/projects/${next.slug}`} className="col-span-6 md:col-start-8 md:col-span-5 block" data-cursor="Next project">
-                <span className="t-note text-graphite">Next</span>
-                <span className="mt-3 flex items-end justify-between gap-6">
+              <Link href={`/projects/${next.slug}`} className="pj-onward col-span-6 md:col-start-8 md:col-span-5 block" data-cursor="Next project">
+                <span className="pj-onward-kicker t-note text-graphite">Next project</span>
+                <span className="pj-onward-row mt-3 flex items-end justify-between gap-6">
                   <span className="t-xl pj-next-title min-w-0">{next.title}</span>
-                  <span className="w-[28%] shrink-0">
-                    <Media media={next.cover} ratio="4 / 5" sizes="160px" showLabel={false} />
+                  <span className="pj-onward-pic w-[28%] shrink-0">
+                    <Media media={next.cover} ratio="4 / 5" sizes="(min-width: 900px) 100vw, 160px" showLabel={false} />
                   </span>
                 </span>
               </Link>

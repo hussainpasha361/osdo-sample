@@ -58,7 +58,7 @@ export default function ProjectBlocks({ blocks }: { blocks: ProjectBlock[] }) {
               </div>
             );
           case "full":
-            return <Fig key={i} m={b.media} sizes="100vw" />;
+            return <Fig key={i} m={b.media} sizes="100vw" className="pj-full" />;
           case "inset": {
             const land = orientationOf(b.media) === "landscape";
             const cls = land

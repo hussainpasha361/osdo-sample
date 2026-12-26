@@ -1016,22 +1016,167 @@ html.motion.is-loading .loader {
    Page transition
    ===================================================================== */
 .pt {
+  --pt-ground: var(--color-charcoal);
+  --pt-ink: var(--color-ivory);
+  --pt-seam: var(--color-orange);
   position: fixed;
   inset: 0;
   z-index: 200;
   pointer-events: none;
-  background: var(--color-olive);
-  color: var(--color-ivory);
-  display: grid;
-  place-items: center;
-  clip-path: inset(100% 0 0 0);
+  visibility: hidden;
+  overflow: hidden;
+  color: var(--pt-ink);
 }
 .pt.is-active {
+  visibility: visible;
   pointer-events: auto;
 }
-.pt-mark {
-  width: 64px;
+.pt[data-tone="olive"] {
+  --pt-ground: var(--color-olive);
+}
+.pt[data-tone="olive"] .pt-leaf {
+  background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.13) 0 1px, transparent 1px 13px, rgb(255 255 255 / 0.05) 13px 14px, transparent 14px 26px), var(--grain-dark);
+}
+.pt[data-tone="olive"] .pt-plate :is(.pt-mark, .pt-mask) {
+  background: none;
+}
+.pt[data-tone="orange"] {
+  --pt-ground: var(--color-orange);
+  --pt-ink: var(--color-ink-deep);
+  --pt-seam: var(--color-ink-deep);
+}
+/* two sliding partitions, fluted like the office's own panels, meeting on a seam */
+.pt-leaf {
+  position: absolute;
+  inset-block: 0;
+  width: calc(50% + 1px);
+  background-color: var(--pt-ground);
+  background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.13) 0 1px, transparent 1px 13px, rgb(255 255 255 / 0.05) 13px 14px, transparent 14px 26px);
+  will-change: transform;
+}
+.pt-leaf--l {
+  left: 0;
+  border-right: 1px solid var(--pt-seam);
+}
+.pt-leaf--r {
+  right: 0;
+  border-left: 1px solid var(--pt-seam);
+}
+.pt-plate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(18px, 2.4vh, 28px);
+}
+.pt-plate .pt-mark {
+  width: clamp(44px, 4.4vw, 64px);
+  padding: 14px 0;
+  box-sizing: content-box;
+  background: var(--pt-ground);
+}
+.pt-mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.1em 0.35em 0.14em;
+  background: var(--pt-ground);
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5.4vw, 84px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.pt-name {
+  display: block;
+}
+/* the page clears around the photograph being carried over */
+.pt-sheet {
+  position: absolute;
+  inset: 0;
   opacity: 0;
+  background-color: var(--color-ivory);
+  background-image: var(--grain-paper);
+}
+.pt-carry {
+  position: absolute;
+  visibility: hidden;
+  overflow: hidden;
+  background: var(--color-ivory-2);
+}
+.pt-carry img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pt[data-mode="carry"] :is(.pt-leaf, .pt-plate),
+.pt[data-mode="partitions"] :is(.pt-sheet, .pt-carry) {
+  display: none;
+}
+
+/* =====================================================================
+   Step inside: OSDO's mark as a doorway into the office (StepInside.tsx)
+   ===================================================================== */
+.si {
+  display: none;
+}
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .si {
+    display: block;
+    height: 260vh;
+    background: var(--color-olive);
+  }
+  .si-stick {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .si-photo {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--color-olive-deep, #48513a);
+  }
+  .si-photo img {
+    object-fit: cover;
+    object-position: 56% 50%;
+  }
+  .si-wall {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .si-plaster {
+    fill: var(--color-olive);
+  }
+  .si-mark {
+    fill: var(--color-ivory);
+  }
+  /* the same plaster grain as the office section, until you are through the door */
+  .si-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: var(--grain-dark);
+  }
+  .si-guides path {
+    fill: none;
+    stroke: var(--color-orange);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+  .si-guides .is-faint {
+    stroke: rgb(234 230 219 / 0.22);
+  }
+  .si-copy {
+    position: absolute;
+    left: var(--margin);
+    bottom: calc(14vh + 22px);
+    color: var(--color-ivory);
+  }
 }
 
 /* =====================================================================
@@ -2868,6 +3013,88 @@ html.motion .footer-word.draw--pending .fw-glyph {
 .pj-title {
   overflow-wrap: anywhere;
 }
+/* small lines above a large heading keep clear of its capitals */
+.pj-kicker {
+  margin-bottom: clamp(12px, 1.3vw, 20px);
+}
+.t-kicker:has(+ .t-xl, + .t-xxl) {
+  margin-bottom: clamp(12px, 1.3vw, 20px);
+}
+@media (min-width: 900px) {
+  /* the opening photograph and the full-width plates run edge to edge of their
+     column; a frame taller than the screen is trimmed, never narrowed */
+  .pj-cover .media:not([data-fill]),
+  .pj-full .media:not([data-fill]) {
+    max-width: none;
+    max-height: calc(100svh - var(--nav-h) - 12px);
+  }
+  /* the next project, at full size: its photograph carries into its own page */
+  .pj-next-grid {
+    padding-bottom: 0;
+    row-gap: clamp(36px, 4vw, 64px);
+  }
+  .pj-onward {
+    position: relative;
+    grid-column: 1 / -1;
+    order: 3;
+    height: min(78vh, 56vw);
+    margin-inline: calc(var(--margin) * -1);
+    overflow: hidden;
+    color: var(--color-ivory);
+    background: var(--color-charcoal);
+  }
+  .pj-onward-pic,
+  .pj-onward-pic .media:not([data-fill]) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    aspect-ratio: auto !important;
+  }
+  .pj-onward-pic::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(26 27 24 / 0.86), rgb(26 27 24 / 0.74) 36%, transparent 72%);
+    transition: opacity 0.6s var(--ease-out-quart);
+  }
+  /* short screens: the words reach higher up the photograph, so the shade does too */
+  @media (max-height: 780px) {
+    .pj-onward-pic::after {
+      background: linear-gradient(to top, rgb(26 27 24 / 0.86), rgb(26 27 24 / 0.76) 62%, transparent 96%);
+    }
+  }
+  .pj-onward-pic .media {
+    transition: scale 1.2s var(--ease-out-expo);
+  }
+  .pj-onward:hover .pj-onward-pic .media {
+    scale: 1.03;
+  }
+  .pj-onward {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 var(--margin) clamp(28px, 4vw, 60px);
+  }
+  .pj-onward-row {
+    display: block;
+  }
+  .pj-onward-kicker,
+  .pj-onward .pj-next-title {
+    position: relative;
+    z-index: 1;
+    color: var(--color-ivory);
+  }
+  .pj-onward .pj-next-title {
+    display: block;
+    max-width: 14ch;
+    margin-top: 14px;
+    font-size: clamp(56px, 7.4vw, 140px);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+}
 .pj-chapter {
   display: flex;
   align-items: center;
@@ -3879,7 +4106,6 @@ body {
 .footer,
 .cta,
 .menu,
-.pt,
 html.motion.is-loading .loader {
   background-image: var(--grain-dark);
 }

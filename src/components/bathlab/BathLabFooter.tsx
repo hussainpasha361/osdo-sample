@@ -18,6 +18,11 @@ export default function BathLabFooter() {
           <Image key={s.src} src={s.src} alt="" width={s.width} height={s.height} sizes="20vw" />
         ))}
       </div>
+      {/* the waterline: the footer is the bath, filled */}
+      <div className="bl-water" aria-hidden="true">
+        <i />
+        <i />
+      </div>
       <div className="bl-wrap bl-footer-grid">
         <div className="bl-footer-brand">
           <BathLabLogo className="bl-footer-logo" />
