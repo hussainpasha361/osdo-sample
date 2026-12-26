@@ -1729,3 +1729,102 @@ html.motion .blp-grid.is-away .ps-water path {
 .bl-main .bls {
   position: relative;
 }
+
+/* =====================================================================
+   Wipe the mirror (SteamMirror) and Then fill it (Water): laptop, desktop
+   ===================================================================== */
+.blsm,
+.blwt {
+  display: none;
+}
+@media (min-width: 900px) {
+  .blsm,
+  .blwt {
+    display: block;
+    position: relative;
+    background-color: var(--bl-paper);
+  }
+  .blsm-in {
+    padding-block: var(--bl-sec);
+  }
+  .blsm-head {
+    margin-bottom: clamp(30px, 3vw, 48px);
+  }
+  .blsm-fig {
+    position: relative;
+    margin: 0 auto;
+    width: min(100%, calc((100svh - 320px) * 1.79));
+  }
+  .blsm-glass {
+    position: relative;
+    aspect-ratio: 1.79;
+    overflow: hidden;
+    border-radius: clamp(40px, 5vw, 84px);
+    isolation: isolate;
+    background: #cfcac2;
+  }
+  /* the mirror is lit from behind, like the ones in the concepts */
+  .blsm-fig::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 34px;
+    border-radius: clamp(40px, 5vw, 84px);
+    box-shadow: 0 0 0 2px var(--bl-ink), 0 0 70px 14px rgb(255 196 120 / 0.62);
+  }
+  .blsm-glass img {
+    position: absolute;
+    max-width: none;
+  }
+  .blsm-glass canvas,
+  .blwt-pool canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .blsm-glass canvas.is-on,
+  .blwt-pool canvas.is-on {
+    opacity: 1;
+  }
+  .blsm-btn {
+    position: absolute;
+    right: clamp(24px, 3vw, 48px);
+    bottom: clamp(20px, 2.4vw, 38px);
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: var(--bl-ink);
+    color: var(--bl-white);
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .blsm-btn:focus-visible {
+    outline: 3px solid var(--bl-white);
+    outline-offset: 3px;
+  }
+  .blsm-note {
+    right: 6%;
+    top: -74px;
+  }
+  .blwt-head {
+    display: flex;
+    align-items: baseline;
+    gap: 28px;
+    padding-top: clamp(64px, 6vw, 104px);
+    padding-bottom: clamp(24px, 2.4vw, 40px);
+  }
+  .blwt-note {
+    font-size: clamp(24px, 2vw, 32px);
+    line-height: 1;
+    transform: rotate(-2deg);
+  }
+  .blwt-pool {
+    position: relative;
+    height: clamp(420px, calc(100vh - var(--nav-h, 76px) - 190px), 860px);
+    overflow: hidden;
+    background: #a9c4ee repeating-linear-gradient(0deg, transparent 0 13px, rgb(255 255 255 / 0.5) 13px 14px);
+  }
+}

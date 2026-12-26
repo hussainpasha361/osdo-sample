@@ -101,6 +101,12 @@ export const concepts: Concept[] = [
   },
 ];
 
+/** The steamed-up mirror: one of the concepts, cropped to the room (x, y, width, height as shares of the picture). */
+export const mirror = {
+  image: concepts[2].image,
+  crop: [0.065, 0.1, 0.88, 0.449] as [number, number, number, number],
+};
+
 export type Material = { key: string; label: string; line: string; image: ImageMedia };
 
 /** Materials, drawn in ink on the sketch sheet. */

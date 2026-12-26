@@ -2,9 +2,11 @@ import Hero from "@/components/home/Hero";
 import CatalogueCta from "@/components/home/CatalogueCta";
 import EditorialProjects from "@/components/home/EditorialProjects";
 import Office from "@/components/home/Office";
+import UpClose from "@/components/home/UpClose";
 import StepInside from "@/components/home/StepInside";
 import Films from "@/components/home/Films";
 import PlanToSpace from "@/components/home/PlanToSpace";
+import Light from "@/components/home/Light";
 import BathLabIntro from "@/components/home/BathLabIntro";
 import Team from "@/components/home/Team";
 import ContactBand from "@/components/home/ContactBand";
@@ -23,14 +25,16 @@ export default function Home() {
       <Hero />
       <CatalogueCta />
       <EditorialProjects />
+      <UpClose />
       <StepInside />
       <Office />
       <Films />
       <PlanToSpace />
+      <Light />
       <BathLabIntro />
       <Team />
       <ContactBand />
-      <Handover selector=".office, .pts, .bli, .team" />
+      <Handover selector=".office, .pts, .light, .bli, .team" />
     </>
   );
 }
