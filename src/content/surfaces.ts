@@ -26,5 +26,4 @@ export const surfaces: Surface[] = [
   { name: "Textured plaster", ...from("bella-pizzeria", "sign-detail.webp"), at: [0.76, 0.47], close: 2.3 },
   { name: "Terrazzo", ...office("office-washroom.webp"), at: [0.13, 0.81], close: 2.5, focus: 0.6 },
   { name: "Clay tile", ...from("kaaliyas-steakhouse", "dining-room.webp"), at: [0.52, 0.665], close: 3.6 },
-  { name: "Bolster cloth", ...office("office-bench-palm.webp"), at: [0.31, 0.865], close: 3.8 },
 ];

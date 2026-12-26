@@ -1,23 +1,10 @@
 import { fullTriangle, painter } from "@/lib/liveCanvas";
+import { plainTexture, QUAD, ripples } from "@/lib/ripples";
 
 /**
- * Water over a tiled floor. The surface is a real height field (each point is
- * pulled towards its neighbours), so ripples spread, meet and bounce off the
- * sides; the floor is seen bent through it, with light gathered on the tiles.
+ * Water over a tiled floor: the floor is seen bent through the moving surface
+ * (lib/ripples.ts), with light gathered on the tiles.
  */
-const VERT = "#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-const STEP = `#version 300 es
-precision highp float;
-uniform sampler2D S; uniform vec2 G; uniform vec4 D; uniform vec2 F; out vec4 o;
-void main(){
-  ivec2 c=ivec2(gl_FragCoord.xy),m=ivec2(G)-1;vec2 s=texelFetch(S,c,0).xy;
-  float n=texelFetch(S,min(c+ivec2(1,0),m),0).x+texelFetch(S,max(c-ivec2(1,0),ivec2(0)),0).x+texelFetch(S,min(c+ivec2(0,1),m),0).x+texelFetch(S,max(c-ivec2(0,1),ivec2(0)),0).x;
-  s.y+=(n*.25-s.x)*1.1; s.y*=.986; s.x=(s.x+s.y)*.9985;
-  // the hand: a segment from where it was to where it is
-  vec2 a=D.xy*G,b=D.zw*G,p=gl_FragCoord.xy,ba=b-a;float k=clamp(dot(p-a,ba)/max(dot(ba,ba),1e-4),0.,1.);float d=length(p-a-ba*k);
-  s.x-=F.x*exp(-d*d/(F.y*F.y));
-  o=vec4(s,0.,1.);
-}`;
 const FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D S,T; uniform vec2 R,G; uniform float t; out vec4 o;
@@ -55,50 +42,25 @@ export interface Pool {
 
 export function createPool(canvas: HTMLCanvasElement, floor: (w: number, h: number) => HTMLCanvasElement): Pool | null {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
-  if (!gl || !gl.getExtension("EXT_color_buffer_float")) return null;
-  gl.getExtension("OES_texture_float_linear");
-  const step = painter(gl, VERT, STEP);
-  const show = painter(gl, VERT, FRAG);
-  if (!step || !show) return null;
+  const water = gl && ripples(gl);
+  const show = gl && painter(gl, QUAD, FRAG);
+  if (!gl || !water || !show) return null;
   fullTriangle(gl);
-  const a = (n: string) => gl.getUniformLocation(step, n);
   const b = (n: string) => gl.getUniformLocation(show, n);
-  const sG = a("G"), sD = a("D"), sF = a("F"), vR = b("R"), vG = b("G"), vt = b("t"); // prettier-ignore
+  const vR = b("R"), vG = b("G"), vt = b("t"); // prettier-ignore
   gl.useProgram(show);
   gl.uniform1i(b("T"), 1);
-  const texture = (filter: number) => {
-    const t = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    return t;
-  };
   const GX = 300;
   let GY = 0;
-  let sides: { t: WebGLTexture; f: WebGLFramebuffer }[] = [];
   let tiles: WebGLTexture | null = null;
   let ratio = 0;
   let size: [number, number] = [1, 1];
-  let hand = [0, 0, 0, 0, 0, 7];
-  let owed = 0;
   const build = (w: number, h: number) => {
-    sides.forEach((s) => (gl.deleteTexture(s.t), gl.deleteFramebuffer(s.f)));
     if (tiles) gl.deleteTexture(tiles);
     GY = Math.round((GX * h) / w);
-    gl.activeTexture(gl.TEXTURE0);
-    sides = [0, 1].map(() => {
-      const t = texture(gl.LINEAR)!;
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, GX, GY, 0, gl.RGBA, gl.HALF_FLOAT, null);
-      const f = gl.createFramebuffer()!;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, f);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
-      gl.clearColor(0, 0, 0, 1);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      return { t, f };
-    });
+    water.build(GX, GY);
     gl.activeTexture(gl.TEXTURE1);
-    tiles = texture(gl.LINEAR_MIPMAP_LINEAR);
+    tiles = plainTexture(gl, gl.LINEAR_MIPMAP_LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, floor(1536, Math.round((1536 * h) / w)));
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.activeTexture(gl.TEXTURE0);
@@ -113,27 +75,11 @@ export function createPool(canvas: HTMLCanvasElement, floor: (w: number, h: numb
         build(w, h);
       }
     },
-    touch(x0, y0, x1, y1, force, r = 7) {
-      hand = hand[4] ? [hand[0], hand[1], x1, y1, Math.max(hand[4], force), r] : [x0, y0, x1, y1, force, r];
-    },
+    touch: water.touch,
     draw(dt, now) {
-      gl.useProgram(step);
-      gl.uniform2f(sG, GX, GY);
-      gl.viewport(0, 0, GX, GY);
-      owed = Math.min(owed + dt / 8.3, 6);
-      for (; owed >= 1; owed--) {
-        gl.uniform4f(sD, hand[0], hand[1], hand[2], hand[3]);
-        gl.uniform2f(sF, hand[4], hand[5]);
-        hand[4] = 0;
-        gl.bindTexture(gl.TEXTURE_2D, sides[0].t);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, sides[1].f);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        sides.reverse();
-      }
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      water.run(dt);
       gl.viewport(0, 0, size[0], size[1]);
       gl.useProgram(show);
-      gl.bindTexture(gl.TEXTURE_2D, sides[0].t);
       gl.uniform2f(vR, size[0], size[1]);
       gl.uniform2f(vG, GX, GY);
       gl.uniform1f(vt, now / 1000);

@@ -4334,81 +4334,6 @@ html.motion.is-loading .loader {
 }
 
 /* =====================================================================
-   Move the sun (home/Light.tsx): laptop and desktop
-   ===================================================================== */
-.light {
-  display: none;
-}
-@media (min-width: 900px) {
-  .light {
-    display: block;
-    position: relative;
-    height: 100vh;
-    min-height: 600px;
-    overflow: hidden;
-    background: #37352c;
-    color: var(--color-ivory);
-  }
-  .light-stage,
-  .light-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .light-canvas {
-    opacity: 0;
-    transition: opacity 1.2s ease;
-  }
-  .light-canvas.is-on {
-    opacity: 1;
-  }
-  .light-copy {
-    position: absolute;
-    left: var(--margin);
-    top: calc(var(--nav-h) + 6vh);
-    display: grid;
-    gap: 14px;
-    pointer-events: none;
-  }
-  .light-sun {
-    position: absolute;
-    left: var(--margin);
-    right: var(--margin);
-    bottom: 26px;
-    z-index: 1;
-  }
-  .light-sun input {
-    appearance: none;
-    display: block;
-    width: 100%;
-    height: 32px;
-    margin: 0;
-    background: linear-gradient(var(--color-ivory), var(--color-ivory)) center / 100% 1px no-repeat;
-    cursor: grab;
-  }
-  .light-sun input::-webkit-slider-thumb {
-    appearance: none;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--color-orange);
-    border: 2px solid var(--color-ivory);
-  }
-  .light-sun input::-moz-range-thumb {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: var(--color-orange);
-    border: 2px solid var(--color-ivory);
-  }
-  .light-sun input:focus-visible {
-    outline: 3px solid var(--color-ivory);
-    outline-offset: 4px;
-  }
-}
-
-/* =====================================================================
    Up close (home/UpClose.tsx): laptop and desktop
    ===================================================================== */
 .uc {
@@ -4449,7 +4374,7 @@ html.motion.is-loading .loader {
     --uc-ease: cubic-bezier(0.3, 0, 0.1, 1);
   }
   .uc-rack li.is-open {
-    flex-grow: 7;
+    flex-grow: 5.5;
   }
   .uc-rack a {
     display: block;
@@ -4513,5 +4438,239 @@ html.motion.is-loading .loader {
   .uc-photo,
   .uc-place {
     transition: none;
+  }
+}
+
+/* =====================================================================
+   Take a seat (home/TakeSeat.tsx): laptop and desktop
+   ===================================================================== */
+.seat {
+  display: none;
+}
+@media (min-width: 900px) {
+  .seat {
+    --sh: clamp(500px, calc(100vh - var(--nav-h) - 28px), 940px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(370px, 38vw, 720px);
+    background: var(--color-ivory);
+    color: var(--color-olive-deep);
+    padding: calc(var(--nav-h) + 4px) 0 24px;
+  }
+  .seat-stage {
+    position: relative;
+    height: var(--sh);
+    overflow: hidden;
+    contain: strict;
+    background: var(--color-olive-deep);
+  }
+  .seat-view {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .seat-view > div {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: max(112%, calc(var(--sh) * var(--ar)));
+    aspect-ratio: var(--ar);
+    translate: 0 -50%;
+  }
+  .seat-view img {
+    object-fit: cover;
+  }
+  .seat-side {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 2.6vh, 32px);
+    padding: 4px var(--margin) 0 clamp(24px, 2.6vw, 52px);
+  }
+  .seat-head {
+    font-size: min(var(--t-xxl), 13.5vh);
+  }
+  .seat-lead {
+    max-width: 25ch;
+    margin-bottom: auto;
+    color: var(--color-graphite);
+    text-wrap: balance;
+  }
+  .seat-place {
+    display: grid;
+    gap: clamp(6px, 1.2vh, 14px);
+  }
+  .seat-title {
+    justify-self: start;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(16px, 1.25vw, 21px);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .seat-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(8px, 1vw, 18px);
+  }
+  .seat-pick {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-graphite);
+    text-align: left;
+    cursor: pointer;
+    transition: color 0.3s ease;
+  }
+  .seat-pick .t-note {
+    text-wrap: balance;
+  }
+  .seat-pick.is-on {
+    color: var(--color-orange-ink);
+  }
+  .seat-pick:focus-visible {
+    outline: 2px solid var(--color-orange-ink);
+    outline-offset: 6px;
+  }
+  .sp {
+    display: block;
+    width: 100%;
+    max-height: clamp(84px, calc((var(--sh) - 330px) / 2.6), 23vh);
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-olive-deep);
+    stroke-width: 1.15;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sp-top {
+    fill: var(--color-ivory-3);
+  }
+  .sp g path[d^="M-6"] {
+    fill: var(--color-ivory);
+  }
+  .sp-dot {
+    fill: var(--color-olive-deep);
+    stroke: none;
+  }
+  .sp-wall {
+    stroke-width: 5;
+    stroke-linecap: butt;
+  }
+  .sp-view {
+    fill: var(--color-orange);
+    stroke: none;
+    opacity: 0;
+    transform: scaleY(0.2);
+    transform-origin: 50% 87%;
+    transition: opacity 0.35s ease, transform 0.7s var(--ease-out-expo);
+  }
+  .is-on .sp-view {
+    opacity: 0.2;
+    transform: none;
+  }
+  /* an empty chair stands pulled out; yours is drawn up to the table */
+  .sp-me {
+    transform: translateY(7px);
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+  .is-on .sp-me {
+    transform: none;
+    stroke: var(--color-orange-ink);
+  }
+  .is-on .sp-me path:first-child {
+    fill: var(--color-orange);
+  }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+  .sp-view,
+  .sp-me {
+    transition: none;
+  }
+}
+
+/* =====================================================================
+   After the rain (work/AfterRain.tsx): laptop and desktop
+   ===================================================================== */
+.rain {
+  display: none;
+}
+@media (min-width: 900px) {
+  .rain {
+    --rh: clamp(500px, calc(100vh - var(--nav-h) - 14px), 1000px);
+    --ph: min(calc(var(--rh) * 0.57), calc((100vw - 2 * var(--margin) - 1.6vw) / 2 / 1.153));
+    display: block;
+    margin-bottom: clamp(40px, 5vw, 88px);
+    background: var(--color-olive-deep);
+    color: var(--color-ivory);
+  }
+  .rain-front,
+  .rain-still {
+    display: flex;
+    justify-content: center;
+    gap: 1.6vw;
+  }
+  .rain-front {
+    padding-top: calc(var(--nav-h) + 14px);
+  }
+  .rain-pic {
+    position: relative;
+    display: block;
+    height: var(--ph);
+    aspect-ratio: 1.153;
+    overflow: hidden;
+  }
+  .rain-pic img {
+    object-fit: cover;
+  }
+  .rain-front .rain-pic:focus-visible {
+    outline: 3px solid var(--color-ivory);
+    outline-offset: -6px;
+  }
+  .rain-water {
+    position: relative;
+    height: calc(var(--rh) * 0.43);
+    overflow: hidden;
+    background: #23261c;
+  }
+  .rain-still {
+    opacity: 0.55;
+    transform: scaleY(-1);
+  }
+  .rain-water canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+  }
+  .rain-water canvas.is-on {
+    opacity: 1;
+  }
+  .rain-water::after {
+    content: "";
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(rgb(26 27 24 / 0), rgb(26 27 24 / 0.5) 60%, rgb(26 27 24 / 0.62));
+    pointer-events: none;
+  }
+  .rain-copy {
+    z-index: 1;
+    position: absolute;
+    left: var(--margin);
+    right: var(--margin);
+    bottom: clamp(18px, 2vw, 34px);
+    display: flex;
+    align-items: end;
+    gap: clamp(28px, 3vw, 56px);
+    pointer-events: none;
+  }
+  .rain-copy p {
+    padding-bottom: 0.5em;
+    max-width: 32ch;
+    text-wrap: balance;
   }
 }

@@ -8,7 +8,7 @@ import { surfaces } from "@/content/surfaces";
 import { onEnter } from "@/lib/onEnter";
 
 /**
- * Up close: six surfaces from OSDO's own rooms, side by side like samples on a
+ * Up close: five surfaces from OSDO's own rooms, side by side like samples on a
  * rack. Hover, focus or tap one and it draws back until the whole room is in
  * view; it leads on to that project. One opens by itself to show how.
  */

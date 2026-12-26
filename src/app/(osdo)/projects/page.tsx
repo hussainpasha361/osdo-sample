@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AfterRain from "@/components/work/AfterRain";
 import Catalogue from "@/components/work/Catalogue";
 import { RevealText } from "@/components/motion/Reveal";
 import ContactBand from "@/components/home/ContactBand";
@@ -24,6 +25,7 @@ export default function ProjectsPage() {
             Completed work, followed by concepts and design studies, which are labelled as such.
           </p>
         </div>
+        <AfterRain />
         <Catalogue projects={all} />
       </div>
       <ContactBand />
