@@ -782,6 +782,11 @@ html.menu-open .nav .nav-bar {
     width: 6px;
     height: 6px;
   }
+  /* longer names take a second line instead of being cut off */
+  .nav-here-txt {
+    white-space: normal;
+    line-height: 1.15;
+  }
 }
 /* the label shows only where it fits beside the full OSDO wordmark */
 @media (max-width: 389px) {
@@ -2619,13 +2624,15 @@ html.motion .cta-slat {
   background: var(--color-olive);
   box-shadow: inset -1px 0 0 rgb(234 230 219 / 0.12);
 }
-/* Laptop and desktop: the band carries the enquiry form itself, an olive
-   panel ruled into cells like the navigation bar, with a house beside it that draws
-   itself as the form is filled in. Phones keep the short band and its button. */
-.cta-lead,
-.cta-sheet,
-.brief {
+/* The band carries the enquiry form itself, an olive panel ruled into cells like
+   the navigation bar, and a house that draws itself: beside the form on laptops as
+   it is filled in, above it on phones as the band arrives. */
+.cta .cta-write {
   display: none;
+}
+.cta-lead {
+  max-width: 30ch;
+  text-wrap: balance;
 }
 @media (min-width: 900px) {
   .cta {
@@ -2642,275 +2649,321 @@ html.motion .cta-slat {
     gap: 22px;
     padding-right: clamp(8px, 2vw, 40px);
   }
-  .cta .cta-write {
-    display: none;
-  }
-  .cta-lead {
-    display: block;
-    max-width: 30ch;
-  }
-
   .brief {
-    display: block;
-    width: 100%;
     flex: 1 1 0;
     min-height: clamp(150px, 26vh, 360px);
     margin-top: auto;
-    overflow: visible;
   }
-  .brief path {
-    vector-effect: non-scaling-stroke;
-  }
-  .brief-group {
-    opacity: 0;
-    transition: opacity 0.4s var(--ease-out-quart);
-  }
-  .brief-group.is-shown {
-    opacity: 1;
-  }
-  .brief-ghost {
-    fill: none;
-    stroke: rgb(26 27 24 / 0.62);
-    stroke-width: 1;
-    stroke-dasharray: 3 5;
-  }
-  .brief-ink {
-    fill: none;
-    stroke: var(--color-ink-deep);
-    stroke-width: 2;
-    stroke-linejoin: round;
-    stroke-dasharray: 1 1;
-    stroke-dashoffset: 1;
-    /* a zero-length dash still paints a dot in some browsers */
-    visibility: hidden;
-    transition: stroke-dashoffset 0.9s var(--ease-in-out-expo), visibility 0s 0.9s;
-  }
-  .brief-group.is-drawn .brief-ink {
-    stroke-dashoffset: 0;
-    visibility: visible;
-    transition: stroke-dashoffset 0.9s var(--ease-in-out-expo), visibility 0s;
-  }
-  .brief-light,
-  .brief-glow {
-    fill: var(--color-orange-soft);
-    opacity: 0;
-    transition: opacity 0.7s var(--ease-out-quart);
-  }
-  .brief-light.is-on {
-    opacity: 0.7;
-  }
-  .brief-glow.is-on {
-    opacity: 0.32;
-  }
-
   .cta-sheet {
-    /* olive ground, ivory ink, orange for what is chosen or sent */
-    --f-bg: var(--color-olive);
-    --f-grid: rgb(234 230 219 / 0.06);
-    --f-ink: var(--color-ivory);
-    --rule: rgb(234 230 219 / 0.32);
-    --f-tint: rgb(26 27 24 / 0.18); /* the active cell deepens, so its text gains contrast */
-    --f-accent: var(--color-orange-soft);
-    --f-on: var(--color-orange);
-    --f-on-ink: var(--color-ink-deep);
-    --f-send: var(--color-orange);
-    --f-send-ink: var(--color-ink-deep);
-    display: block;
-    position: relative;
     grid-column: 6 / -1;
-    background-color: var(--f-bg);
-    /* drafting grid */
-    background-image: linear-gradient(var(--f-grid) 1px, transparent 1px), linear-gradient(90deg, var(--f-grid) 1px, transparent 1px), var(--grain-cloth);
-    background-size: 28px 28px, 28px 28px, auto, auto;
-    color: var(--f-ink);
-    border: 1px solid var(--f-bg);
   }
-  /* crop marks at the four corners */
-  .cta-sheet::before {
-    --m: linear-gradient(var(--color-ink-deep) 0 0);
-    content: "";
-    position: absolute;
-    inset: -15px;
-    pointer-events: none;
-    background: var(--m) 0 15px / 10px 1.5px, var(--m) 15px 0 / 1.5px 10px, var(--m) 100% 15px / 10px 1.5px, var(--m) calc(100% - 15px) 0 / 1.5px 10px, var(--m) 0 calc(100% - 15px) / 10px 1.5px, var(--m) 15px 100% / 1.5px 10px, var(--m) 100% calc(100% - 15px) / 10px 1.5px, var(--m) calc(100% - 15px) 100% / 1.5px 10px;
-    background-repeat: no-repeat;
-  }
+}
+.brief {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.brief path {
+  vector-effect: non-scaling-stroke;
+}
+.brief-group {
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out-quart);
+}
+.brief-group.is-shown {
+  opacity: 1;
+}
+.brief-ghost {
+  fill: none;
+  stroke: rgb(26 27 24 / 0.62);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+.brief-ink {
+  fill: none;
+  stroke: var(--color-ink-deep);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  /* a zero-length dash still paints a dot in some browsers */
+  visibility: hidden;
+  transition: stroke-dashoffset 0.9s var(--ease-in-out-expo), visibility 0s 0.9s;
+}
+.brief-group.is-drawn .brief-ink {
+  stroke-dashoffset: 0;
+  visibility: visible;
+  transition: stroke-dashoffset 0.9s var(--ease-in-out-expo), visibility 0s;
+}
+.brief-light,
+.brief-glow {
+  fill: var(--color-orange-soft);
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-out-quart);
+}
+.brief-light.is-on {
+  opacity: 0.7;
+}
+.brief-glow.is-on {
+  opacity: 0.32;
+}
 
-  .brief-form {
-    display: grid;
-    height: 100%;
-    grid-template-rows: auto auto 1fr auto;
+.cta-sheet {
+  /* olive ground, ivory ink, orange for what is chosen or sent */
+  --f-bg: var(--color-olive);
+  --f-grid: rgb(234 230 219 / 0.06);
+  --f-ink: var(--color-ivory);
+  --rule: rgb(234 230 219 / 0.32);
+  --f-tint: rgb(26 27 24 / 0.18); /* the active cell deepens, so its text gains contrast */
+  --f-accent: var(--color-orange-soft);
+  --f-on: var(--color-orange);
+  --f-on-ink: var(--color-ink-deep);
+  --f-send: var(--color-orange);
+  --f-send-ink: var(--color-ink-deep);
+  display: block;
+  position: relative;
+  background-color: var(--f-bg);
+  /* drafting grid */
+  background-image: linear-gradient(var(--f-grid) 1px, transparent 1px), linear-gradient(90deg, var(--f-grid) 1px, transparent 1px), var(--grain-cloth);
+  background-size: 28px 28px, 28px 28px, auto, auto;
+  color: var(--f-ink);
+  border: 1px solid var(--f-bg);
+}
+/* crop marks at the four corners */
+.cta-sheet::before {
+  --m: linear-gradient(var(--color-ink-deep) 0 0);
+  content: "";
+  position: absolute;
+  inset: -15px;
+  pointer-events: none;
+  background: var(--m) 0 15px / 10px 1.5px, var(--m) 15px 0 / 1.5px 10px, var(--m) 100% 15px / 10px 1.5px, var(--m) calc(100% - 15px) 0 / 1.5px 10px, var(--m) 0 calc(100% - 15px) / 10px 1.5px, var(--m) 15px 100% / 1.5px 10px, var(--m) 100% calc(100% - 15px) / 10px 1.5px, var(--m) calc(100% - 15px) 100% / 1.5px 10px;
+  background-repeat: no-repeat;
+}
+
+.brief-form {
+  display: grid;
+  height: 100%;
+  grid-template-rows: auto auto 1fr auto;
+}
+.brief-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.brief-row .field + .field {
+  border-left: 1px solid var(--rule);
+}
+.brief-form .field,
+.brief-scope {
+  --pad: clamp(20px, 1.8vw, 32px);
+  position: relative;
+  padding: clamp(16px, 1.5vw, 24px) var(--pad);
+  border-bottom: 1px solid var(--rule);
+  transition: background-color 0.35s var(--ease-out-quart);
+}
+.brief-form .field {
+  align-content: start;
+  gap: 6px;
+}
+.brief-form .field:hover,
+.brief-form .field:focus-within {
+  background-color: var(--f-tint);
+}
+/* the cell being written in is underlined, drawn from the left */
+.brief-form .field::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--f-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-out-expo);
+}
+.brief-form .field:focus-within::after,
+.brief-form .field:has([aria-invalid="true"])::after {
+  transform: scaleX(1);
+}
+.brief-form .field label,
+.brief-form .field-legend {
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+  color: var(--f-ink);
+}
+.brief-form .field input:is(*, :focus-visible),
+.brief-form .field textarea:is(*, :focus-visible) {
+  padding: 4px 0;
+  border: 0;
+  box-shadow: none;
+  color: var(--f-ink);
+  caret-color: var(--f-ink);
+  font-family: var(--font-display);
+  font-size: clamp(19px, 1.5vw, 26px);
+  letter-spacing: -0.01em;
+}
+.brief-form .field textarea {
+  min-height: 92px;
+  height: 100%;
+  line-height: 1.3;
+  resize: none;
+}
+.brief-form .field:has(textarea) {
+  grid-template-rows: auto 1fr;
+}
+.brief-form .field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--f-ink);
+  transition: background-color 9999s;
+}
+.brief-form .field-error {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--f-ink);
+}
+
+.brief-scope {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+.brief-scope .field-legend {
+  float: left;
+  width: 100%;
+  padding-inline: var(--pad);
+}
+.brief-choices {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-top: 12px;
+}
+.brief-choices .chip-choice span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: clamp(48px, 4vw, 64px);
+  padding: 0 var(--pad);
+  border: 0;
+  border-top: 1px solid var(--rule);
+  font-size: 16px;
+  transition: background-color 0.35s, color 0.35s;
+}
+.brief-choices .chip-choice + .chip-choice span {
+  border-left: 1px solid var(--rule);
+}
+/* the navigation's own marker: a ring, filled when chosen */
+.brief-choices .chip-choice span::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.brief-choices .chip-choice input:checked + span {
+  background: var(--f-on);
+  color: var(--f-on-ink);
+}
+.brief-choices .chip-choice input:checked + span::before {
+  background: currentColor;
+}
+.brief-choices .chip-choice input:focus-visible + span {
+  outline-color: var(--f-ink);
+  outline-offset: -3px;
+}
+
+.brief-send {
+  display: grid;
+  grid-template-columns: 1fr minmax(240px, 42%);
+  align-items: stretch;
+}
+.brief-send .form-note {
+  order: -1;
+  align-self: center;
+  padding: 12px clamp(20px, 1.8vw, 32px);
+  color: var(--f-ink);
+}
+.brief-send .form-submit {
+  --btn-line: color-mix(in srgb, var(--f-send-ink) 35%, transparent);
+  --btn-fill: var(--color-orange-soft);
+  --btn-icon-on: var(--color-ink-deep);
+  justify-content: flex-start;
+  min-height: clamp(64px, 5.4vw, 88px);
+  padding-left: 26px;
+  border: 0;
+  background-color: var(--f-send);
+  color: var(--f-send-ink);
+  font-family: var(--font-display);
+  font-size: clamp(19px, 1.5vw, 25px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+}
+.brief-send .form-submit:focus-visible {
+  outline: 2px solid var(--f-send-ink);
+  outline-offset: -5px;
+}
+.brief-status {
+  padding: 14px clamp(20px, 1.8vw, 32px);
+  border-top: 1px solid var(--rule);
+}
+@media (hover: hover) {
+  .brief-choices .chip-choice:hover input:not(:checked) + span {
+    background: var(--f-tint);
+  }
+}
+/* phones and small tablets: one column, the invitation, the house, the form */
+@media (max-width: 899px) {
+  .cta {
+    padding-block: 72px 52px;
+  }
+  .cta-grid {
+    row-gap: 0;
+  }
+  .cta-copy {
+    display: contents;
+  }
+  .cta-grid > *,
+  .cta-copy > * {
+    grid-column: 1 / -1;
+  }
+  .cta-lead {
+    margin-top: 20px;
+  }
+  .brief {
+    max-width: 520px;
+    margin: 34px 0 40px;
+  }
+  .cta-links {
+    order: 1;
+    margin-top: 34px;
   }
   .brief-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
   }
   .brief-row .field + .field {
-    border-left: 1px solid var(--rule);
-  }
-  .brief-form .field,
-  .brief-scope {
-    --pad: clamp(20px, 1.8vw, 32px);
-    position: relative;
-    padding: clamp(16px, 1.5vw, 24px) var(--pad);
-    border-bottom: 1px solid var(--rule);
-    transition: background-color 0.35s var(--ease-out-quart);
-  }
-  .brief-form .field {
-    align-content: start;
-    gap: 6px;
-  }
-  .brief-form .field:hover,
-  .brief-form .field:focus-within {
-    background-color: var(--f-tint);
-  }
-  /* the cell being written in is underlined, drawn from the left */
-  .brief-form .field::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 2px;
-    background: var(--f-accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.6s var(--ease-out-expo);
-  }
-  .brief-form .field:focus-within::after,
-  .brief-form .field:has([aria-invalid="true"])::after {
-    transform: scaleX(1);
-  }
-  .brief-form .field label,
-  .brief-form .field-legend {
-    padding: 0;
-    margin: 0;
-    font-size: 14px;
-    color: var(--f-ink);
-  }
-  .brief-form .field input:is(*, :focus-visible),
-  .brief-form .field textarea:is(*, :focus-visible) {
-    padding: 4px 0;
-    border: 0;
-    box-shadow: none;
-    color: var(--f-ink);
-    caret-color: var(--f-ink);
-    font-family: var(--font-display);
-    font-size: clamp(19px, 1.5vw, 26px);
-    letter-spacing: -0.01em;
-  }
-  .brief-form .field textarea {
-    min-height: 92px;
-    height: 100%;
-    line-height: 1.3;
-    resize: none;
-  }
-  .brief-form .field:has(textarea) {
-    grid-template-rows: auto 1fr;
-  }
-  .brief-form .field input:-webkit-autofill {
-    -webkit-text-fill-color: var(--f-ink);
-    transition: background-color 9999s;
-  }
-  .brief-form .field-error {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--f-ink);
-  }
-
-  .brief-scope {
-    margin: 0;
-    min-width: 0;
-    border: 0;
-    border-bottom: 1px solid var(--rule);
-    padding-inline: 0;
-    padding-bottom: 0;
-  }
-  .brief-scope .field-legend {
-    float: left;
-    width: 100%;
-    padding-inline: var(--pad);
-  }
-  .brief-choices {
-    clear: both;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    padding-top: 12px;
+    border-left: 0;
   }
   .brief-choices .chip-choice span {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    height: clamp(48px, 4vw, 64px);
-    padding: 0 var(--pad);
-    border: 0;
-    border-top: 1px solid var(--rule);
-    font-size: 16px;
-    transition: background-color 0.35s, color 0.35s;
+    flex-direction: column;
+    justify-content: center;
+    gap: 9px;
+    height: 68px;
+    padding: 0 4px;
+    font-size: 15px;
+    line-height: 1.05;
+    text-align: center;
   }
-  .brief-choices .chip-choice + .chip-choice span {
-    border-left: 1px solid var(--rule);
-  }
-  /* the navigation's own marker: a ring, filled when chosen */
-  .brief-choices .chip-choice span::before {
-    content: "";
-    flex: none;
-    width: 8px;
-    height: 8px;
-    border: 1px solid currentColor;
-    border-radius: 50%;
-  }
-  .brief-choices .chip-choice input:checked + span {
-    background: var(--f-on);
-    color: var(--f-on-ink);
-  }
-  .brief-choices .chip-choice input:checked + span::before {
-    background: currentColor;
-  }
-  .brief-choices .chip-choice input:focus-visible + span {
-    outline-color: var(--f-ink);
-    outline-offset: -3px;
-  }
-
   .brief-send {
-    display: grid;
-    grid-template-columns: 1fr minmax(240px, 42%);
-    align-items: stretch;
+    grid-template-columns: 1fr;
   }
   .brief-send .form-note {
-    order: -1;
-    align-self: center;
-    padding: 12px clamp(20px, 1.8vw, 32px);
-    color: var(--f-ink);
-  }
-  .brief-send .form-submit {
-    --btn-line: color-mix(in srgb, var(--f-send-ink) 35%, transparent);
-    --btn-fill: var(--color-orange-soft);
-    --btn-icon-on: var(--color-ink-deep);
-    justify-content: flex-start;
-    min-height: clamp(64px, 5.4vw, 88px);
-    padding-left: 26px;
-    border: 0;
-    background-color: var(--f-send);
-    color: var(--f-send-ink);
-    font-family: var(--font-display);
-    font-size: clamp(19px, 1.5vw, 25px);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    cursor: pointer;
-  }
-  .brief-send .form-submit:focus-visible {
-    outline: 2px solid var(--f-send-ink);
-    outline-offset: -5px;
-  }
-  .brief-status {
-    padding: 14px clamp(20px, 1.8vw, 32px);
-    border-top: 1px solid var(--rule);
-  }
-  @media (hover: hover) {
-    .brief-choices .chip-choice:hover input:not(:checked) + span {
-      background: var(--f-tint);
-    }
+    order: 0;
+    padding-block: 14px 16px;
   }
 }
 /* short laptop screens: the whole form, button included, fits under the bar */
@@ -4207,16 +4260,14 @@ body {
 html.motion.is-loading .loader {
   background-image: var(--grain-dark);
 }
-/* Start a project, laptop and desktop: a woven grain of light and dark fibres.
+/* Start a project: a woven grain of light and dark fibres.
    Their opacity follows the noise around its midpoint, so they add texture
    without laying a tint over the band (the dark grain turned it brown). */
 :root {
   --grain-weave: url("/media/grain/weave.webp");
 }
-@media (min-width: 900px) {
-  .cta {
-    background-image: var(--grain-weave);
-  }
+.cta {
+  background-image: var(--grain-weave);
 }
 .films,
 .hero-steel {
@@ -4730,6 +4781,9 @@ html.motion .rain-name .rv:not(.rv--done) + .rain-num {
     --air: 20px;
     padding-top: 84px;
   }
+  .rain-head + .rain-scene {
+    padding-top: 52px;
+  }
   .rain-name {
     white-space: normal;
     text-wrap: balance;
@@ -4754,8 +4808,7 @@ html.motion .rain-name .rv:not(.rv--done) + .rain-num {
     width: fit-content;
   }
   .rain-title-water {
-    height: calc(var(--size) * 1.9);
-    margin-bottom: max(0px, calc(46svh - var(--size) * 1.9)); /* the rest is plain ground: less water to draw */
+    height: calc(var(--size) * 1.6);
   }
   .rain-facts {
     max-width: 40ch;
@@ -4795,12 +4848,20 @@ html.motion .rain-name .rv:not(.rv--done) + .rain-num {
     max-height: 120px;
   }
 
+  /* it follows another ivory section here: its heading stands on a band of the deep olive */
   .uc {
-    padding-block: 64px;
+    padding-block: 0 64px;
   }
   .uc-head {
     display: grid;
     gap: 14px;
+    margin: 0 calc(var(--margin) * -1) 32px;
+    padding: 60px var(--margin) 40px;
+    background: var(--grain-dark) var(--color-olive-deep);
+    color: var(--color-ivory);
+  }
+  .uc-head p {
+    color: inherit;
   }
   .uc-rack {
     --h: min(68vw, 460px);

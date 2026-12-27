@@ -27,7 +27,7 @@ export default function UpClose() {
       // on phones one stands open from the start: opening it in view would push the page down
       if (window.innerWidth < 900) setOpen(1);
     }, 100);
-    const off = onEnter(root.current!.querySelector(".uc-rack")!, -30, () => {
+    const off = onEnter(root.current!.querySelector(".uc-rack")!, window.innerWidth < 900 ? -6 : -30, () => {
       setSet(true);
       t = window.setTimeout(() => setOpen((o) => (o < 0 ? 1 : o)), 1500);
     });
