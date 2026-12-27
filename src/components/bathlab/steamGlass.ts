@@ -1,4 +1,4 @@
-import { fullTriangle, painter } from "@/lib/liveCanvas";
+import { fullTriangle, painters } from "@/lib/liveCanvas";
 
 /**
  * A steamed-up mirror. The steam is a mask (white: steamed over) that a hand
@@ -47,10 +47,10 @@ export interface Steam {
 }
 
 /** `crop` is the part of the photograph the mirror shows: x, y, width, height as shares. */
-export function createSteam(canvas: HTMLCanvasElement, photo: HTMLImageElement, crop: [number, number, number, number]): Steam | null {
+export async function createSteam(canvas: HTMLCanvasElement, photo: ImageBitmap, crop: [number, number, number, number]): Promise<Steam | null> {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
   if (!gl) return null;
-  const prog = painter(gl, VERT, FRAG);
+  const prog = (await painters(gl, [[VERT, FRAG]]))?.[0];
   if (!prog) return null;
   gl.useProgram(prog);
   fullTriangle(gl);

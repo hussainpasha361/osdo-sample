@@ -27,6 +27,8 @@ export function liveCanvas(
   let raf = 0;
   let last = 0;
   let slow = 0;
+  // phones: every other frame is plenty for water, and leaves scrolling its share
+  const gap = window.matchMedia("(max-width: 899px), (pointer: coarse)").matches ? 24 : 0;
   const size = () => {
     const w = box.clientWidth;
     const h = box.clientHeight;
@@ -37,8 +39,12 @@ export function liveCanvas(
   };
   const frame = (t: number) => {
     raf = 0;
+    if (last && t - last < gap) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     const dt = last ? t - last : 16;
-    if (last && dt > 26) slow++;
+    if (last && dt > 26 + gap) slow++;
     else slow = Math.max(0, slow - 0.25);
     if (slow > 8 && scale > 0.4) {
       scale *= 0.8;
@@ -88,26 +94,50 @@ export function liveCanvas(
 
 type GL = WebGLRenderingContext | WebGL2RenderingContext;
 
-/** A program that paints the whole canvas with one fragment shader; null if it can't be made. */
-export function painter(gl: GL, vert: string, frag: string): WebGLProgram | null {
-  const prog = gl.createProgram();
-  if (!prog) return null;
-  for (const [type, src] of [
-    [gl.VERTEX_SHADER, vert],
-    [gl.FRAGMENT_SHADER, frag],
-  ] as const) {
-    const s = gl.createShader(type)!;
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    gl.attachShader(prog, s);
+/**
+ * Programs that each paint the whole canvas with one fragment shader; null if
+ * they can't be made. The graphics driver compiles them on its own while the
+ * page carries on: asking for the result straight away would hold it still.
+ */
+export async function painters(gl: GL, list: [vert: string, frag: string][]): Promise<WebGLProgram[] | null> {
+  const later = gl.getExtension("KHR_parallel_shader_compile");
+  const progs = list.map(([vert, frag]) => {
+    const prog = gl.createProgram()!;
+    for (const [type, src] of [
+      [gl.VERTEX_SHADER, vert],
+      [gl.FRAGMENT_SHADER, frag],
+    ] as const) {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      gl.attachShader(prog, s);
+    }
+    gl.bindAttribLocation(prog, 0, "p");
+    gl.linkProgram(prog);
+    return prog;
+  });
+  for (const p of progs) {
+    while (later && !gl.isContextLost() && !gl.getProgramParameter(p, later.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 30));
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      gl.getAttachedShaders(p)?.forEach((s) => gl.getShaderInfoLog(s) && console.warn(gl.getShaderInfoLog(s)));
+      return null;
+    }
   }
-  gl.bindAttribLocation(prog, 0, "p");
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-    gl.getAttachedShaders(prog)?.forEach((s) => gl.getShaderInfoLog(s) && console.warn(gl.getShaderInfoLog(s)));
+  return progs;
+}
+
+/**
+ * A photograph ready for drawing, unpacked and resized away from the page:
+ * drawing an <img> straight into a canvas unpacks the full file on the spot.
+ */
+export async function unpacked(src: string, wide: number): Promise<ImageBitmap | null> {
+  try {
+    // asked for as an <img> would, so it is the very file already in the cache (and keeps its transparency)
+    const blob = await (await fetch(src, { headers: { Accept: "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8" } })).blob();
+    return await createImageBitmap(blob, { resizeWidth: wide, resizeQuality: "medium" });
+  } catch {
     return null;
   }
-  return prog;
 }
 
 /** One triangle that covers the canvas, on attribute 0. */

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { OSDO } from "@/lib/palette";
-import { gsap, ScrollTrigger, useGSAP, motionOK, follow } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP, motionOK, liteMotion, follow } from "@/lib/gsap";
 import { RevealText } from "@/components/motion/Reveal";
 import { approach } from "@/content/approach";
 
@@ -347,10 +347,25 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
     render(state.p);
     if (!motionOK()) return;
     const el = root.current!;
+    // phones redraw it every other frame: some fifty lines move at once, and the
+    // finger comes first
+    const gap = liteMotion() ? 26 : 0;
+    let drawn = 0;
+    let owed = 0;
+    const draw = () => {
+      const now = performance.now();
+      clearTimeout(owed);
+      if (now - drawn < gap) {
+        owed = window.setTimeout(draw, gap);
+        return;
+      }
+      drawn = now;
+      render(state.p);
+    };
     const tween = gsap.to(state, {
       p: 1,
       ease: "none",
-      onUpdate: () => render(state.p),
+      onUpdate: draw,
       scrollTrigger: { trigger: el.querySelector(".pts-track"), start: "top top", end: "bottom bottom", scrub: follow() },
     });
     track.current = tween.scrollTrigger ?? null;
@@ -358,6 +373,7 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
     return () => {
       track.current = null;
       setCanJump(false);
+      clearTimeout(owed);
       tween.scrollTrigger?.kill();
       tween.kill();
     };

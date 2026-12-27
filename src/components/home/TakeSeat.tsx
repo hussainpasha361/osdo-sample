@@ -5,7 +5,7 @@ import { Link } from "@/components/layout/PageTransition";
 import FadeImage from "@/components/media/FadeImage";
 import { RevealText } from "@/components/motion/Reveal";
 import { gsap, motionOK } from "@/lib/gsap";
-import { onEnter } from "@/lib/onEnter";
+import { prepare } from "@/lib/quiet";
 import { seatPlaces } from "@/content/seats";
 import SeatPlan from "./SeatPlan";
 
@@ -14,8 +14,8 @@ const seats = seatPlaces.flatMap((p) => p.seats.map((s) => ({ ...s, place: p.tit
 /**
  * Take a seat: a restaurant is judged from its tables. Six of them, three at
  * KAALIYAS and three at Bella, drawn as plan symbols; choose one and the room
- * is seen from that chair. Moving the pointer over the view looks around.
- * Laptop and desktop.
+ * is seen from that chair. Moving the pointer over the view, or a finger
+ * sideways across it, looks around.
  */
 export default function TakeSeat() {
   const root = useRef<HTMLElement>(null);
@@ -38,9 +38,9 @@ export default function TakeSeat() {
   };
 
   useEffect(() => {
-    if (!window.matchMedia("(min-width: 900px)").matches) return;
-    const a = onEnter(root.current!, 120, () => setNear(1));
-    const b = onEnter(root.current!, 10, () => setNear(2));
+    const a = prepare(root.current!, () => setNear((n) => Math.max(n, 1)), 100);
+    // the other five views, once the first is in and nobody is moving
+    const b = prepare(root.current!, () => setNear(2), -60, 60);
     const ro = new ResizeObserver(() => seats.forEach((s, i) => place(i, i === shown.current ? look.current : s.look, 0)));
     ro.observe(stage.current!);
     return () => {
@@ -91,16 +91,17 @@ export default function TakeSeat() {
         className="seat-stage"
         data-cursor="Look around"
         onPointerMove={(e) => {
-          if (e.pointerType === "touch") return;
           const r = e.currentTarget.getBoundingClientRect();
-          look.current = ((e.clientX - r.left) / r.width - 0.5) * 1.15 + 0.5;
-          place(shown.current, look.current, 1.1);
+          // a finger drags the room along; a pointer looks where it points
+          if (e.pointerType === "touch") look.current = Math.min(1, Math.max(0, look.current - e.movementX / r.width));
+          else look.current = ((e.clientX - r.left) / r.width - 0.5) * 1.15 + 0.5;
+          place(shown.current, look.current, e.pointerType === "touch" ? 0.35 : 1.1);
         }}
       >
         {seats.map((s, i) => (
           <div key={s.name} className="seat-view" style={{ zIndex: i ? 0 : 1 }} aria-hidden={at !== i}>
             <div ref={(el) => void (views.current[i] = el)} style={{ ["--ar" as string]: (s.photo.width / s.photo.height).toFixed(4) }}>
-              {near > (i ? 1 : 0) ? <FadeImage src={s.photo.src} alt={at === i ? s.photo.alt : ""} fill loading="eager" sizes="95vw" /> : null}
+              {near > (i ? 1 : 0) ? <FadeImage src={s.photo.src} alt={at === i ? s.photo.alt : ""} fill loading="eager" sizes="(min-width: 900px) 95vw, 110vw" /> : null}
             </div>
           </div>
         ))}

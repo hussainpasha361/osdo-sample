@@ -1,5 +1,5 @@
-import { fullTriangle, painter } from "@/lib/liveCanvas";
-import { plainTexture, QUAD, ripples } from "@/lib/ripples";
+import { fullTriangle, painters } from "@/lib/liveCanvas";
+import { plainTexture, QUAD, ripples, STEP } from "@/lib/ripples";
 
 /**
  * Water over a tiled floor: the floor is seen bent through the moving surface
@@ -40,23 +40,25 @@ export interface Pool {
   destroy(): void;
 }
 
-export function createPool(canvas: HTMLCanvasElement, floor: (w: number, h: number) => HTMLCanvasElement): Pool | null {
+export async function createPool(canvas: HTMLCanvasElement, floor: (w: number, h: number) => HTMLCanvasElement): Promise<Pool | null> {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
-  const water = gl && ripples(gl);
-  const show = gl && painter(gl, QUAD, FRAG);
-  if (!gl || !water || !show) return null;
+  const made = gl?.getExtension("EXT_color_buffer_float") ? await painters(gl, [[QUAD, STEP], [QUAD, FRAG]]) : null; // prettier-ignore
+  if (!gl || !made) return null;
+  const [step, show] = made;
+  const water = ripples(gl, step);
   fullTriangle(gl);
   const b = (n: string) => gl.getUniformLocation(show, n);
   const vR = b("R"), vG = b("G"), vt = b("t"); // prettier-ignore
   gl.useProgram(show);
   gl.uniform1i(b("T"), 1);
-  const GX = 300;
+  let GX = 300;
   let GY = 0;
   let tiles: WebGLTexture | null = null;
   let ratio = 0;
   let size: [number, number] = [1, 1];
   const build = (w: number, h: number) => {
     if (tiles) gl.deleteTexture(tiles);
+    GX = w < 760 ? 180 : 300;
     GY = Math.round((GX * h) / w);
     water.build(GX, GY);
     gl.activeTexture(gl.TEXTURE1);

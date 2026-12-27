@@ -6,6 +6,7 @@ import FadeImage from "@/components/media/FadeImage";
 import { RevealText } from "@/components/motion/Reveal";
 import { surfaces } from "@/content/surfaces";
 import { onEnter } from "@/lib/onEnter";
+import { prepare } from "@/lib/quiet";
 
 /**
  * Up close: five surfaces from OSDO's own rooms, side by side like samples on a
@@ -21,8 +22,11 @@ export default function UpClose() {
 
   useEffect(() => {
     let t = 0;
-    if (!window.matchMedia("(min-width: 900px)").matches) return;
-    const early = onEnter(root.current!, 200, () => setNear(true));
+    const early = prepare(root.current!, () => {
+      setNear(true);
+      // on phones one stands open from the start: opening it in view would push the page down
+      if (window.innerWidth < 900) setOpen(1);
+    }, 100);
     const off = onEnter(root.current!.querySelector(".uc-rack")!, -30, () => {
       setSet(true);
       t = window.setTimeout(() => setOpen((o) => (o < 0 ? 1 : o)), 1500);
@@ -40,7 +44,7 @@ export default function UpClose() {
         <RevealText as="h2" id="uc-title" className="t-xxl" text={["Up close"]} />
         <p className="t-m">Surfaces from OSDO&apos;s projects and its own office. Each one draws back to its room.</p>
       </div>
-      <ul className={`uc-rack ${set ? "is-set" : ""}`}>
+      <ul className={`uc-rack ${set ? "is-set" : ""} ${open < 0 ? "uc-rack--rest" : ""}`}>
         {surfaces.map((s, i) => {
           const ar = s.photo.width / s.photo.height;
           return (
@@ -72,7 +76,7 @@ export default function UpClose() {
                       ["--fy" as string]: 0.5 - (s.focus ?? 0.5),
                     }}
                   >
-                    {near ? <FadeImage src={s.photo.src} alt="" fill loading="eager" sizes={ar > 1 ? "110vw" : "80vw"} /> : null}
+                    {near ? <FadeImage src={s.photo.src} alt="" fill loading="eager" sizes={ar > 1 ? "(min-width: 900px) 110vw, 120vw" : "(min-width: 900px) 80vw, 100vw"} /> : null}
                   </span>
                 </span>
                 <span className="uc-cap">

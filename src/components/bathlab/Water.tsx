@@ -2,22 +2,19 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { onEnter } from "@/lib/onEnter";
+import { prepare } from "@/lib/quiet";
 
 const Scene = dynamic(() => import("./WaterScene"), { ssr: false });
 
 /**
  * Then fill it: straight after the wall you tile yourself, a tiled floor under
- * clear water that answers the hand. Laptop and desktop; without the live
- * water the strip shows still tiles.
+ * clear water that answers the hand. Without the live water the strip shows
+ * still tiles.
  */
 export default function Water() {
   const root = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
-  useEffect(() => {
-    if (!window.matchMedia("(min-width: 900px)").matches) return;
-    return onEnter(root.current!, 180, () => setNear(true));
-  }, []);
+  useEffect(() => prepare(root.current!, () => setNear(true)), []);
   return (
     <section ref={root} className="blwt" aria-labelledby="blwt-title">
       <div className="bl-wrap blwt-head">

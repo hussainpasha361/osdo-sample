@@ -1,5 +1,5 @@
-import { fullTriangle, painter } from "@/lib/liveCanvas";
-import { plainTexture, QUAD, ripples } from "@/lib/ripples";
+import { fullTriangle, painters } from "@/lib/liveCanvas";
+import { plainTexture, QUAD, ripples, STEP } from "@/lib/ripples";
 
 /**
  * Ground after rain, seen from standing height: a thin sheet of water that
@@ -52,11 +52,12 @@ export interface WetGround {
   destroy(): void;
 }
 
-export function createWetGround(canvas: HTMLCanvasElement): WetGround | null {
+export async function createWetGround(canvas: HTMLCanvasElement): Promise<WetGround | null> {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: true, powerPreference: "high-performance" });
-  const water = gl && ripples(gl);
-  const show = gl && painter(gl, QUAD, FRAG);
-  if (!gl || !water || !show) return null;
+  const made = gl?.getExtension("EXT_color_buffer_float") ? await painters(gl, [[QUAD, STEP], [QUAD, FRAG]]) : null; // prettier-ignore
+  if (!gl || !made) return null;
+  const [step, show] = made;
+  const water = ripples(gl, step);
   fullTriangle(gl);
   const b = (n: string) => gl.getUniformLocation(show, n);
   const vR = b("R"), vG = b("G"), vW = b("W"), vt = b("t"), vM = b("M"), vE = b("E"), vP = b("P"), vB = b("B"); // prettier-ignore
@@ -89,7 +90,9 @@ export function createWetGround(canvas: HTMLCanvasElement): WetGround | null {
       if (Math.abs(w / h - ratio) < 0.01) return;
       ratio = w / h;
       world = [ratio / HZ, deep];
-      grid = [460, Math.round((460 * world[1]) / world[0])];
+      // a phone's strip is a third as wide: fewer points, the same size of ripple
+      const n = w < 760 ? 230 : 460;
+      grid = [n, Math.round((n * world[1]) / world[0])];
       water.build(grid[0], grid[1]);
     },
     mirror(c, m) {
@@ -106,7 +109,7 @@ export function createWetGround(canvas: HTMLCanvasElement): WetGround | null {
     touch(x0, y0, x1, y1, force, r) {
       const [a, c] = on(x0, y0);
       const [d, e] = on(x1, y1);
-      water.touch(a, c, d, e, force, r);
+      water.touch(a, c, d, e, force, grid[0] < 460 ? (r ?? 7) * 0.7 : r);
     },
     draw(dt, now) {
       water.run(dt);

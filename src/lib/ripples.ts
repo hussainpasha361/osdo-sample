@@ -1,5 +1,3 @@
-import { painter } from "@/lib/liveCanvas";
-
 /**
  * The surface of water, shared by BathLab's pool and OSDO's wet ground. It is
  * a real height field (each point is pulled towards its neighbours), so
@@ -7,7 +5,7 @@ import { painter } from "@/lib/liveCanvas";
  * channel of `texture()`.
  */
 export const QUAD = "#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-const STEP = `#version 300 es
+export const STEP = `#version 300 es
 precision highp float;
 uniform sampler2D S; uniform vec2 G; uniform vec4 D; uniform vec2 F; out vec4 o;
 void main(){
@@ -20,9 +18,8 @@ void main(){
   o=vec4(s,0.,1.);
 }`;
 
-export function ripples(gl: WebGL2RenderingContext) {
-  const step = gl.getExtension("EXT_color_buffer_float") ? painter(gl, QUAD, STEP) : null;
-  if (!step) return null;
+/** `step` is the compiled STEP program; needs EXT_color_buffer_float. */
+export function ripples(gl: WebGL2RenderingContext, step: WebGLProgram) {
   gl.getExtension("OES_texture_float_linear");
   const a = (n: string) => gl.getUniformLocation(step, n);
   const sG = a("G"), sD = a("D"), sF = a("F"); // prettier-ignore

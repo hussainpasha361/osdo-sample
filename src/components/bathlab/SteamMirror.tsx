@@ -5,22 +5,18 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import Note from "./Note";
 import { mirror } from "@/content/bathlab";
-import { onEnter } from "@/lib/onEnter";
+import { prepare } from "@/lib/quiet";
 
 const Scene = dynamic(() => import("./MirrorScene"), { ssr: false });
 
 /**
  * Wipe the mirror: a steamed-up bathroom mirror with one of BathLab's design
- * concepts in it. Laptop and desktop; without the live steam the concept is
- * simply shown.
+ * concepts in it. Without the live steam the concept is simply shown.
  */
 export default function SteamMirror() {
   const root = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
-  useEffect(() => {
-    if (!window.matchMedia("(min-width: 900px)").matches) return;
-    return onEnter(root.current!, 180, () => setNear(true));
-  }, []);
+  useEffect(() => prepare(root.current!, () => setNear(true)), []);
   const [x, y, w, h] = mirror.crop;
   return (
     <section ref={root} className="blsm" aria-labelledby="blsm-title">

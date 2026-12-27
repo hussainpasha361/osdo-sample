@@ -15,10 +15,11 @@ export default function WaterScene() {
     const font = `${getComputedStyle(c).getPropertyValue("--bl-display") || "Impact"}, Impact, sans-serif`;
     let gone = false;
     let stop = () => {};
-    document.fonts.load(`400 200px ${font}`, "BathLab").catch(() => {}).then(() => {
+    document.fonts.load(`400 200px ${font}`, "BathLab").catch(() => {}).then(async () => {
       if (gone) return;
-      const pool = createPool(c, (w, h) => tiledFloor(w, h, "BathLab", font));
+      const pool = await createPool(c, (w, h) => tiledFloor(w, h, "BathLab", font));
       if (!pool) return;
+      if (gone) return pool.destroy();
       let at: [number, number] | null = null;
       let quiet = 0;
       const live = liveCanvas(c, box, {

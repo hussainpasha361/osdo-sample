@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motionOK } from "@/lib/gsap";
-import { liveCanvas } from "@/lib/liveCanvas";
+import { liveCanvas, unpacked } from "@/lib/liveCanvas";
 import { createSteam } from "./steamGlass";
 
 type Drip = { x: number; y: number; v: number; end: number; r: number };
@@ -18,14 +18,14 @@ export default function MirrorScene({ src, crop }: { src: string; crop: [number,
     const c = ref.current!;
     const box = c.parentElement!;
     const still = !motionOK();
-    const photo = new window.Image();
     let stop = () => {};
     let gone = false;
-    photo.src = src;
-    photo.decode().then(() => {
-      if (gone) return;
-      const steam = createSteam(c, photo, crop);
+    unpacked(src, window.innerWidth < 900 ? 1024 : 1800).then(async (photo) => {
+      if (gone || !photo) return;
+      const steam = await createSteam(c, photo, crop);
+      photo.close();
       if (!steam) return;
+      if (gone) return steam.destroy();
       const drips: Drip[] = [];
       let from: [number, number] | null = null;
       let run = 0;
@@ -101,7 +101,7 @@ export default function MirrorScene({ src, crop }: { src: string; crop: [number,
         live.destroy();
         steam.destroy();
       };
-    }, () => {});
+    });
     return () => {
       gone = true;
       stop();

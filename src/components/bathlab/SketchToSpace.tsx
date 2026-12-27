@@ -31,10 +31,9 @@ export default function SketchToSpace() {
           scrollTrigger: {
             trigger: el,
             start: "top top",
-            end: () => `+=${window.innerHeight * 1.6}`,
-            pin: el.querySelector(".bls-pin"),
+            // held by CSS (position: sticky), not by script: it stays put under a finger
+            end: "bottom bottom",
             scrub: follow(),
-            invalidateOnRefresh: true,
           },
         })
         .fromTo(render, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 1 }, 0)
