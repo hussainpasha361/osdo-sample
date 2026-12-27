@@ -18,12 +18,19 @@ const SHOWN: Record<string, string[]> = {
   "residential-transformation": ["06-renovated-entrance.webp"],
 };
 
+/** The second photograph, chosen by hand where the next in line looks too much like the first. */
+const SIDE: Record<string, { file: string; focus: string }> = {
+  "bella-pizzeria": { file: "sign-detail.webp", focus: "40% 50%" },
+};
+
 function picks(p: Project): M[] {
   const skip = SHOWN[p.slug] ?? [];
   const pool = (p.transformation ? p.transformation.after : p.media).filter(
     (m) => m.kind === "image" && m !== p.cover && m.role !== "plan" && !skip.some((s) => (m as { src: string }).src.endsWith(s))
   );
-  return pool.slice(0, 2);
+  const side = SIDE[p.slug];
+  const own = side && pool.find((m) => (m as { src: string }).src.endsWith(side.file));
+  return own ? [pool[0], { ...own, focus: side.focus }] : pool.slice(0, 2);
 }
 
 export default function EditorialProjects() {
@@ -60,7 +67,8 @@ export default function EditorialProjects() {
                   <div className="ed-side">
                     <span className="ex-flute ex-flute--side" aria-hidden="true" />
                     <ClipReveal drift={3}>
-                      <Media media={b} ratio="4 / 5" sizes="(min-width: 768px) 25vw, 50vw" />
+                      {/* a wide photograph in this tall frame shows about half its width, so ask for twice the size */}
+                      <Media media={b} ratio="4 / 5" sizes={b.width > b.height ? "(min-width: 768px) 48vw, 95vw" : "(min-width: 768px) 25vw, 50vw"} />
                     </ClipReveal>
                   </div>
                 ) : null}
