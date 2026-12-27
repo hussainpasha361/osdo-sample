@@ -44,9 +44,9 @@ function quiet(fn: () => void) {
 /**
  * Runs `fn` once for `el`: in the first quiet moment once it is within a few
  * screens, or at the latest when it is `last` percent of a screen away.
- * Returns a way to cancel.
+ * With `both`, coming back up to it counts too. Returns a way to cancel.
  */
-export function prepare(el: Element, fn: () => void, last = 60, first = 350) {
+export function prepare(el: Element, fn: () => void, last = 60, first = 350, both = false) {
   let done = false;
   let drop = () => {};
   const go = () => {
@@ -55,8 +55,8 @@ export function prepare(el: Element, fn: () => void, last = 60, first = 350) {
     stop();
     fn();
   };
-  const early = onEnter(el, first, () => (drop = quiet(go)));
-  const late = onEnter(el, last, go);
+  const early = onEnter(el, first, () => (drop = quiet(go)), both ? first : 0);
+  const late = onEnter(el, last, go, both ? last : 0);
   const stop = () => {
     early();
     late();

@@ -23,7 +23,7 @@ export default function WetScene({ fade = false, dry = 1 }: WetLook) {
   useEffect(() => {
     const c = ref.current!;
     const box = c.parentElement!;
-    const section = box.closest<HTMLElement>("section, footer")!;
+    const section = box.closest<HTMLElement>("[data-wet], section, footer")!;
     const all = [...section.querySelectorAll("img")].filter((p) => !box.contains(p));
     const word = section.querySelector<SVGSVGElement>(".footer-word");
     const still = !motionOK();
@@ -64,7 +64,7 @@ export default function WetScene({ fade = false, dry = 1 }: WetLook) {
           unpacked(mine.src, Math.min(Math.round(p.offsetWidth * 1.5) || 480, small ? 480 : 800)).then((b) => {
             if (gone || !b) return;
             mine.pic = b;
-            key = "";
+            key = still ? null : ""; // still water is painted once, at once
             live.wake();
           });
         });

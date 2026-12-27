@@ -311,9 +311,6 @@ html.motion .clip--pending {
 .media:not([data-fill]) {
   max-width: calc((100svh - var(--nav-h) - 72px) * var(--ar, 1));
 }
-.ed-item--flip .ed-main .media {
-  margin-left: auto;
-}
 .media > img,
 .media > video {
   width: 100%;
@@ -3744,14 +3741,6 @@ html:has(.pv[open]) {
   }
 }
 
-/* Office motifs behind exhibition compositions */
-.ex-item {
-  isolation: isolate;
-}
-.ex-link.relative,
-.ex-item .relative {
-  isolation: isolate;
-}
 /* steel-grid boxes, like the studio's shelving */
 .ex-grid {
   position: absolute;
@@ -3768,46 +3757,8 @@ html:has(.pv[open]) {
   right: -7%;
   bottom: -7%;
 }
-.ex-grid--tl {
-  left: -7%;
-  top: -7%;
-  right: 9%;
-  bottom: 9%;
-}
-.ex-grid--tr {
-  left: 12%;
-  top: -10%;
-  right: -4%;
-  bottom: 18%;
-  background-size: 25% 100%, 100% 33.333%;
-}
-/* fluted panel: vertical lines in timber */
-.ex-flute {
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  background: repeating-linear-gradient(90deg, rgb(164 119 73 / 0.85) 0 1.5px, transparent 1.5px 9px);
-  transform-origin: top;
-}
-.ex-flute--left {
-  left: -64px;
-  top: -6%;
-  width: 52px;
-  height: 78%;
-}
-.ex-flute--side {
-  left: -44px;
-  top: 12%;
-  width: 36px;
-  height: 66%;
-}
 @media (max-width: 767px) {
-  .ex-flute--side {
-    left: -16px;
-    width: 11px;
-  }
-  .ex-grid--br,
-  .ex-grid--tl {
+  .ex-grid--br {
     inset: 6% -4% -4% 6%;
   }
 }
@@ -3820,41 +3771,9 @@ html:has(.pv[open]) {
   color: var(--color-orange);
   font-variant-numeric: tabular-nums;
 }
-.ed-main,
-.ed-side {
-  position: relative;
-  isolation: isolate;
-}
-.ed-main .cmark {
-  z-index: 2;
-}
-@media (hover: hover) {
-  .ed-link:hover .cmark i,
-  .ed-link:focus-visible .cmark i {
-    transform: scale(1);
-  }
-  .ed-link:hover .ed-title {
-    color: var(--color-orange-ink);
-  }
-}
-.ed-title {
-  transition: color 0.3s;
-}
-.ed-cap .ex-num {
-  margin-bottom: 10px;
-}
 .cat-cta-link {
   position: relative;
   isolation: isolate;
-}
-.cat-cta-flute {
-  position: static;
-  z-index: auto;
-  align-self: stretch;
-  width: 40px;
-  flex: none;
-  transform: scaleY(0.6);
-  transition: transform 0.7s var(--ease-out-expo);
 }
 .cat-cta-count {
   font-family: var(--font-display);
@@ -3879,148 +3798,9 @@ html:has(.pv[open]) {
   .cat-cta-link:hover::after {
     transform: scaleX(1);
   }
-  .cat-cta-link:hover .cat-cta-flute {
-    transform: scaleY(1);
-  }
   .cat-cta-link:hover .cat-cta-arrow {
     background: var(--color-orange);
     color: var(--color-charcoal);
-  }
-}
-
-/* Editorial project previews */
-.ed {
-  padding-bottom: var(--section);
-}
-.ed-head {
-  margin-bottom: clamp(24px, 3vw, 40px);
-}
-.ed-list {
-  display: grid;
-  gap: clamp(64px, 9vw, 150px);
-}
-.ed-link {
-  row-gap: 18px;
-  align-items: end;
-}
-.ed-main {
-  grid-column: 1 / span 7;
-}
-.ed-side {
-  grid-column: 8 / span 3;
-  align-self: start;
-}
-.ed-cap {
-  grid-column: 8 / span 5;
-  display: grid;
-  gap: 4px;
-  align-content: end;
-}
-.ed-side + .ed-cap {
-  grid-column: 11 / span 2;
-}
-.ed-item--flip .ed-main {
-  grid-column: 6 / span 7;
-  grid-row: 1;
-}
-.ed-item--flip .ed-side {
-  grid-column: 3 / span 3;
-  grid-row: 1;
-}
-.ed-item--flip .ed-cap,
-.ed-item--flip .ed-side + .ed-cap {
-  grid-column: 1 / span 2;
-  grid-row: 1;
-}
-.ed-title {
-  margin-top: 6px;
-}
-@media (max-width: 1100px) {
-  .ed-side + .ed-cap,
-  .ed-item--flip .ed-side + .ed-cap {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
-}
-@media (max-width: 767px) {
-  .ed-main,
-  .ed-item--flip .ed-main {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
-  .ed-side,
-  .ed-item--flip .ed-side {
-    grid-column: 1 / span 3;
-    grid-row: auto;
-  }
-  .ed-cap,
-  .ed-side + .ed-cap,
-  .ed-item--flip .ed-cap,
-  .ed-item--flip .ed-side + .ed-cap {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
-}
-
-/* From tablet up, the photographs set the row. A photograph is never taller than
-   the screen, so on a wide, short laptop an upright one is much narrower than
-   seven columns: its track shrinks with it and the pair stays together, with no
-   bare grid between. The text takes what is left, always with room for its title
-   and for the fluted panel, which stands in the gap between text and pictures. */
-@media (min-width: 768px) {
-  .ed-link {
-    --ed-gap: 52px;
-    --ed-col: calc((100% - 11 * var(--gutter)) / 12);
-    --ed-side: calc(var(--ed-col) * 3 + var(--gutter) * 2);
-    --ed-text: 0px;
-    --ed-photo: min(
-      calc(var(--ed-col) * 7 + var(--gutter) * 6),
-      calc((100svh - var(--nav-h) - 72px) * var(--ed-ar)),
-      calc(100% - var(--ed-side) - var(--ed-text) - var(--ed-gap) - var(--gutter))
-    );
-    column-gap: 0;
-    grid-template-columns: var(--ed-photo) var(--gutter) var(--ed-side) var(--ed-gap) minmax(0, 1fr);
-  }
-  .ed-item--flip .ed-link {
-    grid-template-columns: minmax(0, 1fr) var(--ed-gap) var(--ed-side) var(--gutter) var(--ed-photo);
-  }
-  .ed-main {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .ed-side {
-    grid-column: 3;
-    grid-row: 1;
-  }
-  .ed-item--flip .ed-main {
-    grid-column: 5;
-  }
-  .ed-item--flip .ed-side {
-    grid-column: 3;
-  }
-  /* the shelving frame shows along one edge only, never through the row */
-  .ed-main .ex-grid--br {
-    right: 0;
-  }
-  .ed-main .ex-grid--tl {
-    left: 0;
-  }
-  .ed-item:not(.ed-item--flip) .ex-flute--side {
-    left: auto;
-    right: -44px;
-  }
-}
-@media (min-width: 1101px) {
-  .ed-link {
-    --ed-text: clamp(210px, 17vw, 320px);
-  }
-  .ed-side + .ed-cap {
-    grid-column: 5;
-    grid-row: 1;
-  }
-  .ed-item--flip .ed-side + .ed-cap {
-    grid-column: 1;
-    grid-row: 1;
   }
 }
 
@@ -4697,71 +4477,134 @@ html.motion .is-set .uc-window {
 }
 
 /* =====================================================================
-   After the rain (work/AfterRain.tsx)
+   The project catalogue, after the rain (home/ProjectCatalogue.tsx)
    ===================================================================== */
 .rain {
-  --rh: clamp(500px, calc(100vh - var(--nav-h) - 14px), 1000px);
-  --ph: min(calc(var(--rh) * 0.57), calc((100vw - 2 * var(--margin) - 1.6vw) / 2 / 1.153));
+  --wet: var(--color-olive-deep);
   display: block;
   position: relative;
+  overflow: clip;
   background: var(--color-olive-deep);
   color: var(--color-ivory);
+}
+.rain-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px clamp(28px, 3vw, 56px);
+  padding-top: clamp(72px, 9vw, 150px);
+}
+.rain-head p {
+  max-width: 32ch;
+  text-wrap: balance;
+}
+/* a project's two photographs share one height; it gives way on a narrow screen so that both fit */
+.rain-scene {
+  --rh: clamp(480px, calc(100vh - var(--nav-h) - 14px), 1000px);
+  --share: 0.54;
+  --beside: clamp(300px, 26vw, 560px); /* kept clear for the words */
+  --ph: min(calc(var(--rh) * var(--share)), calc((100vw - 2 * var(--margin) - 1.6vw - var(--beside)) / var(--sum)));
+  padding-top: clamp(36px, 4.6vw, 84px);
+}
+.rain-scene--main {
+  --share: 0.58;
+  --beside: 0px;
 }
 .rain-front,
 .rain-still {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 1.6vw;
+  padding-inline: var(--margin);
 }
-.rain-front {
-  padding-top: calc(var(--nav-h) + 14px);
+.rain-scene:nth-of-type(even) .rain-front,
+.rain-scene:nth-of-type(even) .rain-still {
+  justify-content: flex-start;
 }
 .rain-pic {
   position: relative;
   display: block;
   height: var(--ph);
-  aspect-ratio: 1.153;
+  aspect-ratio: var(--ar);
   overflow: hidden;
 }
 .rain-pic img {
   object-fit: cover;
 }
-.rain-front .rain-pic:focus-visible {
-  outline: 3px solid var(--color-ivory);
-  outline-offset: -6px;
-}
 .rain-water {
-  position: relative;
-  height: calc(var(--rh) * 0.43);
-  overflow: hidden;
-  background: #23261c;
+  height: calc(var(--ph) * 0.68);
 }
+/* the reflection until the live water is there, and wherever it can't be */
 .rain-still {
-  opacity: 0.55;
+  opacity: 0.5;
   transform: scaleY(-1);
+  mask-image: linear-gradient(transparent 35%, #000);
+  transition: opacity 0.9s ease;
 }
-.rain-water::after {
-  content: "";
-  position: absolute;
-  inset: 45% 0 0;
-  background: linear-gradient(rgb(26 27 24 / 0), rgb(26 27 24 / 0.5) 60%, rgb(26 27 24 / 0.62));
-  pointer-events: none;
+.rain-water:has(canvas.is-on) .rain-still {
+  opacity: 0;
 }
 .rain-copy {
   z-index: 1;
   position: absolute;
   left: var(--margin);
   right: var(--margin);
-  bottom: clamp(18px, 2vw, 34px);
+  bottom: clamp(12px, 1.4vw, 24px);
   display: flex;
   align-items: end;
   gap: clamp(28px, 3vw, 56px);
   pointer-events: none;
 }
-.rain-copy p {
-  padding-bottom: 0.5em;
-  max-width: 32ch;
+.rain-copy a {
+  pointer-events: auto;
+}
+@media (min-width: 900px) {
+  /* the three smaller projects: the words stand in the clear water beside the photographs */
+  .rain-scene:not(.rain-scene--main) .rain-copy {
+    display: grid;
+    gap: 14px;
+    right: auto;
+    width: calc(100vw - 2 * var(--margin) - 1.6vw - var(--ph) * var(--sum) - 3vw);
+    max-width: 560px;
+  }
+  .rain-scene:not(.rain-scene--main):nth-of-type(even) .rain-copy {
+    left: calc(var(--margin) + 1.6vw + var(--ph) * var(--sum) + 3vw);
+  }
+}
+.rain-name {
   text-wrap: balance;
+}
+.rain-num {
+  margin-left: 0.5em;
+  font-size: clamp(14px, 1.3vw, 20px);
+  font-weight: 400;
+  line-height: 0;
+  letter-spacing: -0.02em;
+  color: var(--color-orange-soft);
+}
+.rain-facts {
+  display: grid;
+  gap: 2px;
+  max-width: 38ch;
+  text-wrap: balance;
+}
+.rain-flag {
+  color: var(--color-orange-soft);
+}
+.rain .cat-cta {
+  padding-block: clamp(48px, 6vw, 96px) clamp(56px, 7vw, 110px);
+}
+.rain .cat-cta-link {
+  border-top-color: var(--color-ivory);
+  border-bottom-color: rgb(234 230 219 / 0.3);
+}
+.rain .cat-cta-count {
+  color: var(--color-orange-soft);
+}
+.rain .cat-cta-arrow {
+  background: var(--color-ivory);
+  color: var(--color-olive-deep);
 }
 
 /* =====================================================================
@@ -4786,9 +4629,6 @@ html.motion .is-set .uc-window {
 }
 .wet canvas.is-on {
   opacity: 1;
-}
-.rain + .cat {
-  margin-top: clamp(40px, 5vw, 88px);
 }
 .office:has(.office-floor),
 .bli {
@@ -4832,11 +4672,9 @@ html.motion .is-set .uc-window {
    The same pieces on phones and small tablets
    ===================================================================== */
 @media (max-width: 899px) {
-  .rain {
+  .rain-scene {
     --ph: calc((100vw - 2 * var(--margin) - 8px) / 2 * 1.32);
-  }
-  .rain-front {
-    padding-top: clamp(28px, 8vw, 56px);
+    padding-top: 28px;
   }
   .rain-front,
   .rain-still {
@@ -4847,15 +4685,20 @@ html.motion .is-set .uc-window {
     width: calc((100vw - 2 * var(--margin) - 8px) / 2);
   }
   .rain-water {
-    height: calc(var(--ph) + 40px);
+    height: calc(var(--ph) + 24px);
   }
   .rain-copy {
     display: grid;
     gap: 8px;
-    bottom: 24px;
+    bottom: 12px;
   }
-  .rain-copy p {
-    padding-bottom: 0;
+  /* the words lie over the reflection here: it sinks a little deeper beneath them */
+  .rain-water::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(72 81 58 / 0) 22%, rgb(72 81 58 / 0.72) 52%, var(--color-olive-deep) 88%);
+    pointer-events: none;
   }
 
   .seat {
