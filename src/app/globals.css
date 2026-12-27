@@ -2381,6 +2381,7 @@ section[id] {
     gap: 0;
   }
   .films-stage {
+    align-self: stretch;
     margin: 34px calc(var(--margin) * -1) 0;
   }
   .films-stage::after {
