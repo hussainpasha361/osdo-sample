@@ -61,7 +61,7 @@ export default function BathLabIntro() {
           <span className="bli-cap t-note" aria-hidden="true">Design concept</span>
         </Link>
       </div>
-      <WetFloor className="bli-floor" fade dry={0} />
+      <WetFloor early={750} className="bli-floor" fade dry={0} />
     </section>
   );
 }

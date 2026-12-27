@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { OSDO } from "@/lib/palette";
-import { gsap, ScrollTrigger, useGSAP, motionOK, liteMotion, follow } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP, motionOK, follow } from "@/lib/gsap";
 import { RevealText } from "@/components/motion/Reveal";
 import { approach } from "@/content/approach";
 
@@ -13,7 +13,9 @@ import { approach } from "@/content/approach";
  *   Volume    the plan rotates and tilts into isometric; walls and furniture rise as a white model
  *   Material  colour washes in: stone, plaster, brick, timber, olive, orange
  *   Space     the pendant glows, planting grows, the room warms
- * Geometry is plain 3D boxes and faces, projected every frame. Illustrative only.
+ * Geometry is plain 3D boxes and faces, projected every frame and painted on one
+ * canvas: as a hundred SVG shapes, all moving at once, it made slower machines
+ * stutter just as the room rises. Illustrative only.
  */
 
 type V3 = [number, number, number];
@@ -23,7 +25,7 @@ type Face = {
   group: Group;
   model: string; // white study model
   mat: string; // material colour
-  poche?: boolean; // dark in plan (and for cut walls, always)
+  poche?: boolean; // the cut through a wall: dark in plan, and it stays dark as the room rises
   draw?: "wall" | "furn"; // outline draws in during that stage
   top?: boolean;
   appear?: "lintel";
@@ -194,26 +196,220 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const r = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
 const ease = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
 const hex = (h: string) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const RGB = new Map<string, number[]>();
+const rgb = (h: string) => {
+  let v = RGB.get(h);
+  if (!v) RGB.set(h, (v = hex(h)));
+  return v;
+};
 const mix = (a: string, b: string, t: number) => {
-  const A = hex(a);
-  const B = hex(b);
+  if (t <= 0 || a === b) return a;
+  if (t >= 1) return b;
+  const A = rgb(a);
+  const B = rgb(b);
   return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`;
 };
 
-/** Writes a drawing attribute only when it has changed: most of the lines hold still at any one moment. */
-const put = (el: Element, name: string, value: string) => {
-  if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+/* ------------------------------------------------------------- The drawing */
+
+const VIEW = { w: 1040, h: 760 };
+const LABELS: { at: V3; text: string }[] = [
+  { at: [190, 175, 0], text: "Living" },
+  { at: [126, D + 46, 0], text: "Entry" },
+  { at: [335, -78, 0], text: "opening" },
+];
+
+/** Orange dark enough for small text (--color-orange-ink). */
+const INK = "#8f451a";
+
+/** Painting order, back to front. */
+const RUG = FACES[1];
+const WALLS = FACES.filter((f) => f.group === "wall" || f === RUG);
+const SOLIDS = FACES.filter((f) => f !== RUG && (f.group === "furn" || f.group === "cut"));
+const PLANTS = LINES.filter((l) => l.group === "plant");
+
+/** Lines that always look alike share one stroke: fifty strokes become a dozen. */
+const bundle = (keep: (l: Line) => boolean) => {
+  const by = new Map<string, Line[]>();
+  LINES.filter(keep).forEach((l) => {
+    const k = [l.group, l.color, l.width, l.dash].join();
+    by.set(k, [...(by.get(k) ?? []), l]);
+  });
+  return [...by.values()];
 };
+const FLOOR_LINES = bundle((l) => l.group === "floor");
+const DETAIL_LINES = bundle((l) => l.group === "detail");
+const PLAN_LINES = bundle((l) => l.group === "late" || l.group === "plan");
+
+/** Paints the drawing at progress p (0 to 1) into a canvas already scaled to VIEW. */
+function paint(g: CanvasRenderingContext2D, p: number, font: string) {
+  const t = ease(r(p, 0.4, 0.58));
+  const eW = ease(r(p, 0.52, 0.68));
+  const eF = ease(r(p, 0.58, 0.72));
+  const drawW = r(p, 0.03, 0.2);
+  const drawF = r(p, 0.22, 0.36);
+  const dims = r(p, 0.12, 0.22) * (1 - r(p, 0.38, 0.46));
+  const m = r(p, 0.7, 0.84);
+  const L = r(p, 0.84, 0.97);
+  const S = 1.32 + (1.2 - 1.32) * t;
+  const cx = 520;
+  const cy = 390 + 84 * t;
+  const th = (Math.PI / 4) * t;
+  const sy = 1 - 0.42265 * t;
+  const cos = Math.cos(th);
+  const sin = Math.sin(th);
+
+  /** Where a point of the room falls on the sheet. */
+  let X = 0;
+  let Y = 0;
+  const at = (q: V3, e: number) => {
+    const u = q[0] - W / 2;
+    const v = q[1] - D / 2;
+    X = cx + (u * cos - v * sin) * S;
+    Y = cy + (u * sin + v * cos) * sy * S - q[2] * e * t * S;
+  };
+  /** Adds an outline to the current path and returns its length. */
+  const trace = (pts: V3[], e: number, close: boolean) => {
+    let len = 0;
+    at(pts[0], e);
+    const x0 = X;
+    const y0 = Y;
+    g.moveTo(X, Y);
+    for (let i = 1; i < pts.length; i++) {
+      const px = X;
+      const py = Y;
+      at(pts[i], e);
+      g.lineTo(X, Y);
+      len += Math.hypot(X - px, Y - py);
+    }
+    if (close) {
+      g.closePath();
+      len += Math.hypot(x0 - X, y0 - Y);
+    }
+    return len;
+  };
+  /** The pen has drawn this much of the outline so far. */
+  const pen = (len: number, done: number) => {
+    if (done >= 1) return;
+    g.setLineDash([len, len]);
+    g.lineDashOffset = len * (1 - done);
+  };
+
+  const face = (f: Face) => {
+    const e = f.group === "furn" ? eF : f.group === "floor" ? 1 : eW;
+    let fo = 1;
+    if (f.group === "furn") fo = f.top ? r(t, 0.15, 0.6) : clamp(eF * 3);
+    else if (f.group === "floor") fo = 0.25 + 0.75 * Math.max(t, m);
+    else if (!f.top || f.appear === "lintel") fo = clamp(eW * 3);
+    const done = f.draw === "wall" ? drawW : f.draw === "furn" ? drawF : 1;
+    const so = (f.draw ? Math.min(1, done * 4) : clamp(t * 2)) * (1 - 0.45 * m);
+    if (fo <= 0 && so <= 0) return;
+    g.beginPath();
+    const len = trace(f.pts, e, true);
+    if (fo > 0) {
+      g.globalAlpha = fo;
+      g.fillStyle = f.poche ? C.charcoal : mix(f.model, f.mat, m);
+      g.fill();
+    }
+    if (so > 0) {
+      g.globalAlpha = so;
+      g.strokeStyle = C.charcoal;
+      g.lineWidth = 1.2;
+      pen(len, done);
+      g.stroke();
+      if (done < 1) g.setLineDash([]);
+    }
+  };
+
+  const strokes = (sets: Line[][]) => {
+    g.lineCap = "round";
+    for (const set of sets) {
+      const l = set[0];
+      const o = l.group === "plan" ? dims : l.group === "floor" ? 0.25 * drawW * (1 - t) + 0.45 * m : m;
+      if (o <= 0) continue;
+      g.beginPath();
+      for (const q of set) trace(q.pts, l.group === "detail" || l.group === "late" ? eW : 1, false);
+      g.globalAlpha = o;
+      g.strokeStyle = l.color ?? C.charcoal;
+      g.lineWidth = l.width ?? 0.8;
+      if (l.dash) g.setLineDash(l.dash.split(" ").map(Number));
+      g.stroke();
+      if (l.dash) g.setLineDash([]);
+    }
+    g.lineCap = "butt";
+  };
+
+  g.lineJoin = "round";
+  g.setLineDash([]);
+  g.lineDashOffset = 0;
+
+  face(FACES[0]);
+  strokes(FLOOR_LINES);
+  // the pendant's light on the floor
+  if (L > 0) {
+    at([178, 160, 0], 0);
+    g.save();
+    g.translate(X, Y);
+    g.scale(170 * S, 170 * S * sy);
+    const light = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    light.addColorStop(0, "rgb(242 178 122 / 0.85)");
+    light.addColorStop(0.6, "rgb(195 109 56 / 0.18)");
+    light.addColorStop(1, "rgb(195 109 56 / 0)");
+    g.globalAlpha = L;
+    g.fillStyle = light;
+    g.fillRect(-1, -1, 2, 2);
+    g.restore();
+  }
+  WALLS.forEach(face);
+  strokes(DETAIL_LINES);
+  SOLIDS.forEach(face);
+  // planting grows
+  const grown = r(p, 0.8, 0.96);
+  const plant = r(p, 0.8, 0.9);
+  if (plant > 0) {
+    g.lineCap = "round";
+    g.globalAlpha = plant;
+    for (const l of PLANTS) {
+      g.beginPath();
+      const len = trace(l.pts, 1, false);
+      g.strokeStyle = l.color ?? C.charcoal;
+      g.lineWidth = l.width ?? 0.8;
+      pen(len, grown);
+      g.stroke();
+      g.setLineDash([]);
+    }
+    g.lineCap = "butt";
+  }
+  strokes(PLAN_LINES);
+  // pendant shade
+  if (m > 0) {
+    g.beginPath();
+    trace([[164, 160, 118], [192, 160, 118], [178, 160, 136]], eW, true);
+    g.globalAlpha = m;
+    g.fillStyle = mix(C.charcoal, C.orange, L);
+    g.fill();
+    g.strokeStyle = C.charcoal;
+    g.lineWidth = 1;
+    g.stroke();
+  }
+  const words = r(p, 0.14, 0.24) * (1 - r(p, 0.36, 0.44));
+  if (words > 0) {
+    g.globalAlpha = words;
+    g.fillStyle = INK;
+    g.font = `14px ${font}`;
+    g.textAlign = "center";
+    for (const l of LABELS) {
+      at(l.at, 0);
+      g.fillText(l.text, X, Y);
+    }
+  }
+  g.globalAlpha = 1;
+}
 
 export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
   const root = useRef<HTMLElement>(null);
-  const svg = useRef<SVGSVGElement>(null);
-  const faces = useRef<(SVGPathElement | null)[]>([]);
-  const lines = useRef<(SVGPathElement | null)[]>([]);
-  const glow = useRef<SVGEllipseElement>(null);
-  const shade = useRef<SVGPathElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  const labels = useRef<(SVGTextElement | null)[]>([]);
   const bar = useRef<HTMLSpanElement>(null);
   const [stage, setStage] = useState(0);
   const lastStage = useRef(-1);
@@ -231,110 +427,26 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
     else window.scrollTo({ top: y, behavior: "smooth" });
   };
 
-  const labelDefs = useMemo(
-    () => [
-      { at: [190, 175, 0] as V3, text: "Living" },
-      { at: [126, D + 46, 0] as V3, text: "Entry" },
-      { at: [335, -78, 0] as V3, text: "opening" },
-    ],
-    []
-  );
-
   useEffect(() => {
-    const render = (p: number) => {
-      const t = ease(r(p, 0.4, 0.58));
-      const eW = ease(r(p, 0.52, 0.68));
-      const eF = ease(r(p, 0.58, 0.72));
-      const drawW = r(p, 0.03, 0.2);
-      const drawF = r(p, 0.22, 0.36);
-      const dims = r(p, 0.12, 0.22) * (1 - r(p, 0.38, 0.46));
-      const m = r(p, 0.7, 0.84);
-      const L = r(p, 0.84, 0.97);
-      const S = 1.32 + (1.2 - 1.32) * t;
-      const cx = 520;
-      const cy = 390 + 84 * t;
-      const th = (Math.PI / 4) * t;
-      const sy = 1 - 0.42265 * t;
-      const cos = Math.cos(th);
-      const sin = Math.sin(th);
+    const c = canvas.current!;
+    const g = c.getContext("2d");
+    if (!g) return;
+    const font = getComputedStyle(c).fontFamily;
+    const state = { p: motionOK() ? 0 : 1 };
+    let warm = "";
 
-      const P = ([x, y, z]: V3, e: number) => {
-        const u = x - W / 2;
-        const v = y - D / 2;
-        const ru = u * cos - v * sin;
-        const rv = u * sin + v * cos;
-        return [cx + ru * S, cy + rv * sy * S - z * e * t * S];
-      };
-      const path = (pts: V3[], e: number, close = true) =>
-        pts.map((q, i) => {
-          const [a, b] = P(q, e);
-          return `${i ? "L" : "M"}${a.toFixed(1)} ${b.toFixed(1)}`;
-        }).join("") + (close ? "Z" : "");
-      const ext = (g: Group | string) => (g === "wall" ? eW : g === "furn" || g === "cut" ? (g === "cut" ? eW : eF) : 1);
-
-      FACES.forEach((f, i) => {
-        const el = faces.current[i];
-        if (!el) return;
-        put(el, "d", path(f.pts, ext(f.group)));
-        let fill: string;
-        let fo = 1;
-        if (f.poche) fill = f.group === "cut" ? C.charcoal : mix(mix(C.charcoal, f.model, t), f.mat, m);
-        else fill = mix(f.model, f.mat, m);
-        if (f.group === "furn") fo = f.top ? r(t, 0.15, 0.6) : clamp(eF * 3);
-        if (f.group === "wall" && !f.top) fo = clamp(eW * 3);
-        if (f.group === "cut" && !f.top) fo = clamp(eW * 3);
-        if (f.appear === "lintel") fo = clamp(eW * 3);
-        if (f.group === "floor") fo = 0.25 + 0.75 * Math.max(t, m);
-        el.style.fill = fill;
-        el.style.fillOpacity = String(fo);
-        const drawP = f.draw === "wall" ? drawW : f.draw === "furn" ? drawF : 1;
-        el.style.strokeDashoffset = String(1 - drawP);
-        el.style.strokeOpacity = String((f.draw ? Math.min(1, drawP * 4) : clamp(t * 2)) * (1 - 0.45 * m));
-      });
-
-      LINES.forEach((l, i) => {
-        const el = lines.current[i];
-        if (!el) return;
-        const e = l.group === "detail" || l.group === "late" ? eW : 1;
-        put(el, "d", path(l.pts, e, false));
-        let o = 1;
-        if (l.group === "plan") o = dims;
-        else if (l.group === "floor") o = 0.25 * drawW * (1 - t) + 0.45 * m;
-        else if (l.group === "detail" || l.group === "late") o = m;
-        else if (l.group === "plant") {
-          o = r(p, 0.8, 0.9);
-          el.style.strokeDashoffset = String(1 - r(p, 0.8, 0.96));
-        }
-        el.style.opacity = String(o);
-      });
-
-      labelDefs.forEach((lab, i) => {
-        const el = labels.current[i];
-        if (!el) return;
-        const [a, b] = P(lab.at, 0);
-        put(el, "x", a.toFixed(1));
-        put(el, "y", b.toFixed(1));
-        el.style.opacity = String(r(p, 0.14, 0.24) * (1 - r(p, 0.36, 0.44)));
-      });
-
-      if (glow.current) {
-        const [gx, gy] = P([178, 160, 0], 0);
-        put(glow.current, "cx", gx.toFixed(1));
-        put(glow.current, "cy", gy.toFixed(1));
-        put(glow.current, "rx", String(170 * S));
-        put(glow.current, "ry", String(170 * S * sy));
-        glow.current.style.opacity = String(L);
+    const render = () => {
+      const p = state.p;
+      if (c.width && c.height) {
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.clearRect(0, 0, c.width, c.height);
+        const k = Math.min(c.width / VIEW.w, c.height / VIEW.h);
+        g.setTransform(k, 0, 0, k, (c.width - VIEW.w * k) / 2, (c.height - VIEW.h * k) / 2);
+        paint(g, p, font);
       }
-      if (shade.current) {
-        // pendant shade: small cone in 3D
-        const top: V3 = [178, 160, 136];
-        const pts: V3[] = [[164, 160, 118], [192, 160, 118], top];
-        put(shade.current, "d", path(pts, eW));
-        shade.current.style.opacity = String(m);
-        shade.current.style.fill = mix(C.charcoal, C.orange, L);
-      }
-      if (sheet.current) sheet.current.style.backgroundColor = mix(OSDO.ivory2, "#ecd3bb", L * 0.85);
-
+      // the sheet itself warms as the lamp comes on
+      const tone = mix(OSDO.ivory2, "#ecd3bb", r(p, 0.84, 0.97) * 0.85);
+      if (tone !== warm && sheet.current) sheet.current.style.backgroundColor = warm = tone;
       const s = Math.max(0, BOUNDS.findIndex((b, i) => p >= b && p < BOUNDS[i + 1]));
       if (s !== lastStage.current) {
         lastStage.current = s;
@@ -343,41 +455,43 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
       if (bar.current) bar.current.style.transform = `scaleX(${p})`;
     };
 
-    const state = { p: motionOK() ? 0 : 1 };
-    render(state.p);
-    if (!motionOK()) return;
-    const el = root.current!;
-    // phones redraw it every other frame: some fifty lines move at once, and the
-    // finger comes first
-    const gap = liteMotion() ? 26 : 0;
-    let drawn = 0;
-    let owed = 0;
-    const draw = () => {
-      const now = performance.now();
-      clearTimeout(owed);
-      if (now - drawn < gap) {
-        owed = window.setTimeout(draw, gap);
-        return;
-      }
-      drawn = now;
-      render(state.p);
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      // sharp on any screen, without asking a phone for nine dots per point
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      c.width = Math.round(width * dpr);
+      c.height = Math.round(height * dpr);
+      render();
+    });
+    ro.observe(c);
+    // a canvas neither waits for its typeface nor repaints when it arrives; a lost one comes back blank
+    let live = true;
+    document.fonts?.load(`14px ${font}`).then(() => live && render()).catch(() => {});
+    c.addEventListener("contextrestored", render);
+    const stop = () => {
+      live = false;
+      ro.disconnect();
+      c.removeEventListener("contextrestored", render);
     };
+    render();
+    if (!motionOK()) return stop;
+
     const tween = gsap.to(state, {
       p: 1,
       ease: "none",
-      onUpdate: draw,
-      scrollTrigger: { trigger: el.querySelector(".pts-track"), start: "top top", end: "bottom bottom", scrub: follow() },
+      onUpdate: render,
+      scrollTrigger: { trigger: root.current!.querySelector(".pts-track"), start: "top top", end: "bottom bottom", scrub: follow() },
     });
     track.current = tween.scrollTrigger ?? null;
     setCanJump(true);
     return () => {
+      stop();
       track.current = null;
       setCanJump(false);
-      clearTimeout(owed);
       tween.scrollTrigger?.kill();
       tween.kill();
     };
-  }, [labelDefs]);
+  }, []);
 
   useGSAP(
     () => {
@@ -391,38 +505,6 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
     },
     { scope: root }
   );
-
-  const renderFaces = (idx: number[]) =>
-    idx.map((i) => {
-      const f = FACES[i];
-      return (
-        <path
-          key={`f${i}`}
-          ref={(el) => {
-            faces.current[i] = el;
-          }}
-          pathLength={f.draw ? 1 : undefined}
-          strokeDasharray={f.draw ? "1" : undefined}
-          className="pts-face"
-        />
-      );
-    });
-  const renderLines = (keep: (l: Line) => boolean) =>
-    LINES.map((l, i) =>
-      keep(l) ? (
-        <path
-          key={`l${i}`}
-          ref={(el) => {
-            lines.current[i] = el;
-          }}
-          className="pts-line"
-          stroke={l.color ?? C.charcoal}
-          strokeWidth={l.width ?? 0.8}
-          strokeDasharray={l.group === "plant" ? "1" : l.dash}
-          pathLength={l.group === "plant" ? 1 : undefined}
-        />
-      ) : null
-    );
 
   return (
     <section ref={root} className="pts" aria-labelledby="pts-title" data-section="From plan to space">
@@ -453,37 +535,12 @@ export default function PlanToSpace({ headingLevel = "h2" }: { headingLevel?: "h
           </div>
 
           <div ref={sheet} className="pts-sheet col-span-6 md:col-start-5 md:col-span-8">
-            <svg ref={svg} viewBox="0 0 1040 760" className="pts-svg" role="img" aria-label="An animated drawing: a floor plan is drawn, furnished, raised into a three-dimensional room, then finished with materials and light.">
-              <defs>
-                <radialGradient id="pts-glow">
-                  <stop offset="0%" stopColor="#f2b27a" stopOpacity="0.85" />
-                  <stop offset="60%" stopColor={C.orange} stopOpacity="0.18" />
-                  <stop offset="100%" stopColor={C.orange} stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <g className="pts-scene">
-                {renderFaces([0])}
-                {renderLines((l) => l.group === "floor")}
-                <ellipse ref={glow} fill="url(#pts-glow)" />
-                {renderFaces(FACES.map((_, i) => i).filter((i) => i > 0 && FACES[i].group === "wall" || FACES[i].group === "furn" && i === 1))}
-                {renderLines((l) => l.group === "detail")}
-                {renderFaces(FACES.map((_, i) => i).filter((i) => i > 1 && (FACES[i].group === "furn" || FACES[i].group === "cut")))}
-                {renderLines((l) => l.group === "late" || l.group === "plant" || l.group === "plan")}
-                <path ref={shade} className="pts-shade" />
-                {labelDefs.map((lab, i) => (
-                  <text
-                    key={lab.text}
-                    ref={(el) => {
-                      labels.current[i] = el;
-                    }}
-                    className="pts-label"
-                    textAnchor="middle"
-                  >
-                    {lab.text}
-                  </text>
-                ))}
-              </g>
-            </svg>
+            <canvas
+              ref={canvas}
+              className="pts-canvas"
+              role="img"
+              aria-label="An animated drawing: a floor plan is drawn, furnished, raised into a three-dimensional room, then finished with materials and light."
+            />
           </div>
         </div>
       </div>
