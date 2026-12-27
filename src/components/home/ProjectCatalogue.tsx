@@ -69,7 +69,15 @@ function Scene({ p, i }: { p: Project; i: number }) {
   const main = i < 2; // KAALIYAS and Bella lead
   return (
     <article className={`rain-scene ${main ? "rain-scene--main" : ""}`} data-wet style={{ "--sum": shots[0].ratio + shots[1].ratio } as CSSProperties}>
-      {/* the title below is the same link, for keyboards and screen readers */}
+      <h3 className="rain-name">
+        <Link href={href} aria-label={p.title}>
+          <RevealText as="span" text={p.title} />
+          <sup className="rain-num" aria-hidden="true">
+            {String(i + 1).padStart(2, "0")}
+          </sup>
+        </Link>
+      </h3>
+      {/* the name above is the same link, for keyboards and screen readers */}
       <Link href={href} className="rain-front" tabIndex={-1} data-cursor="View project">
         <Pair p={p} shots={shots} />
       </Link>
@@ -77,36 +85,31 @@ function Scene({ p, i }: { p: Project; i: number }) {
         <div className="rain-still" aria-hidden="true">
           <Pair p={p} shots={shots} still />
         </div>
-        <div className="rain-copy">
-          <h3 className={`rain-name ${main ? "t-xl" : "t-l"}`}>
-            <Link href={href}>{p.title}</Link>
-            <sup className="rain-num" aria-hidden="true">
-              {String(i + 1).padStart(2, "0")}
-            </sup>
-          </h3>
-          <div className="rain-facts t-small">
-            {facts ? <p>{facts}</p> : null}
-            {flags ? <p className="rain-flag">{flags}</p> : null}
-            {p.summary ? <p className="rain-sum">{p.summary}</p> : null}
-          </div>
-        </div>
       </WetFloor>
+      <div className="rain-facts t-small">
+        {facts ? <p>{facts}</p> : null}
+        {flags ? <p className="rain-flag">{flags}</p> : null}
+        {p.summary ? <p>{p.summary}</p> : null}
+      </div>
     </article>
   );
 }
 
 /**
  * The project catalogue on the homepage: every project standing at the edge of
- * one sheet of still water, after the rain, its name lying in its own
- * reflection. The water answers the hand; without it the reflection is still.
+ * one sheet of still water, after the rain. The title has a stretch of that
+ * water to itself and stands on it. Titles are set in two weights of one
+ * typeface: the first word firm, the rest slim. The water answers the hand; without it the reflection is still.
  */
 export default function ProjectCatalogue() {
   const last = projects.length - 1;
   return (
     <section className="rain" aria-labelledby="rain-title" data-section="Projects" data-nav-tone="ivory">
-      <div className="rain-head wrap">
-        <RevealText as="h2" id="rain-title" className="t-xxl" text={["Project", "Catalogue"]} />
-        <p className="t-small">After the rain. The water is drawn, so go ahead and touch it.</p>
+      <div className="rain-head" data-wet>
+        <RevealText as="h2" id="rain-title" className="rain-title" text="Project Catalogue" />
+        <WetFloor className="rain-title-water" many fade dry={0.7}>
+          <p className="t-small">After the rain. The water is drawn, so go ahead and touch it.</p>
+        </WetFloor>
       </div>
       {projects.slice(0, last).map((p, i) => (
         <Scene key={p.slug} p={p} i={i} />

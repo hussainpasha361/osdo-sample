@@ -29,22 +29,41 @@ export function RevealText({
   const lines = Array.isArray(text) ? text : [text];
 
   useGSAP(
-    (_, contextSafe) => {
+    () => {
       const el = ref.current;
       if (!el) return;
       if (!motionOK()) {
         el.classList.add("rv--done");
         return;
       }
-      const rise = (scrollTrigger?: ScrollTrigger.Vars) =>
-        gsap.fromTo(
-          el.querySelectorAll(".rv-i"),
-          { y: 0, yPercent: 105 },
-          { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.045, delay, scrollTrigger, onComplete: () => el.classList.add("rv--done") }
-        );
-      // phones: nothing is set up until the words are about to be seen (CSS hides them)
-      if (liteMotion()) return onEnter(el, Number(start.match(/(\d+)%/)?.[1] ?? 88) - 100, contextSafe!(() => void rise()));
-      rise({ trigger: el, start, once: true });
+      // phones: nothing is set up until the words are about to be seen (CSS hides
+      // them), and the same rise is a CSS transition, which costs no script per frame
+      if (liteMotion()) {
+        let done = 0;
+        const stop = onEnter(el, Number(start.match(/(\d+)%/)?.[1] ?? 88) - 100, () => {
+          const words = el.querySelectorAll<HTMLElement>(".rv-i");
+          words.forEach((w, i) => (w.style.transitionDelay = `${delay + i * 0.045}s`));
+          el.classList.add("rv--up");
+          done = window.setTimeout(() => el.classList.add("rv--done"), (delay + words.length * 0.045 + 1.1) * 1000);
+        });
+        return () => {
+          stop();
+          clearTimeout(done);
+        };
+      }
+      gsap.fromTo(
+        el.querySelectorAll(".rv-i"),
+        { y: 0, yPercent: 105 },
+        {
+          yPercent: 0,
+          duration: 1.1,
+          ease: "expo.out",
+          stagger: 0.045,
+          delay,
+          scrollTrigger: { trigger: el, start, once: true },
+          onComplete: () => el.classList.add("rv--done"),
+        }
+      );
     },
     { scope: ref }
   );

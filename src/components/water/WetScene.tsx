@@ -15,7 +15,7 @@ export type WetLook = {
 
 /**
  * The live water, loaded by WetFloor. It mirrors what really stands above it
- * in its section: the photographs (and the footer's OSDO letters), wherever
+ * in its section: the photographs, a title (and the footer's OSDO letters), wherever
  * they are on the screen, against the section's own colour.
  */
 export default function WetScene({ fade = false, dry = 1 }: WetLook) {
@@ -26,6 +26,9 @@ export default function WetScene({ fade = false, dry = 1 }: WetLook) {
     const section = box.closest<HTMLElement>("[data-wet], section, footer")!;
     const all = [...section.querySelectorAll("img")].filter((p) => !box.contains(p));
     const word = section.querySelector<SVGSVGElement>(".footer-word");
+    // a title standing on the water, word by word as RevealText sets it
+    const title = section.querySelector<HTMLElement>(".rain-title");
+    const words = title ? [...title.querySelectorAll<HTMLElement>(".rv-i")] : [];
     const still = !motionOK();
     const small = window.innerWidth < 900;
     let gone = false;
@@ -72,15 +75,16 @@ export default function WetScene({ fade = false, dry = 1 }: WetLook) {
       // where everything stands, measured from the waterline
       const survey = () => {
         const foot = box.getBoundingClientRect();
-        return { foot, at: photos.map((p) => ({ p, f: frameOf(p).getBoundingClientRect() })) };
+        return { foot, at: photos.map((p) => ({ p, f: frameOf(p).getBoundingClientRect() })), said: words.map((e) => e.getBoundingClientRect()) };
       };
-      const keyOf = ({ foot, at }: ReturnType<typeof survey>) =>
+      const keyOf = ({ foot, at, said }: ReturnType<typeof survey>) =>
+        said.map((r) => `${Math.round(r.left - foot.left)},${Math.round(r.top - foot.top)};`).join("") +
         at.map(({ p, f }) => (pics.get(p)?.pic ? `${Math.round((f.left - foot.left) / 2)},${Math.round((f.bottom - foot.top) / 2)},${Math.round(f.height / 3)}` : "")).join();
       let key: string | null = null; // null until the first picture is painted
       let sharp = false;
       let since = 0;
       const paint = (s: ReturnType<typeof survey>, wide: number) => {
-        const { foot, at } = s;
+        const { foot, at, said } = s;
         const tall = foot.height * 1.3;
         const k = wide / foot.width;
         scene.width = wide;
@@ -130,6 +134,29 @@ export default function WetScene({ fade = false, dry = 1 }: WetLook) {
           letters.forEach((l) => x.fill(l));
           x.restore();
         }
+        if (title) {
+          const type = getComputedStyle(title);
+          if ("letterSpacing" in x) x.letterSpacing = type.letterSpacing;
+          x.fillStyle = type.color;
+          x.globalAlpha = 0.5; // quieter than the letters, whose tails cross it
+          words.forEach((e, i) => {
+            const r = said[i];
+            if (r.bottom < foot.top - r.height * 0.6) return; // only the line that meets the water
+            x.font = `${getComputedStyle(e).fontWeight} ${type.fontSize} ${type.fontFamily}`;
+            const m = x.measureText(e.textContent!);
+            const mask = e.parentElement!.getBoundingClientRect();
+            x.save();
+            x.beginPath();
+            x.rect(mask.left, mask.top, mask.width, mask.height);
+            x.clip();
+            // its line box holds the letters in the middle; the width is the page's own
+            x.translate(r.left, r.top + (r.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2);
+            x.scale(r.width / m.width, 1);
+            x.fillText(e.textContent!, 0, 0);
+            x.restore();
+          });
+          x.globalAlpha = 1;
+        }
         ground.mirror(scene, foot.height / tall);
       };
       // repaint only when something above has moved: small while it moves, sharp once
@@ -139,7 +166,7 @@ export default function WetScene({ fade = false, dry = 1 }: WetLook) {
       const keep = (dt: number) => {
         since += dt;
         looked += dt;
-        if (key !== null && looked < (sharp ? 200 : 110)) return;
+        if (key !== null && looked < (title && !title.classList.contains("rv--done") ? 50 : sharp ? 200 : 110)) return;
         looked = 0;
         fetchPics();
         const s = survey();

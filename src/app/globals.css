@@ -265,6 +265,10 @@ svg {
 html.motion .rv:not(.rv--done) .rv-i {
   transform: translateY(105%);
 }
+html.motion .rv.rv--up .rv-i {
+  transform: none;
+  transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
 
 /* SVG drawing strokes. Animated paths use pathLength=1 dashes, so their
    stroke widths are set in user units (no non-scaling-stroke, which would
@@ -4487,35 +4491,66 @@ html.motion .is-set .uc-window {
   background: var(--color-olive-deep);
   color: var(--color-ivory);
 }
+/* the title stands on a quiet stretch of water of its own; only the tails of j and g dip in */
 .rain-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: end;
-  gap: 20px clamp(28px, 3vw, 56px);
-  padding-top: clamp(72px, 9vw, 150px);
+  --size: min(12.6vw, 300px);
+  padding-top: clamp(96px, 22vh, 260px);
 }
-.rain-head p {
+/* one typeface, two weights: the first word firm, the rest slim */
+.rain-title,
+.rain-name {
+  font-family: var(--font-display);
+  font-weight: 200;
+}
+.rain-title .rv-w:first-child,
+.rain-name .rv-w:first-child {
+  font-weight: 500;
+}
+.rain-title {
+  position: relative;
+  z-index: 1;
+  padding-inline: var(--margin);
+  font-size: var(--size);
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rain-title-water {
+  height: max(calc(var(--size) * 1.2), 40vh);
+  margin-top: calc(var(--size) * -0.19);
+}
+.rain-title-water p {
+  z-index: 1;
+  position: absolute;
+  right: var(--margin);
+  bottom: 0;
   max-width: 32ch;
+  text-align: right;
   text-wrap: balance;
+  pointer-events: none;
 }
 /* a project's two photographs share one height; it gives way on a narrow screen so that both fit */
 .rain-scene {
   --rh: clamp(480px, calc(100vh - var(--nav-h) - 14px), 1000px);
-  --share: 0.54;
   --beside: clamp(300px, 26vw, 560px); /* kept clear for the words */
-  --ph: min(calc(var(--rh) * var(--share)), calc((100vw - 2 * var(--margin) - 1.6vw - var(--beside)) / var(--sum)));
-  padding-top: clamp(36px, 4.6vw, 84px);
+  --gap: 1.6vw;
+  --name: clamp(46px, 5.4vw, 116px);
+  --air: clamp(24px, 2.4vw, 48px); /* between a name and its photographs */
+  /* name, photographs and water fill one screen */
+  --ph: min(calc((var(--rh) - var(--name) - var(--air)) / 1.52), calc((100vw - 2 * var(--margin) - var(--gap) - var(--beside)) / var(--sum)));
+  --pair: calc(var(--ph) * var(--sum) + var(--gap));
+  position: relative;
+  padding-top: clamp(80px, 9vw, 180px);
 }
 .rain-scene--main {
-  --share: 0.58;
-  --beside: 0px;
+  --beside: clamp(190px, 17vw, 400px);
 }
 .rain-front,
 .rain-still {
   display: flex;
   justify-content: flex-end;
-  gap: 1.6vw;
+  gap: var(--gap);
   padding-inline: var(--margin);
 }
 .rain-scene:nth-of-type(even) .rain-front,
@@ -4533,7 +4568,7 @@ html.motion .is-set .uc-window {
   object-fit: cover;
 }
 .rain-water {
-  height: calc(var(--ph) * 0.68);
+  height: calc(var(--ph) * 0.52);
 }
 /* the reflection until the live water is there, and wherever it can't be */
 .rain-still {
@@ -4545,48 +4580,73 @@ html.motion .is-set .uc-window {
 .rain-water:has(canvas.is-on) .rain-still {
   opacity: 0;
 }
-.rain-copy {
-  z-index: 1;
-  position: absolute;
-  left: var(--margin);
-  right: var(--margin);
-  bottom: clamp(12px, 1.4vw, 24px);
-  display: flex;
-  align-items: end;
-  gap: clamp(28px, 3vw, 56px);
-  pointer-events: none;
+.rain-name {
+  width: var(--pair);
+  margin: 0 var(--margin) var(--air) auto;
+  font-size: var(--name);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  white-space: nowrap;
 }
-.rain-copy a {
-  pointer-events: auto;
+.rain-scene:nth-of-type(even) .rain-name {
+  margin-inline: var(--margin) auto;
+}
+/* the number follows the last word */
+.rain-name .rv,
+.rain-name .rv > span {
+  display: inline;
+}
+/* pointing at a project, its slim words take on the weight of the first */
+@media (hover: hover) and (min-width: 900px) {
+  .rain-name .rv-w {
+    transition: font-weight 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .rain-scene:has(a:hover) .rain-name .rv-w {
+    font-weight: 500;
+  }
+}
+/* the title comes up out of the water; then the tails drop */
+@media (min-width: 900px) and (pointer: fine) {
+  .rain-title .rv-w {
+    clip-path: inset(-0.2em);
+    transition: clip-path 0.35s ease-out;
+  }
+}
+html.motion .rain-title:not(.rv--done) .rv-w {
+  clip-path: inset(-0.2em -0.2em 0.28em);
 }
 @media (min-width: 900px) {
-  /* the three smaller projects: the words stand in the clear water beside the photographs */
-  .rain-scene:not(.rain-scene--main) .rain-copy {
-    display: grid;
-    gap: 14px;
-    right: auto;
-    width: calc(100vw - 2 * var(--margin) - 1.6vw - var(--ph) * var(--sum) - 3vw);
-    max-width: 560px;
+  /* the words stand in the clear water beside the photographs */
+  .rain-facts {
+    position: absolute;
+    z-index: 1;
+    left: var(--margin);
+    bottom: clamp(12px, 1.4vw, 24px);
+    width: calc(100vw - 2 * var(--margin) - var(--pair) - 3vw);
+    max-width: 38ch;
+    pointer-events: none;
   }
-  .rain-scene:not(.rain-scene--main):nth-of-type(even) .rain-copy {
-    left: calc(var(--margin) + 1.6vw + var(--ph) * var(--sum) + 3vw);
+  .rain-scene:nth-of-type(even) .rain-facts {
+    left: calc(var(--margin) + var(--pair) + 3vw);
   }
-}
-.rain-name {
-  text-wrap: balance;
 }
 .rain-num {
-  margin-left: 0.5em;
-  font-size: clamp(14px, 1.3vw, 20px);
+  top: 0;
+  margin-left: 0.35em;
+  font-size: max(14px, 0.2em);
   font-weight: 400;
+  vertical-align: calc(var(--name) * 0.7 - 0.7em); /* level with the tops of the letters */
+  transition: opacity 0.5s ease;
   line-height: 0;
   letter-spacing: -0.02em;
   color: var(--color-orange-soft);
 }
+html.motion .rain-name .rv:not(.rv--done) + .rain-num {
+  opacity: 0;
+}
 .rain-facts {
   display: grid;
   gap: 2px;
-  max-width: 38ch;
   text-wrap: balance;
 }
 .rain-flag {
@@ -4673,32 +4733,47 @@ html.motion .is-set .uc-window {
    ===================================================================== */
 @media (max-width: 899px) {
   .rain-scene {
-    --ph: calc((100vw - 2 * var(--margin) - 8px) / 2 * 1.32);
-    padding-top: 28px;
+    --gap: 8px;
+    --pair: calc(100vw - 2 * var(--margin));
+    --ph: calc((var(--pair) - var(--gap)) / 2 * 1.32);
+    --name: min(12.6vw, 84px);
+    --air: 20px;
+    padding-top: 84px;
   }
-  .rain-front,
-  .rain-still {
-    gap: 8px;
+  .rain-name {
+    white-space: normal;
+    text-wrap: balance;
   }
   .rain-pic {
     aspect-ratio: auto;
     width: calc((100vw - 2 * var(--margin) - 8px) / 2);
   }
   .rain-water {
-    height: calc(var(--ph) + 24px);
+    height: calc(var(--ph) * 0.62);
   }
-  .rain-copy {
-    display: grid;
-    gap: 8px;
-    bottom: 12px;
+  .rain-head {
+    --size: 21vw;
+    padding-top: 104px;
   }
-  /* the words lie over the reflection here: it sinks a little deeper beneath them */
-  .rain-water::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(rgb(72 81 58 / 0) 22%, rgb(72 81 58 / 0.72) 52%, var(--color-olive-deep) 88%);
-    pointer-events: none;
+  /* two lines, each as wide as the screen allows */
+  .rain-title {
+    white-space: normal;
+  }
+  .rain-title .rv-w {
+    display: block;
+    width: fit-content;
+  }
+  .rain-title-water {
+    height: max(calc(var(--size) * 1.7), 46svh);
+  }
+  .rain-title-water p {
+    right: auto;
+    left: var(--margin);
+    text-align: left;
+  }
+  .rain-facts {
+    max-width: 40ch;
+    margin: 2px var(--margin) 0;
   }
 
   .seat {
