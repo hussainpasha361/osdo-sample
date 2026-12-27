@@ -4520,16 +4520,6 @@ html.motion .is-set .uc-window {
   height: max(calc(var(--size) * 1.2), 40vh);
   margin-top: calc(var(--size) * -0.19);
 }
-.rain-title-water p {
-  z-index: 1;
-  position: absolute;
-  right: var(--margin);
-  bottom: 0;
-  max-width: 32ch;
-  text-align: right;
-  text-wrap: balance;
-  pointer-events: none;
-}
 /* a project's two photographs share one height; it gives way on a narrow screen so that both fit */
 .rain-scene {
   --rh: clamp(480px, calc(100vh - var(--nav-h) - 14px), 1000px);
@@ -4766,11 +4756,6 @@ html.motion .rain-name .rv:not(.rv--done) + .rain-num {
   .rain-title-water {
     height: calc(var(--size) * 1.9);
     margin-bottom: max(0px, calc(46svh - var(--size) * 1.9)); /* the rest is plain ground: less water to draw */
-  }
-  .rain-title-water p {
-    right: auto;
-    left: var(--margin);
-    text-align: left;
   }
   .rain-facts {
     max-width: 40ch;

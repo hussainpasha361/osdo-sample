@@ -107,9 +107,7 @@ export default function ProjectCatalogue() {
     <section className="rain" aria-labelledby="rain-title" data-section="Projects" data-nav-tone="ivory">
       <div className="rain-head" data-wet>
         <RevealText as="h2" id="rain-title" className="rain-title" text="Project Catalogue" />
-        <WetFloor className="rain-title-water" many fade dry={0.7}>
-          <p className="t-small">After the rain. The water is drawn, so go ahead and touch it.</p>
-        </WetFloor>
+        <WetFloor className="rain-title-water" many fade dry={0.7} />
       </div>
       {projects.slice(0, last).map((p, i) => (
         <Scene key={p.slug} p={p} i={i} />
