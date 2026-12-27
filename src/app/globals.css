@@ -4764,7 +4764,8 @@ html.motion .rain-name .rv:not(.rv--done) + .rain-num {
     width: fit-content;
   }
   .rain-title-water {
-    height: max(calc(var(--size) * 1.7), 46svh);
+    height: calc(var(--size) * 1.9);
+    margin-bottom: max(0px, calc(46svh - var(--size) * 1.9)); /* the rest is plain ground: less water to draw */
   }
   .rain-title-water p {
     right: auto;
