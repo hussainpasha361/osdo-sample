@@ -7,17 +7,19 @@ import Wordmark, { OsdoMark } from "@/components/brand/Wordmark";
 import BathLabLogo from "@/components/brand/BathLabLogo";
 import Media from "@/components/media/Media";
 import { nav, navMore, site, type NavItem } from "@/content/site";
-import { projects, residentialMedia } from "@/content/projects";
-import { officePhotos } from "@/content/office";
+import { projects } from "@/content/projects";
+import { residentialPlan } from "@/content/projects/residential-transformation";
+import { officeGallery, officePhotos } from "@/content/office";
 import type { Media as MediaItem } from "@/content/types";
 import { ScrollTrigger } from "@/lib/gsap";
 
 const previews: Record<string, MediaItem | undefined> = {
   "/projects": projects[0]?.cover,
-  "/office": officePhotos[1],
-  "/#films": officePhotos[3],
+  "/office": officePhotos[3],
+  "/#films": officePhotos[1],
+  "/#architects": officeGallery.find((p) => p.src.endsWith("office-reading.webp")),
   "/contact": officePhotos[2],
-  "/approach": residentialMedia.planProposed,
+  "/approach": residentialPlan,
 };
 
 const linkClass = (l: NavItem) => `nav-cell nav-link${l.kind ? ` nav-link--${l.kind}` : ""}`;

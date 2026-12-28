@@ -6,15 +6,17 @@ import Media from "@/components/media/Media";
 import { ClipReveal } from "@/components/motion/Reveal";
 import { ScrollTrigger } from "@/lib/gsap";
 import ProjectIndex from "./ProjectIndex";
+import { factsOf, flagsOf, KINDS, orientationOf } from "@/content/projects";
 import type { Project } from "@/content/types";
 
 const STUDIES = "Concepts & Studies";
-/** Filter label for a project: the first part of its category, or the studies group. */
-const kindOf = (p: Project) => (p.group === "study" ? STUDIES : (p.category ?? "Other").split(",")[0].replace(/ renovation$/i, "").trim());
+/** The filter a project belongs to: its kind, or the studies group. Only filters with projects in them exist. */
+const kindOf = (p: Project) => (p.group === "study" ? STUDIES : KINDS[p.kind]);
 
 /**
  * The full catalogue: every project, filterable by type, as a grid of
- * editorial cards or as a drawing-schedule index. Concepts and design
+ * photographs (wide ones two to a row, squarer ones three, never cropped to
+ * match) or as an index. Concepts and design
  * studies stay labelled and apart from completed work.
  */
 export default function Catalogue({ projects }: { projects: Project[] }) {
@@ -66,36 +68,32 @@ export default function Catalogue({ projects }: { projects: Project[] }) {
         </div>
       </div>
       <p className="sr-only" aria-live="polite">
-        {list.length} projects shown
+        {list.length} {list.length === 1 ? "project" : "projects"} shown
       </p>
 
       {view === "grid" ? (
         <ol className="cat-grid">
-          {list.map((p) => {
-            const facts = [p.category, p.location, p.year].filter(Boolean).join(", ");
-            const flags = [p.status, p.mediaNote].filter(Boolean).join(". ");
+          {list.map((p, i) => {
+            const facts = factsOf(p);
+            const flags = flagsOf(p);
+            const wide = orientationOf(p.cover) === "landscape";
+            const first = i < 2; // on screen as the page opens: shown at once, never held back by a reveal
+            const Frame = first ? "div" : ClipReveal;
             return (
-              <li key={p.slug} className="cat-card">
+              <li key={p.slug} className={`cat-card ${wide ? "cat-card--wide" : ""}`}>
                 <Link href={`/projects/${p.slug}`} className="cat-link" data-cursor="View project">
-                  <span className="cat-frame">
-                    <span className="ex-grid ex-grid--br" aria-hidden="true" />
-                    <span className="cmark" aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                  <ClipReveal drift={3}>
-                    <Media media={p.cover} ratio="4 / 5" sizes="(min-width: 1100px) 31vw, (min-width: 768px) 46vw, 100vw" />
-                  </ClipReveal>
-                  </span>
+                  <Frame className={first ? "cat-frame clip" : "cat-frame"}>
+                    <Media media={p.cover} ratio={wide ? "3 / 2" : "1 / 1"} sizes={wide ? "(min-width: 768px) 48vw, 100vw" : "(min-width: 1100px) 31vw, (min-width: 768px) 48vw, 100vw"} priority={first} />
+                  </Frame>
                   <span className="cat-cap">
-                    <span className="ex-num cat-num">{p.group === "study" ? `S${p.number}` : p.number}</span>
-                    <span className="grid gap-1">
-                      <span className="cat-title">{p.title}</span>
-                      {facts ? <span className="t-note text-graphite">{facts}</span> : null}
-                      {flags ? <span className="t-note text-orange-ink">{flags}</span> : null}
-                    </span>
+                    <span className="num cat-num">{p.number}</span>
+                    <span className="cat-title">{p.title}</span>
+                    {facts || flags ? (
+                      <span className="cat-facts t-small">
+                        {facts}
+                        {flags ? <span className="block text-orange-ink">{flags}</span> : null}
+                      </span>
+                    ) : null}
                   </span>
                 </Link>
               </li>

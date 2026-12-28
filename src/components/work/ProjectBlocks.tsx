@@ -16,8 +16,6 @@ export function Fig({ m, sizes, ratio, className = "", label = true, style }: { 
   );
 }
 
-const tall = (m: M) => m.width / m.height < 0.6;
-
 /** Drawings laid on one sheet. Hovering one brings it forward. */
 export function PlanSheet({ plans, note, className = "" }: { plans: M[]; note?: string; className?: string }) {
   const paper = plans[0]?.paper;
@@ -75,57 +73,18 @@ export default function ProjectBlocks({ blocks }: { blocks: ProjectBlock[] }) {
               </div>
             );
           }
-          case "pair": {
-            const [a, c] = b.media;
-            const [r1, r2] = shares(b.media);
-            const flipped = i % 2 === 1;
-            // Two wide photographs: one leads at seven columns, the other answers at five,
-            // the larger side alternating down the page so the spreads never repeat.
-            const wide = orientationOf(a) === "landscape" && orientationOf(c) === "landscape";
-            const first = wide
-              ? flipped
-                ? "col-span-6 md:col-start-1 md:col-span-5 md:mt-[14%]"
-                : "col-span-6 md:col-span-7"
-              : tall(a)
-                ? "col-span-4 md:col-start-2 md:col-span-4"
-                : flipped
-                  ? "col-span-6 md:col-start-2 md:col-span-5"
-                  : "col-span-6 md:col-span-6";
-            const second = wide
-              ? flipped
-                ? "col-span-5 col-start-2 md:col-start-6 md:col-span-7"
-                : "col-span-5 col-start-2 md:col-start-8 md:col-span-5 md:mt-[24%]"
-              : tall(a)
-                ? "col-span-5 col-start-2 md:col-start-7 md:col-span-5 md:mt-[30%]"
-                : flipped
-                  ? "col-span-5 col-start-2 md:col-start-8 md:col-span-4 md:mt-[22%]"
-                  : "col-span-5 col-start-2 md:col-start-8 md:col-span-5 md:mt-[16%]";
-            return (
-              <div key={i} className="grid-12 pj-row items-start gap-y-6">
-                <Fig m={a} style={r1} className={first} sizes={wide ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 66vw, 100vw"} />
-                <Fig m={c} style={r2} className={second} sizes={wide ? "(min-width: 768px) 50vw, 85vw" : "(min-width: 768px) 66vw, 85vw"} />
-              </div>
-            );
-          }
+          // Side by side at one height from tablets up (.pj-row). Phones keep upright
+          // pairs together and give every wide photograph the full width.
+          case "pair":
           case "trio": {
             const r = shares(b.media);
+            const wide = b.media.map((m) => orientationOf(m) === "landscape");
             return (
-              <div key={i} className="grid-12 pj-row items-start gap-y-6">
-                <Fig m={b.media[0]} style={r[0]} className="col-span-3 md:col-span-4" sizes="(min-width: 768px) 32vw, 50vw" />
-                <Fig m={b.media[1]} style={r[1]} className="col-span-3 md:col-span-4 mt-[18%]" sizes="(min-width: 768px) 32vw, 50vw" />
-                <Fig m={b.media[2]} style={r[2]} className="col-span-4 col-start-2 md:col-span-4 md:mt-[8%]" sizes="(min-width: 768px) 32vw, 70vw" />
-              </div>
-            );
-          }
-          case "video": {
-            const portrait = orientationOf(b.media) === "portrait";
-            return (
-              <div key={i} className="grid-12 py-[clamp(16px,4vw,64px)]">
-                <Fig
-                  m={b.media}
-                  className={portrait ? "col-span-4 col-start-2 md:col-start-6 md:col-span-3" : "col-span-6 md:col-start-3 md:col-span-8"}
-                  sizes={portrait ? "(min-width: 768px) 24vw, 66vw" : "(min-width: 768px) 66vw, 100vw"}
-                />
+              <div key={i} className="grid-12 pj-row items-start gap-y-3">
+                {b.media.map((m, k) => {
+                  const beside = !wide[k] && (k === 0 ? wide[1] === false : k === 1 && !wide[0]);
+                  return <Fig key={k} m={m} style={r[k]} className={beside ? "col-span-3" : "col-span-6"} sizes={`(min-width: 768px) ${b.media.length > 2 ? 40 : 60}vw, ${beside ? 50 : 100}vw`} />;
+                })}
               </div>
             );
           }

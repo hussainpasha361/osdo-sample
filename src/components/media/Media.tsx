@@ -1,11 +1,10 @@
 import FadeImage from "./FadeImage";
 import type { Media as M } from "@/content/types";
 import Placeholder from "./Placeholder";
-import LazyVideo from "./LazyVideo";
 import Zoom from "./Zoom";
 
 /**
- * One component for every image, video and placeholder on the site.
+ * One component for every image and placeholder on the site.
  * - `ratio` overrides the intrinsic aspect ratio (e.g. "4/5") for art-directed crops.
  * - `fill` makes it fill a sized parent instead.
  */
@@ -56,8 +55,6 @@ export default function Media({
           priority={priority}
           style={{ objectFit, objectPosition: media.focus ?? "50% 50%" }}
         />
-      ) : media.kind === "video" ? (
-        <LazyVideo media={media} />
       ) : (
         <Placeholder media={media} showLabel={showLabel} />
       )}

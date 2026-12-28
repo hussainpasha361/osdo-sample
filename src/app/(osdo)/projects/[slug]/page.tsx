@@ -6,9 +6,8 @@ import PhotoViewer from "@/components/media/PhotoViewer";
 import ProjectBlocks from "@/components/work/ProjectBlocks";
 import Transformation from "@/components/work/Transformation";
 import { ClipReveal, RevealText } from "@/components/motion/Reveal";
-import LazyVideo from "@/components/media/LazyVideo";
 import ContactBand from "@/components/home/ContactBand";
-import { getNeighbours, getProject, groupOf, orientationOf, projects } from "@/content/projects";
+import { FULL_BLEED_MIN, getNeighbours, getProject, orientationOf, projects } from "@/content/projects";
 import { site } from "@/content/site";
 import { composeBlocks } from "@/lib/compose";
 
@@ -33,13 +32,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) notFound();
-  const group = groupOf(project);
   const { prev, next } = getNeighbours(slug);
   const blocks = project.transformation ? [] : composeBlocks(project, projects.indexOf(project));
   const groupLabel = project.group === "completed" ? "Completed project" : "Concept and design study";
-  const landscape = orientationOf(project.cover) === "landscape";
+  // A wide photograph with the resolution for it opens the page edge to edge; the others share the opening with the title.
+  const wide = orientationOf(project.cover) === "landscape" && project.cover.width >= FULL_BLEED_MIN;
 
   const facts = [
+    { k: "Project", v: groupLabel },
     { k: "Type", v: project.category },
     { k: "Location", v: project.location },
     { k: "Year", v: project.year },
@@ -51,20 +51,19 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   ].filter((f) => f.v) as { k: string; v: string; flag?: boolean }[];
 
   const Facts = (
-    <dl className="pj-facts grid grid-cols-2 gap-x-6 gap-y-4 pt-4">
+    <dl className="pj-facts">
       {facts.map((f) => (
         <div key={f.k}>
-          <dt className="t-note text-graphite">{f.k}</dt>
-          <dd className={`t-small mt-1 ${f.flag ? "text-orange-ink" : ""}`}>{f.v}</dd>
+          <dt className="t-note">{f.k}</dt>
+          <dd className={`t-small ${f.flag ? "text-orange-ink" : ""}`}>{f.v}</dd>
         </div>
       ))}
     </dl>
   );
 
   // Written sections appear only when OSDO has supplied them.
-  const overview = project.overview ?? (project.summary && !project.blocks?.some((b) => b.type === "text") ? [project.summary] : undefined);
   const texts = [
-    { k: "Overview", v: overview },
+    { k: "Overview", v: project.overview },
     { k: "The brief", v: project.brief ? [project.brief] : undefined },
     { k: "Approach", v: project.approach ? [project.approach] : undefined },
   ].filter((t) => t.v?.length) as { k: string; v: string[] }[];
@@ -79,55 +78,32 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     ],
   };
 
-  const titleSize = landscape && project.title.length <= 22 ? "t-xxl" : "t-xl";
-  const Title = (
-    <>
-      <p className="t-note pj-kicker flex gap-3">
-        <span className="num">
-          {project.number} / {String(group.length).padStart(2, "0")}
-        </span>
-        <span className="text-graphite">{groupLabel}</span>
-      </p>
-      <RevealText as="h1" className={`${titleSize} pj-title`} text={project.title} start="top 100%" />
-    </>
+  const cover = (
+    <div className="pj-cover" data-carry-cover>
+      <ClipReveal>
+        <Media media={project.cover} fill={wide} sizes={wide ? "(min-width: 900px) 100vw, 160vw" : "(min-width: 900px) 50vw, 100vw"} priority zoom />
+      </ClipReveal>
+    </div>
   );
 
   return (
     <article data-section={project.title}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
-      {landscape ? (
-        <header className="pj-hero">
-          <div className="grid-12 items-end gap-y-8 pb-[clamp(32px,5vw,72px)]">
-            <div className="col-span-6 md:col-span-8">{Title}</div>
-            <div className="col-span-6 md:col-span-4">{Facts}</div>
-          </div>
-          <div className="wrap pj-cover" data-carry-cover>
-            <ClipReveal>
-              <Media media={project.cover} sizes="(min-width: 768px) 94vw, 100vw" priority zoom />
-            </ClipReveal>
-          </div>
-        </header>
-      ) : (
-        <header className="pj-hero pj-hero--split">
-          <div className="grid-12 gap-y-10">
-            <div className="col-span-6 md:col-span-6 flex flex-col justify-between gap-10">
-              <div>{Title}</div>
-              <div className="max-w-[420px]">{Facts}</div>
-            </div>
-            <div className="col-span-6 md:col-start-7 md:col-span-6" data-carry-cover>
-              <ClipReveal>
-                <Media media={project.cover} sizes="(min-width: 768px) 48vw, 100vw" ratio={orientationOf(project.cover) === "portrait" ? "4 / 5" : undefined} priority zoom />
-              </ClipReveal>
-            </div>
-          </div>
-        </header>
-      )}
+      <header className={`pj-hero ${wide ? "pj-hero--wide" : "pj-hero--split"}`}>
+        {wide ? cover : null}
+        <div className="pj-words">
+          <RevealText as="h1" className="duo pj-title" text={project.title} start="top 100%" />
+          {project.summary ? <p className="t-m pj-sum">{project.summary}</p> : null}
+          {Facts}
+        </div>
+        {wide ? null : cover}
+      </header>
 
       {texts.length ? (
         <section className="pj-text grid-12 gap-y-10 pt-[clamp(48px,7vw,120px)]" aria-label="About the project">
           {texts.map((t) => (
             <div key={t.k} className="col-span-6 md:col-span-4">
-              <h2 className="t-kicker text-graphite mb-4">{t.k}</h2>
+              <h2 className="pj-h2">{t.k}</h2>
               {t.v.map((para, i) => (
                 <p key={i} className="t-m mb-4 max-w-[34ch]">
                   {para}
@@ -137,7 +113,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           ))}
           {project.materials?.length ? (
             <div className="col-span-6 md:col-span-4">
-              <h2 className="t-kicker text-graphite mb-4">Materials</h2>
+              <h2 className="pj-h2">Materials</h2>
               <ul className="grid gap-1.5">
                 {project.materials.map((m) => (
                   <li key={m} className="t-small border-t border-[var(--line)] pt-2">
@@ -150,52 +126,42 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </section>
       ) : null}
 
-      <div className="py-[clamp(48px,7vw,120px)]">{project.transformation ? <Transformation project={project} /> : <ProjectBlocks blocks={blocks} />}</div>
+      <div className="pj-body">{project.transformation ? <Transformation project={project} /> : <ProjectBlocks blocks={blocks} />}</div>
 
       {project.drawings?.length ? (
         <section className="pb-[clamp(48px,7vw,120px)]" aria-label="Drawings">
           <div className="grid-12">
-            <h2 className="t-kicker text-graphite col-span-full mb-6">Drawings</h2>
+            <h2 className="pj-h2 col-span-full">Drawings</h2>
           </div>
           <ProjectBlocks blocks={[{ type: "plans", media: project.drawings }]} />
         </section>
       ) : null}
 
-      {project.film ? (
-        <section className="wrap pb-[clamp(48px,7vw,120px)]" aria-label="Film">
-          <h2 className="t-kicker text-graphite mb-6">Film</h2>
-          <div className="max-w-[520px]">
-            <LazyVideo media={project.film} />
-          </div>
-        </section>
-      ) : null}
-
       <nav className="pj-next" aria-label="More projects">
-        <div className="grid-12 pj-next-grid items-end gap-y-10 py-[clamp(48px,7vw,112px)]">
-          {group.length > 1 ? (
-            <>
-              <Link href={`/projects/${prev.slug}`} className="col-span-3 md:col-span-3" data-cursor="Previous project">
-                <span className="t-note text-graphite">Previous</span>
-                <span className="t-m mt-2 block u-line w-fit">{prev.title}</span>
-              </Link>
-              <Link href="/projects" className="col-span-3 md:col-span-3 md:col-start-5 justify-self-end md:justify-self-start t-small u-line self-end">
-                All projects
-              </Link>
-              <Link href={`/projects/${next.slug}`} className="pj-onward col-span-6 md:col-start-8 md:col-span-5 block" data-cursor="Next project">
-                <span className="pj-onward-kicker t-note text-graphite">Next project</span>
-                <span className="pj-onward-row mt-3 flex items-end justify-between gap-6">
-                  <span className="t-xl pj-next-title min-w-0">{next.title}</span>
-                  <span className="pj-onward-pic w-[28%] shrink-0">
-                    <Media media={next.cover} ratio="4 / 5" sizes="(min-width: 900px) 100vw, 160px" showLabel={false} />
-                  </span>
-                </span>
-              </Link>
-            </>
-          ) : (
-            <Link href="/projects" className="col-span-full t-m u-line w-fit">
-              All projects
+        {projects.length > 1 ? (
+          <Link href={`/projects/${next.slug}`} className={`pj-onward ${next.cover.width >= FULL_BLEED_MIN ? "" : "pj-onward--half"}`} data-cursor="Next project">
+            <span className="pj-onward-pic">
+              <Media media={next.cover} fill sizes={next.cover.width >= FULL_BLEED_MIN ? "100vw" : "(min-width: 900px) 50vw, 100vw"} showLabel={false} />
+            </span>
+            <span className="pj-onward-words">
+              <span className="t-small">Next project</span>
+              <span className="duo pj-next-title">
+                {next.title.split(" ").map((w, i) => (
+                  <span key={i}>{i ? ` ${w}` : w}</span>
+                ))}
+              </span>
+            </span>
+          </Link>
+        ) : null}
+        <div className="wrap pj-also">
+          <Link href="/projects" className="u-line">
+            All {projects.length} projects
+          </Link>
+          {projects.length > 2 ? (
+            <Link href={`/projects/${prev.slug}`} className="u-line" data-cursor="Previous project">
+              Previous: {prev.title}
             </Link>
-          )}
+          ) : null}
         </div>
       </nav>
       <ContactBand />

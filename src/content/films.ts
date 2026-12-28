@@ -1,58 +1,44 @@
+import { site } from "./site";
+
 /**
  * FILMS
  *
- * Reels from OSDO's Instagram for the Films section (two to four). reel-2 and reel-3 are
- * placeholder cuts from screen recordings (Instagram interface cropped out);
- * replace them with the original exports when available. Each film is a
- * MP4 (H.264, faststart) with a poster frame; the video only loads when a
- * visitor plays it. Set `instagram` to the reel's own post URL once OSDO
- * confirms it; until then the card links to the profile. Screen
- * recordings must be cropped to remove the Instagram interface before use;
- * originals go in /assets/originals/films. Order here is display order.
+ * OSDO's reels, shown as posters that lead to Instagram; nothing plays on this
+ * site. Order here is display order, and any number of them can be listed.
+ *
+ * `reel` is the reel's own Instagram address. None has been supplied yet, so
+ * each one opens OSDO's profile, and the section says so. Add an address here
+ * and that film links straight to its reel; nothing else needs to change.
+ * The posters are frames from OSDO's own films (kept in /assets/originals).
  */
-export type Film = {
-  id: string;
-  title: string;
-  /** Omit src for a slot still waiting for footage; it renders as a labelled placeholder. */
-  src?: string;
-  poster?: string;
-  width: number;
-  height: number;
-  alt: string;
-  status: "final" | "provisional" | "placeholder";
-  /** The reel's own Instagram post URL (to be supplied by OSDO). */
-  instagram?: string;
-};
+export type Film = { id: string; title: string; poster: string; width: number; height: number; alt: string; reel?: string };
 
 export const films: Film[] = [
   {
     id: "office",
     title: "Welcome to OSDO",
-    src: "/media/studio/office-reel.mp4",
     poster: "/media/studio/office-reel-poster.jpg",
     width: 332,
     height: 488,
-    alt: "A walk through the OSDO office: timber joinery, steel shelving, planters and warm light.",
-    status: "provisional",
+    alt: "Timber shelf and woven basket in the OSDO office.",
   },
   {
-    id: "reel-2",
+    id: "guess",
     title: "Guess the building",
-    src: "/media/films/reel-02.mp4",
     poster: "/media/films/reel-02-poster.jpg",
     width: 340,
     height: 560,
     alt: "Two members of the office play a guessing game about famous buildings across the meeting table.",
-    status: "placeholder",
   },
   {
-    id: "reel-3",
+    id: "drawing",
     title: "At the drawing table",
-    src: "/media/films/reel-03.mp4",
     poster: "/media/films/reel-03-poster.jpg",
     width: 340,
     height: 560,
     alt: "The team sketches and annotates a design together around the office table.",
-    status: "placeholder",
   },
 ];
+
+/** Where a film opens: its own reel once known, OSDO's profile until then. */
+export const filmLink = (f: Film) => ({ href: f.reel ?? site.instagram.url, direct: !!f.reel });

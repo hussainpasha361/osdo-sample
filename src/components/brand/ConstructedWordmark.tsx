@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef } from "react";
 import { gsap, useGSAP, motionOK } from "@/lib/gsap";
+import { onEnter } from "@/lib/onEnter";
 import { OSDO_WORDMARK } from "./logos";
 
 /**
@@ -89,7 +90,7 @@ export default function ConstructedWordmark({
       const waiting = drawOn === "load" && document.documentElement.classList.contains("is-loading");
       const glyphs = svg.querySelectorAll(".fw-glyph");
       const tl = gsap.timeline({
-        ...(drawOn === "scroll" ? { scrollTrigger: { trigger: svg, start: "top 85%", once: true } } : { delay, paused: waiting }),
+        ...(drawOn === "scroll" ? { paused: true } : { delay, paused: waiting }),
         onComplete: () => {
           svg.classList.remove("draw--pending");
           drawn.current = true;
@@ -100,6 +101,7 @@ export default function ConstructedWordmark({
         .fromTo(glyphs, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.3, stagger: 0.12, ease: "expo.inOut" }, 0.5)
         .fromTo(glyphs, { fillOpacity: 0 }, { fillOpacity: 1, duration: 0.6, stagger: 0.12, ease: "power2.out" }, 1.25);
       if (waiting) window.addEventListener("osdo:loaded", () => tl.play(), { once: true });
+      if (drawOn === "scroll") return onEnter(svg, -15, () => tl.play());
     },
     { scope: ref }
   );

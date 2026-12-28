@@ -84,10 +84,10 @@ export default function Transformation({ project }: { project: Project }) {
             <Chapter label="After" count={t.after.length} tone="light" />
           </div>
           {a1 ? <Photo m={a1} className="col-span-6 md:col-span-5" sizes="(min-width: 768px) 40vw, 100vw" /> : null}
-          {a2 ? <Photo m={a2} className="col-span-5 col-start-2 md:col-start-7 md:col-span-6 md:mt-[22%]" sizes="(min-width: 768px) 48vw, 85vw" /> : null}
+          {a2 ? <Photo m={a2} className="col-span-6 md:col-start-7 md:col-span-6 md:mt-[22%]" sizes="(min-width: 768px) 48vw, 100vw" /> : null}
           {a3 ? <Photo m={a3} className="col-span-3 md:col-span-4" sizes="(min-width: 768px) 32vw, 50vw" /> : null}
-          {a4 ? <Photo m={a4} className="col-span-3 mt-[24%] md:col-span-4 md:mt-[14%]" sizes="(min-width: 768px) 32vw, 50vw" /> : null}
-          {a5 ? <Photo m={a5} className="col-span-4 col-start-2 md:col-start-auto md:col-span-4 md:mt-[4%]" sizes="(min-width: 768px) 32vw, 66vw" /> : null}
+          {a4 ? <Photo m={a4} className="col-span-3 md:col-span-4 md:mt-[14%]" sizes="(min-width: 768px) 32vw, 50vw" /> : null}
+          {a5 ? <Photo m={a5} className="col-span-6 md:col-start-auto md:col-span-4 md:mt-[4%]" sizes="(min-width: 768px) 32vw, 100vw" /> : null}
           {t.after.slice(5).map((m) => (
             <Photo key={m.label} m={m} className="col-span-6 md:col-span-4" sizes="(min-width: 768px) 32vw, 100vw" />
           ))}

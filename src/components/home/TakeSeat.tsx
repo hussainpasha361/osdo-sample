@@ -85,7 +85,7 @@ export default function TakeSeat() {
   };
 
   return (
-    <section ref={root} className="seat" aria-labelledby="seat-title" data-section="Projects">
+    <section ref={root} className="seat" aria-labelledby="seat-title" data-section="Take a Seat">
       <div
         ref={stage}
         className="seat-stage"
@@ -107,7 +107,7 @@ export default function TakeSeat() {
         ))}
       </div>
       <div className="seat-side">
-        <RevealText as="h2" id="seat-title" className="t-xxl seat-head" text={["Take", "a seat"]} />
+        <RevealText as="h2" id="seat-title" className="duo seat-head" text="Take a Seat" />
         <p className="t-m seat-lead">Two restaurants by OSDO, seen from their tables. Choose yours.</p>
         {seatPlaces.map((p, g) => (
           <div key={p.href} className="seat-place" role="group" aria-label={p.title}>

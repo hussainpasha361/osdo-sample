@@ -34,9 +34,9 @@ All content is in `src/content/`. Components only read from it.
 | File | Holds |
 |---|---|
 | `site.ts` | Name, contact details, Instagram, location, credit. Unconfirmed values are `null` and show as "To be confirmed". |
-| `projects.ts` | All projects. `group: "completed"` or `"study"` decides the section. |
+| `projects/` | One file per project, listed in order in `projects/index.ts`, which also explains how to add one. `published: false` keeps a project off the site. |
 | `studio.ts` | Office film and photographs for Inside OSDO |
-| `films.ts` | Reels for the "On film" section. An entry without `src` shows as a labelled placeholder. |
+| `films.ts` | The Films section. Each entry opens OSDO's Instagram profile until its own `reel` address is filled in. |
 | `hero.ts` | Hero photographs and their traced drawings (lead image plus three panes) |
 | `approach.ts` | Title and project link for the "From plan to space" animation (`components/home/PlanToSpace.tsx`, an illustrative scroll-driven drawing) |
 | `hero.ts` + `drawings/` | Hero photograph and the line drawing registered to it |
@@ -57,7 +57,7 @@ Package metadata is kept in `assets/source-metadata/`. Media is in `public/media
 
 | Project | Section | Notes shown on the site |
 |---|---|---|
-| KAALIYAS. Steakhouse | Completed, **flagship** | OSDO's own photographs (Drive folder "Kaaliyas OSDO"). Near-identical frames are used once only. |
+| KAALIYAS. Steakhouse | Completed | OSDO's own photographs (Drive folder "Kaaliyas OSDO"). Near-identical frames are used once only. |
 | Bella Pizzeria | Completed | OSDO's own photographs (Drive folder "Bella's Pizzeria"), near-identical frames used once only. Supplied caption only. The reel is a cropped screen recording and plays only on request. |
 | Residential Transformation | Completed | "Working title". Plans side by side, then separate labelled Before and After chapters, with no comparison slider because camera angles differ. Source images are 709 px wide and never shown full-bleed. |
 | Academy of Salon Science by Peng | Concepts & Design Studies | "Completion to be confirmed", "Design visualisations". Moves to Completed by changing `group` once OSDO confirms it is built. |
@@ -68,7 +68,7 @@ No dates, areas, clients or credits are shown, because none were supplied.
 ### Adding a real project
 
 1. Put the processed images in `public/media/projects/<slug>/`.
-2. In `projects.ts`, add an entry with `title`, `cover` and `media` (`kind: "image"`, real
+2. In `projects/`, add a file (and list it in `index.ts`) with `title`, `cover` and `media` (`kind: "image"`, real
    `width`/`height`, descriptive `alt`, `status: "final"`). Add `category`, `location`,
    `year`, `area`, `credits` and `summary` only when OSDO confirms them.
 3. Set `group`, and `featured: true` to show it on the homepage. Use `status` and `mediaNote`

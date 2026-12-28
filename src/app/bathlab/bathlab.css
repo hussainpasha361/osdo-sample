@@ -615,7 +615,7 @@ html.motion .blt-figure img {
   margin-bottom: clamp(14px, 1.6vw, 22px);
 }
 .blh-title {
-  font-size: clamp(64px, 7.6vw, 150px);
+  font-size: clamp(min(64px, 18.5vw), 7.6vw, 150px);
 }
 .blh-mask {
   display: block;

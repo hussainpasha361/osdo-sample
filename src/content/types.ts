@@ -32,7 +32,6 @@ type MediaBase = {
 };
 
 export type ImageMedia = MediaBase & { kind: "image"; src: string };
-export type VideoMedia = MediaBase & { kind: "video"; src: string; poster?: string; loop?: boolean; /** false = plays only when asked */ autoplay?: boolean };
 export type PlaceholderMedia = MediaBase & {
   kind: "placeholder";
   tone: PlateTone;
@@ -41,7 +40,7 @@ export type PlaceholderMedia = MediaBase & {
   label: string;
 };
 
-export type Media = ImageMedia | VideoMedia | PlaceholderMedia;
+export type Media = ImageMedia | PlaceholderMedia;
 
 /**
  * Optional explicit layout for a project page. When omitted, the page composes
@@ -55,13 +54,18 @@ export type ProjectBlock =
   | { type: "drawing"; media: Media; note?: string }
   | { type: "plans"; media: Media[]; note?: string }
   | { type: "chapter"; label: string; count?: number }
-  | { type: "video"; media: Media }
   | { type: "text"; text: string };
+
+/** What a project is; the catalogue's filters are made from the kinds in use. */
+export type ProjectKind = "restaurant" | "residential" | "commercial" | "office" | "religious";
 
 export type Project = {
   slug: string;
+  /** False keeps a project off the site until its material is confirmed. */
+  published?: boolean;
   /** Completed work, or concepts and design studies (kept separate). */
   group: "completed" | "study";
+  kind: ProjectKind;
   /** Display number, e.g. "01". Derived from order when omitted. */
   number?: string;
   title: string;
@@ -84,7 +88,12 @@ export type Project = {
    * separate, labelled chapters (camera angles differ, so no slider).
    */
   transformation?: { plans: [Media, Media]; before: Media[]; after: Media[] };
+  /** The catalogue's photograph, and the one the project's page opens with. */
   cover: Media;
+  /** The photograph shown when the project is chosen in the homepage hero. Projects without one are not listed there. */
+  hero?: ImageMedia;
+  /** An upright photograph that hangs beside the cover on the homepage. */
+  detail?: ImageMedia;
   /** All project media in preferred order. */
   media: Media[];
   /** Optional hand-authored layout; overrides the automatic composition. */
@@ -103,12 +112,8 @@ export type Project = {
   materials?: string[];
   /** Drawings to show in their own chapter (plans, sections, sketches). */
   drawings?: Media[];
-  /** A project film. */
-  film?: VideoMedia;
-  /** Slugs of related projects; defaults to the project's group. */
+  /** Slugs of related projects, the next one first; without them the catalogue's order is followed. */
   related?: string[];
-  /** Featured projects appear on the homepage exhibition. */
-  featured?: boolean;
   isPlaceholder?: boolean;
 };
 

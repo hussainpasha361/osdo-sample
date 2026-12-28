@@ -1,35 +1,26 @@
 import type { ImageMedia } from "./types";
 
 /**
- * MEET THE TEAM
+ * MEET THE ARCHITECTS
  *
- * Portraits and names as supplied by OSDO (Drive folder "OSDO Team"). Nothing
- * here may be invented: no titles, biographies or generated portraits. Add a
- * `role` or `bio` only when OSDO supplies one. The layout adapts to any team size.
+ * Names, portraits and the role as supplied by OSDO. Nothing here may be
+ * invented: no qualifications, biographies or generated portraits. The cut-outs
+ * are the supplied studio portraits with only their white backdrop removed,
+ * scaled so that both stand at the same height with their eyes on one line; the
+ * originals (ovais.webp, shehzad.webp) are kept beside them.
  */
-export type TeamMember = {
-  name: string;
-  role?: string;
-  /** Optional short line; leave out unless supplied. */
-  bio?: string;
-  portrait?: ImageMedia;
-  founder?: boolean;
-};
+export type Architect = { name: string; role: string; portrait: ImageMedia };
 
-const portrait = (file: string, width: number, height: number, name: string): ImageMedia => ({
+const portrait = (file: string, name: string): ImageMedia => ({
   kind: "image",
   src: `/media/team/${file}`,
-  width,
-  height,
+  width: 900,
+  height: 748,
   alt: `Black-and-white portrait of ${name}.`,
-  focus: "50% 30%",
   status: "final",
 });
 
-export const team: TeamMember[] = [
-  { name: "Muhammad Ovais Kashif", portrait: portrait("ovais.webp", 912, 912, "Muhammad Ovais Kashif") },
-  { name: "Shahzad Aziz", portrait: portrait("shehzad.webp", 826, 895, "Shahzad Aziz") },
+export const architects: Architect[] = [
+  { name: "Muhammad Ovais Kashif", role: "Architect", portrait: portrait("ovais-cut.webp", "Muhammad Ovais Kashif") },
+  { name: "Shahzad Aziz", role: "Architect", portrait: portrait("shehzad-cut.webp", "Shahzad Aziz") },
 ];
-
-/** Optional collective photograph, shown above the portraits. None supplied yet. */
-export const teamPhoto: ImageMedia | null = null;

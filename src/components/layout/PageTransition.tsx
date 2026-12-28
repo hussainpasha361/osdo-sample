@@ -49,6 +49,7 @@ function photoOf(link: HTMLElement): HTMLImageElement | null {
   let best: HTMLImageElement | null = null;
   let area = 0;
   scope?.querySelectorAll("img").forEach((img) => {
+    if (img.closest("[data-off]")) return; // there, but not the one showing
     const r = img.getBoundingClientRect();
     const seen = Math.min(r.bottom, vh) - Math.max(r.top, 0);
     if (!img.complete || !img.naturalWidth || seen < 60 || r.width < 60) return;

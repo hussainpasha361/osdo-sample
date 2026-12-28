@@ -36,6 +36,8 @@ export const site = {
   },
   /** City and time zone power a small office clock; hidden until confirmed. */
   location: null as { city: string; timeZone: string } | null,
+  /** What a visitor can ask for in OSDO's own enquiry form (BathLab has its own list). */
+  services: ["Architecture", "Interior Design", "Design & Build", "Architecture & Interior Design", "Not sure yet"],
   credit: { name: "AXERO Design", url: null as string | null },
   analytics: {
     /** Google Analytics 4 measurement ID (G-XXXX). Nothing loads until set. */
@@ -57,6 +59,7 @@ export const nav: NavItem[] = [
 
 /** Secondary pages, listed in the menu overlay only. */
 export const navMore: NavItem[] = [
+  { href: "/#architects", label: "Architects" },
   { href: "/bathlab", label: "BathLab", kind: "bathlab" },
   { href: "/approach", label: "Design Approach" },
 ];

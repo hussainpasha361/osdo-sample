@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { site } from "@/content/site";
 import type { BriefProgress } from "./BriefDrawing";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -12,7 +13,7 @@ type Errors = Partial<Record<"name" | "email" | "message", string>>;
  * valid submission says plainly that nothing was sent.
  */
 export default function InquiryForm({
-  scopes = ["Architecture", "Interior design", "Both"],
+  scopes = site.services,
   legend = "What do you need?",
   messageLabel = "About the project",
   defaultScope,

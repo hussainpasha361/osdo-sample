@@ -1,5 +1,5 @@
 export type BriefProgress = { name: boolean; email: boolean; message: boolean; started: boolean; scope: string };
-export const EMPTY_BRIEF: BriefProgress = { name: false, email: false, message: false, started: false, scope: "Both" };
+export const EMPTY_BRIEF: BriefProgress = { name: false, email: false, message: false, started: false, scope: "" };
 
 const WALLS = ["M124 220 H436", "M150 220 V108 M410 220 V108"];
 const ROOF = ["M128 119 L280 38 L432 119", "M150 108 H410", "M350 75 V46 H372 V87"];
@@ -25,7 +25,7 @@ const ROOM = [
  * everything it needs to on its own.
  */
 export default function BriefDrawing({ brief }: { brief: BriefProgress }) {
-  const outside = brief.scope !== "Interior design";
+  const outside = brief.scope !== "Interior Design";
   const inside = brief.scope !== "Architecture";
   const groups = [
     { key: "walls", paths: WALLS, on: brief.name, show: true },

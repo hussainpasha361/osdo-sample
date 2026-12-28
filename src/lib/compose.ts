@@ -18,7 +18,7 @@ export function composeBlocks(project: Project, seed = 0): ProjectBlock[] {
   let landscapeTurn = seed % 2;
   let insetSide: "left" | "right" = seed % 2 ? "right" : "left";
   const flip = () => (insetSide = insetSide === "left" ? "right" : "left");
-  const upright = (m?: Media) => !!m && m.kind !== "video" && m.role !== "plan" && orientationOf(m) !== "landscape";
+  const upright = (m?: Media) => !!m && m.role !== "plan" && orientationOf(m) !== "landscape";
 
   /** How many uprights follow in a row from here: three hang together, four make two pairs. */
   const run = (i: number) => {
@@ -33,9 +33,6 @@ export function composeBlocks(project: Project, seed = 0): ProjectBlock[] {
       const plans: Media[] = [];
       while (rest[i]?.role === "plan") plans.push(rest[i++]);
       out.push(plans.length === 1 ? { type: "drawing", media: plans[0] } : { type: "plans", media: plans });
-    } else if (m.kind === "video") {
-      out.push({ type: "video", media: m });
-      i += 1;
     } else if (orientationOf(m) === "landscape") {
       if (m.width >= FULL_BLEED_MIN && landscapeTurn++ % 2 === 0) out.push({ type: "full", media: m });
       else {
