@@ -504,9 +504,9 @@ html.motion .media > img[data-loaded] {
   flex: none;
 }
 .nav-here-txt {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* longer names take a second line instead of being cut off */
+  line-height: 1.15;
+  text-wrap: balance;
   animation: hereIn 0.6s var(--ease-out-expo);
 }
 @keyframes hereIn {
@@ -775,17 +775,12 @@ html.menu-open .nav .nav-bar {
   /* the title block's middle cell names the section you are in, as on desktop */
   .nav-here {
     font-size: 11px;
-    gap: 8px;
-    padding-inline: 12px;
+    gap: 7px;
+    padding-inline: 9px 6px;
   }
   .nav-here-dot {
     width: 6px;
     height: 6px;
-  }
-  /* longer names take a second line instead of being cut off */
-  .nav-here-txt {
-    white-space: normal;
-    line-height: 1.15;
   }
 }
 /* the label shows only where it fits beside the full OSDO wordmark */
@@ -4576,7 +4571,7 @@ html.motion .is-set .uc-window {
   --rh: clamp(480px, calc(100vh - var(--nav-h) - 14px), 1000px);
   --beside: clamp(300px, 26vw, 560px); /* kept clear for the words */
   --gap: 1.6vw;
-  --name: clamp(46px, 5.4vw, 116px);
+  --name: clamp(46px, min(5.4vw, 9vh), 116px); /* a short window has smaller photographs, so smaller names */
   --air: clamp(24px, 2.4vw, 48px); /* between a name and its photographs */
   /* name, photographs and water fill one screen */
   --ph: min(calc((var(--rh) - var(--name) - var(--air)) / 1.52), calc((100vw - 2 * var(--margin) - var(--gap) - var(--beside)) / var(--sum)));
@@ -4657,6 +4652,11 @@ html.motion .rain-title:not(.rv--done) .rv-w {
   clip-path: inset(-0.2em -0.2em 0.28em);
 }
 @media (min-width: 900px) {
+  /* a name longer than its photographs ends with them and starts further left, never off the screen */
+  .rain-name {
+    width: max-content;
+    min-width: var(--pair);
+  }
   /* the words stand in the clear water beside the photographs */
   .rain-facts {
     position: absolute;
