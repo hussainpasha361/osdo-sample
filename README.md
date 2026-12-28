@@ -35,11 +35,10 @@ All content is in `src/content/`. Components only read from it.
 |---|---|
 | `site.ts` | Name, contact details, Instagram, location, credit. Unconfirmed values are `null` and show as "To be confirmed". |
 | `projects/` | One file per project, listed in order in `projects/index.ts`, which also explains how to add one. `published: false` keeps a project off the site. |
-| `studio.ts` | Office film and photographs for Inside OSDO |
+| `office.ts` | Photographs for Inside OSDO |
 | `films.ts` | The Films section. Each entry opens OSDO's Instagram profile until its own `reel` address is filled in. |
-| `hero.ts` | Hero photographs and their traced drawings (lead image plus three panes) |
-| `approach.ts` | Title and project link for the "From plan to space" animation (`components/home/PlanToSpace.tsx`, an illustrative scroll-driven drawing) |
-| `hero.ts` + `drawings/` | Hero photograph and the line drawing registered to it |
+| `approach.ts` | Title and project link for the "From plan to space" animation on the Design Approach page (`components/home/PlanToSpace.tsx`, an illustrative scroll-driven drawing) |
+| `drawings/` | The line drawing behind the "Drawing" button on a hero photograph |
 | `types.ts` | The content model: `Media`, `Project`, `ProjectBlock`, `Drawing` |
 
 ### Media status
@@ -71,7 +70,7 @@ No dates, areas, clients or credits are shown, because none were supplied.
 2. In `projects/`, add a file (and list it in `index.ts`) with `title`, `cover` and `media` (`kind: "image"`, real
    `width`/`height`, descriptive `alt`, `status: "final"`). Add `category`, `location`,
    `year`, `area`, `credits` and `summary` only when OSDO confirms them.
-3. Set `group`, and `featured: true` to show it on the homepage. Use `status` and `mediaNote`
+3. Set `group`. Use `status` and `mediaNote`
    for anything a visitor must know, such as unconfirmed completion or AI-enhanced or rendered imagery.
    Give plans `role: "plan"` (and `paper`), and before/after photos `role` plus `label`. For a
    before-and-after story, fill `transformation` instead of relying on the automatic layout.
