@@ -30,7 +30,9 @@ export const bellaPizzeria: Project = {
   summary: "A rooftop dining space framed by warm lighting, textured walls, timber and green seating.",
   cover: bella.counter,
   hero: bella.corner,
+  heroWith: [bella.signDetail, bella.dusk],
   detail: bella.night,
+  more: [bella.sign, bella.mural],
   media: [
     bella.counter, bella.dusk, bella.corner, bella.lamps, bella.night, bella.blueHour, bella.banquette, bella.overview, bella.sign, bella.signDusk,
     bella.signRoom, bella.lampDetail, bella.lantern, bella.table, bella.signDetail, bella.mural,

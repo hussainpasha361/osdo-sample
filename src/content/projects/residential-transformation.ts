@@ -27,6 +27,7 @@ export const residentialTransformation: Project = {
   summary: "An existing veranda reimagined as a warm seating area with timber detailing, exposed brick, stone and layered lighting.",
   cover: res.a2,
   hero: res.a1,
+  heroWith: [res.a3, res.a5],
   media: [res.a2, res.planExisting, res.planProposed, res.b1, res.b2, res.b3, res.a1, res.a3, res.a4, res.a5],
   transformation: {
     plans: [res.planExisting, res.planProposed],

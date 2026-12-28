@@ -92,8 +92,12 @@ export type Project = {
   cover: Media;
   /** The photograph shown when the project is chosen in the homepage hero. Projects without one are not listed there. */
   hero?: ImageMedia;
+  /** Two more photographs of the same shape as each other, stacked beside the hero photograph from tablets up. */
+  heroWith?: [ImageMedia, ImageMedia];
   /** An upright photograph that hangs beside the cover on the homepage. */
   detail?: ImageMedia;
+  /** Two wide photographs in a row below them. */
+  more?: ImageMedia[];
   /** All project media in preferred order. */
   media: Media[];
   /** Optional hand-authored layout; overrides the automatic composition. */

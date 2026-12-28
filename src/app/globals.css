@@ -2833,11 +2833,15 @@ section[id] {
    The opening (home/Hero.tsx): OSDO's name and index, and a project at full height
    ===================================================================== */
 .hero {
+  /* the photographs are as tall as the window allows, never wider than 60vw, and
+     1.42 times as wide as tall: the shape of one upright and two wide ones, whole */
+  --hero-h: clamp(540px, 100svh, 1300px);
+  --hero-row: 64px;
+  --hero-photo: min(calc(var(--hero-h) - var(--nav-h) - 4px - var(--hero-row)), calc(60vw / 1.42));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 53vw;
-  height: 100svh;
-  min-height: 540px;
-  max-height: 1300px;
+  grid-template-columns: minmax(0, 1fr) calc(var(--hero-photo) * 1.42);
+  grid-template-rows: minmax(0, 1fr);
+  height: var(--hero-h);
   background: var(--grain-paper) var(--color-ivory);
 }
 .hero-side {
@@ -2951,14 +2955,30 @@ html.motion .hero.is-in .wm-letter:nth-child(4) {
 
 .hero-stage {
   position: relative;
-  margin-top: calc(var(--nav-h) + 4px);
-  overflow: hidden;
-  background: var(--color-ivory-2);
+  align-self: end;
+  height: calc(var(--hero-photo) + var(--hero-row));
 }
 .hero-shot {
   position: absolute;
-  inset: 0;
+  inset: 0 0 var(--hero-row);
+  display: flex;
+  gap: 6px;
   visibility: hidden;
+}
+.hero-main,
+.hero-more > div {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-ivory-2);
+}
+.hero-more {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 .hero-shot img {
   object-fit: cover;
@@ -3000,8 +3020,10 @@ html.motion .hero-stage[data-moved] .is-on img {
   bottom: 0;
   display: grid;
   gap: 4px;
+  min-height: var(--hero-row);
+  align-content: center;
   max-width: calc(100% - 110px);
-  padding: 15px 20px 15px 18px;
+  padding: 8px 20px 8px 18px;
   background: var(--color-olive-deep);
   color: var(--color-ivory);
   font-size: 16px;
@@ -3018,9 +3040,9 @@ html.motion .hero-stage[data-moved] .is-on img {
   right: 0;
   bottom: 0;
   z-index: 4;
-  min-height: 44px;
-  padding: 0 16px;
-  background: var(--color-ivory);
+  height: var(--hero-row);
+  padding: 0 var(--margin) 0 24px;
+  background: none;
   color: var(--color-charcoal);
   font-size: 14px;
   cursor: pointer;
@@ -3074,7 +3096,7 @@ html.motion .hero-drawing path {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    max-height: none;
+    height: 100svh;
     min-height: 560px;
     padding: calc(var(--nav-h) + 14px) var(--margin) 20px;
   }
@@ -3091,8 +3113,32 @@ html.motion .hero-drawing path {
   .hero-stage {
     flex: 1;
     order: 1;
+    align-self: auto;
+    height: auto;
     min-height: 0;
     margin: 0 calc(var(--margin) * -1);
+    overflow: hidden;
+  }
+  .hero-shot {
+    inset: 0;
+  }
+  /* phones: one photograph the full width; tablets have room for all three */
+  @media (max-width: 599px) {
+    .hero-main {
+      flex-basis: 100%;
+    }
+    .hero-more {
+      display: none;
+    }
+  }
+  .hero-tab {
+    min-height: 0;
+    padding: 15px 20px 15px 18px;
+  }
+  .hero-draw {
+    height: 44px;
+    padding: 0 16px;
+    background: var(--color-ivory);
   }
   .hero-index {
     order: 2;
@@ -3151,12 +3197,12 @@ html.motion .hero-drawing path {
 /* the photograph runs off the page; the name, the words and an upright photograph take the other side */
 .work-lead {
   display: grid;
-  grid-template: "name name" auto "words main" auto "detail main" 1fr / minmax(0, 1fr) calc(var(--shot) * 1.5);
+  grid-template: "name name" auto "words main" auto "detail main" 1fr "more more" auto / minmax(0, 1fr) calc(var(--shot) * 1.5);
   column-gap: clamp(20px, 2.4vw, 44px);
   padding-left: var(--margin);
 }
 .work-lead + .work-lead {
-  grid-template: "name name" auto "main words" auto "main detail" 1fr / calc(var(--shot) * 1.5) minmax(0, 1fr);
+  grid-template: "name name" auto "main words" auto "main detail" 1fr "more more" auto / calc(var(--shot) * 1.5) minmax(0, 1fr);
   margin-top: clamp(72px, 9vw, 150px);
   padding: 0 var(--margin) 0 0;
 }
@@ -3180,6 +3226,7 @@ html.motion .hero-drawing path {
 .work-words {
   grid-area: words;
   display: grid;
+  align-content: start;
   justify-items: start;
   gap: 14px;
   padding-bottom: 24px;
@@ -3201,6 +3248,34 @@ html.motion .hero-drawing path {
 }
 .work-lead + .work-lead .work-detail {
   justify-self: end;
+}
+/* a wide, short window has room for the upright one at the full height of the main one */
+@media (min-width: 900px) and (min-aspect-ratio: 2 / 1) {
+  .work-lead {
+    grid-template: "name name name" auto "words detail main" auto "more more more" auto / minmax(0, 1fr) calc(var(--shot) / 1.5) calc(var(--shot) * 1.5);
+  }
+  .work-lead + .work-lead {
+    grid-template: "name name name" auto "main detail words" auto "more more more" auto / calc(var(--shot) * 1.5) calc(var(--shot) / 1.5) minmax(0, 1fr);
+  }
+  .work-lead .work-detail {
+    width: 100%;
+    max-height: none;
+  }
+}
+/* the row keeps to the page's margins on both sides, whichever way the big one runs */
+.work-more {
+  grid-area: more;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(14px, 1.5vw, 26px);
+  margin-top: clamp(14px, 1.5vw, 26px);
+  padding-right: var(--margin);
+}
+.work-lead + .work-lead .work-more {
+  padding: 0 0 0 var(--margin);
+}
+.work-more .media:not([data-fill]) {
+  max-width: none;
 }
 .work-also {
   --gap: clamp(14px, 1.5vw, 26px);
@@ -3246,11 +3321,13 @@ html.motion .hero-drawing path {
 @media (hover: hover) and (min-width: 900px) {
   .work-main .media,
   .work-detail .media,
+  .work-more .media,
   .work-also .media {
     transition: scale 1.2s var(--ease-out-expo);
   }
   .work-main:hover .media,
   .work-detail:hover .media,
+  .work-more a:hover .media,
   .work-also a:hover .media {
     scale: 1.025;
   }
@@ -3264,7 +3341,7 @@ html.motion .hero-drawing path {
   }
   .work-lead,
   .work-lead + .work-lead {
-    grid-template: "name name" auto "main main" auto "detail words" auto / 42vw minmax(0, 1fr);
+    grid-template: "name name" auto "main main" auto "detail words" auto "more more" auto / 42vw minmax(0, 1fr);
     gap: 0 18px;
     padding: 0 var(--margin) 0 0;
   }
@@ -3287,6 +3364,13 @@ html.motion .hero-drawing path {
     width: auto;
     max-height: none;
     margin-top: 10px;
+  }
+  .work-more,
+  .work-lead + .work-lead .work-more {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 10px calc(var(--margin) * -1) 0 0;
+    padding: 0;
   }
   .work-words {
     align-content: end;

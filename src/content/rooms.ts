@@ -28,5 +28,5 @@ export const rooms: Room[] = [
   office("office-glass-partition.webp", "Along the glass"),
   from("bella-pizzeria", "sign-room.webp", "The covered room"),
   office("office-lounge.webp", "The brick wall"),
-  from("kaaliyas-steakhouse", "dining-room.webp", "Under the palms"),
+  from("bella-pizzeria", "banquette-wall.webp", "Beside the banquette"),
 ];

@@ -11,7 +11,8 @@ const LEAD = ["kaaliyas-steakhouse", "bella-pizzeria"];
 const ALSO = ["residential-transformation", "academy-of-salon-science-by-peng"];
 const pick = (slugs: string[]) => slugs.map(getProject).filter((p): p is Project => !!p);
 
-/** One project at full scale: its photograph runs off the page on one side, an upright one hangs beside it. */
+/** One project at full scale: its photograph runs off the page on one side, an upright one
+    hangs beside it, and two more follow in a row. */
 function Lead({ p }: { p: Project }) {
   const facts = factsOf(p);
   const href = `/projects/${p.slug}`;
@@ -41,6 +42,17 @@ function Lead({ p }: { p: Project }) {
             <Media media={p.detail} fill sizes={p.detail.width > p.detail.height ? "(min-width: 900px) 46vw, 96vw" : "(min-width: 900px) 24vw, 42vw"} />
           </ClipReveal>
         </Link>
+      ) : null}
+      {p.more ? (
+        <div className="work-more">
+          {p.more.map((m, i) => (
+            <Link key={m.src} href={href} tabIndex={-1} aria-hidden="true" data-cursor="View project">
+              <ClipReveal delay={i * 0.12}>
+                <Media media={m} ratio="3 / 2" sizes="(min-width: 900px) 48vw, 100vw" />
+              </ClipReveal>
+            </Link>
+          ))}
+        </div>
       ) : null}
     </article>
   );

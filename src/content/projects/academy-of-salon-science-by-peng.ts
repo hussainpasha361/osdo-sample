@@ -30,6 +30,7 @@ export const academyByPeng: Project = {
   mediaNote: "Design visualisations",
   cover: academy.receptionFront,
   hero: academy.columnFront,
+  heroWith: [academy.booths, academy.styling],
   // arrival, the working areas, the details; the plans gather on their own sheet
   media: [
     academy.receptionFront,

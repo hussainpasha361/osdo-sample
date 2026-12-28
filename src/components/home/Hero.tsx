@@ -12,13 +12,16 @@ import { prepare } from "@/lib/quiet";
 
 const Drawing = dynamic(() => import("./HeroDrawing"), { ssr: false });
 
+const shape = (m: ImageMedia) => m.width / m.height;
+
 const shown = projects.filter((p): p is Project & { hero: ImageMedia } => !!p.hero);
 
 /**
  * The opening: OSDO's name on one side, its work on the other. Choosing a
  * project in the index (pointing at it, tabbing to it, or a first tap) puts
  * its photograph up at once; following it opens the project. The line drawing
- * is there for whoever asks for it, and only fetched then.
+ * is there for whoever asks for it, and only fetched then. On wide screens every
+ * photograph is shown whole: the frames take their widths from the photographs.
  */
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -106,11 +109,25 @@ export default function Hero() {
         {shown.map((q, i) => (
           <div key={q.slug} className={`hero-shot ${i === at ? "is-on" : i === was ? "is-was" : ""}`} aria-hidden={i !== at} data-carry data-off={i === at ? undefined : ""}>
             {i === 0 || all ? (
-              <FadeImage src={q.hero.src} alt={i === at ? q.hero.alt : ""} fill priority={i === 0} loading={i === 0 ? undefined : "eager"} sizes="(min-width: 900px) 53vw, 100vw" />
+              <>
+                <div className="hero-main" style={{ flexGrow: shape(q.hero) }}>
+                  <FadeImage src={q.hero.src} alt={i === at ? q.hero.alt : ""} fill priority={i === 0} loading={i === 0 ? undefined : "eager"} sizes={`(min-width: 900px) ${shape(q.hero) < 0.8 ? 29 : 42}vw, 100vw`} />
+                  {drawn && i === at ? <Drawing slug={q.slug} /> : null}
+                </div>
+                {q.heroWith ? (
+                  <div className="hero-more" style={{ flexGrow: 1 / (1 / shape(q.heroWith[0]) + 1 / shape(q.heroWith[1])) }}>
+                    {q.heroWith.map((m) => (
+                      <div key={m.src} style={{ flexGrow: 1 / shape(m) }}>
+                        {/* lazy: phones never show these, so never fetch them */}
+                        <FadeImage src={m.src} alt={i === at ? m.alt : ""} fill loading="lazy" sizes="(min-width: 900px) 32vw, 54vw" />
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </>
             ) : null}
           </div>
         ))}
-        {drawn ? <Drawing key={p.slug} slug={p.slug} /> : null}
         {/* the index beside it holds the same link for keyboards and screen readers */}
         <Link href={`/projects/${p.slug}`} className="hero-open" tabIndex={-1} aria-hidden="true" data-cursor="View project">
           <span className="hero-tab">
