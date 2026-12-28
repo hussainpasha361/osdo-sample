@@ -1950,9 +1950,9 @@ html.motion .blp-step.is-drawn .blp-num {
    white, a fine speckle on BathLab ink (backgrounds only, never images)
    ===================================================================== */
 .bl {
-  --bl-tex-paper: url("/media/grain/bl-paper.webp");
-  --bl-tex-white: url("/media/grain/bl-white.webp");
-  --bl-tex-ink: url("/media/grain/bl-ink.webp");
+  --bl-tex-paper: url("/media/grain/bl-paper.avif");
+  --bl-tex-white: url("/media/grain/bl-white.avif");
+  --bl-tex-ink: url("/media/grain/bl-ink.avif");
   background-image: var(--bl-tex-paper);
 }
 .bl-main section,

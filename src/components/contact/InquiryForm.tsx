@@ -18,14 +18,17 @@ export default function InquiryForm({
   messageLabel = "About the project",
   defaultScope,
   compact = false,
+  optional = !compact,
   onProgress,
 }: {
   scopes?: readonly string[];
   legend?: string;
   messageLabel?: string;
   defaultScope?: number;
-  /** The short version, used in the Start a Project band: no optional fields. */
+  /** Ruled into cells, for the olive sheet. */
   compact?: boolean;
+  /** Also ask for a phone number and the location. */
+  optional?: boolean;
   /** Told what has been filled in so far, for the drawing beside the form. */
   onProgress?: (p: BriefProgress) => void;
 } = {}) {
@@ -78,7 +81,7 @@ export default function InquiryForm({
           <input id={`${id}-email`} name="email" type="email" autoComplete="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? `${id}-email-err` : undefined} />
           {err("email")}
         </div>
-        {compact ? null : (
+        {!optional ? null : (
           <>
             <div className="field">
               <label htmlFor={`${id}-phone`}>

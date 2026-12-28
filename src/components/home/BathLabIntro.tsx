@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { caveat } from "@/fonts/caveat";
+import { caveatNote } from "@/fonts/caveat";
 import { Link } from "@/components/layout/PageTransition";
 import { gsap, useGSAP, motionOK } from "@/lib/gsap";
 import { onEnter } from "@/lib/onEnter";
@@ -31,7 +31,7 @@ export default function BathLabIntro() {
   );
 
   return (
-    <section ref={root} className={`bli ${caveat.variable}`} aria-labelledby="bli-title" data-nav-tone="ivory" data-section="BathLab">
+    <section ref={root} className={`bli ${caveatNote.variable}`} aria-labelledby="bli-title" data-nav-tone="ivory" data-section="BathLab">
       <Link href="/bathlab" className="bli-side bli-side--l" tabIndex={-1} aria-hidden="true" data-cursor="Enter BathLab">
         <span className="bli-pic">
           <Image src={sketch.src} alt="" width={sketch.width} height={sketch.height} sizes="(min-width: 900px) 30vw, 46vw" />

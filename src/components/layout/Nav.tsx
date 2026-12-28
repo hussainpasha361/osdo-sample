@@ -95,13 +95,18 @@ export default function Nav() {
           start: 0,
           end: "max",
           onUpdate: (s) => {
-            el.classList.toggle("is-solid", s.scroll() > 24);
             if (progress.current) progress.current.style.transform = `scaleX(${s.progress})`;
           },
         })
       );
     }, 250);
+    // read from the page itself, so a single jump (a field coming into view, a
+    // returning visitor's position) can never leave the bar clear over content
+    const solid = () => el.classList.toggle("is-solid", window.scrollY > 24);
+    window.addEventListener("scroll", solid, { passive: true });
+    solid();
     return () => {
+      window.removeEventListener("scroll", solid);
       window.clearTimeout(id);
       triggers.forEach((t) => t.kill());
       delete el.dataset.tone;

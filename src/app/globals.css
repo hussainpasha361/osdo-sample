@@ -1256,6 +1256,9 @@ html.has-cursor .cursor {
   color: var(--color-ivory);
   padding-top: 10px;
 }
+.office-cap::first-letter {
+  text-transform: uppercase;
+}
 
 /* =====================================================================
    From plan to space
@@ -1584,7 +1587,7 @@ html.motion .cta-slat {
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
-.brief-row .field + .field {
+.brief-row .field:nth-child(2n) {
   border-left: 1px solid var(--rule);
 }
 .brief-form .field,
@@ -1787,7 +1790,7 @@ html.motion .cta-slat {
   .brief-row {
     grid-template-columns: 1fr;
   }
-  .brief-row .field + .field {
+  .brief-row .field:nth-child(2n) {
     border-left: 0;
   }
   .brief-choices .chip-choice span {
@@ -1821,6 +1824,37 @@ html.motion .cta-slat {
   }
   .brief {
     min-height: 150px;
+  }
+}
+
+/* The Start a Project page: the same sheet and drawing as the band, on the page's own ivory */
+.write {
+  padding-block: calc(var(--nav-h) + clamp(36px, 6vh, 84px)) clamp(64px, 9vw, 140px);
+}
+.write-details {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+}
+@media (max-width: 899px) {
+  .write-details {
+    order: 1;
+    margin-top: 44px;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 760px) {
+  .write {
+    padding-top: calc(var(--nav-h) + 24px);
+  }
+  .write .brief-form .field {
+    padding-block: 12px 8px;
+  }
+  .write .brief-form .field textarea {
+    min-height: 56px;
+  }
+  .write .brief-send .form-submit {
+    min-height: 60px;
   }
 }
 
@@ -2576,9 +2610,9 @@ html.motion .vi-draw.is-drawn .bl-note-txt {
    (on the backgrounds only, so photographs stay true)
    ===================================================================== */
 :root {
-  --grain-paper: url("/media/grain/paper.webp");
-  --grain-dark: url("/media/grain/dark.webp");
-  --grain-light: url("/media/grain/light.webp");
+  --grain-paper: url("/media/grain/paper.avif");
+  --grain-dark: url("/media/grain/dark.avif");
+  --grain-light: url("/media/grain/light.avif");
 }
 html,
 body {
@@ -2595,7 +2629,7 @@ html.motion.is-loading .loader {
    Their opacity follows the noise around its midpoint, so they add texture
    without laying a tint over the band (the dark grain turned it brown). */
 :root {
-  --grain-weave: url("/media/grain/weave.webp");
+  --grain-weave: url("/media/grain/weave.avif");
 }
 .cta {
   background-image: var(--grain-weave);
@@ -2609,7 +2643,7 @@ html.motion.is-loading .loader {
 /* the BathLab panel on the homepage: the same speckle as BathLab's own ink */
 .bli {
   /* deep-blue grain with only a hint of light, so the blue stays strong */
-  background-image: url("/media/grain/bli.webp");
+  background-image: url("/media/grain/bli.avif");
 }
 
 /* =====================================================================
@@ -3909,7 +3943,7 @@ html.motion .film {
   position: relative;
   overflow: clip;
   padding: clamp(56px, 7vw, 112px) var(--margin);
-  background: #2a63cf url("/media/grain/bli.webp"); /* deep-blue grain with only a hint of light, so the blue stays strong */
+  background: #2a63cf url("/media/grain/bli.avif"); /* deep-blue grain with only a hint of light, so the blue stays strong */
   color: #fbf8f1;
 }
 .bli-mid {

@@ -91,6 +91,8 @@ from CAD or Illustrator works when the artboard matches the photo size.
 
 - Original uploads go in `assets/originals/` and are never served.
 - Processed web files go in `public/media/`. Next.js serves AVIF/WebP at responsive sizes.
+  Browsers keep them for a week and resized copies are kept for a month, so give a replaced
+  photograph a **new file name**.
 - Instagram screenshots: crop out the interface and carousel counters, keep the original
   composition and colours, sharpen lightly (unsharp mask, about 35%), save at JPEG quality
   88 or better. The architecture itself is never edited.

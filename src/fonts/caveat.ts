@@ -10,3 +10,15 @@ export const caveat = localFont({
   variable: "--bl-hand",
   display: "swap",
 });
+
+/**
+ * The same handwriting for the one note on OSDO's homepage: only the letters of
+ * "sketch to space" (8 KB instead of 73). Other words need the full file above.
+ */
+export const caveatNote = localFont({
+  src: "./caveat-note.woff2",
+  weight: "400 700",
+  variable: "--bl-hand",
+  display: "swap",
+  preload: false,
+});
